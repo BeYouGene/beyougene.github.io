@@ -34,6 +34,7 @@ body:has(#home-section.active) .byghdr .nav a.home,body:has(#artwork-section.act
 <div class="rule"></div>
 </div>
 
+<style>.byghero{max-width:960px;width:100%;margin:0 auto;background:#000;padding:34px 28px 6px;text-align:left;box-sizing:border-box;overflow-wrap:break-word;font-family:"Courier New",Courier,monospace;color:#fff}.byghero *{box-sizing:border-box}.byghero .kicker{color:#ff8c1a;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin:0 0 14px}.byghero h1{font-size:34px;letter-spacing:2px;text-transform:uppercase;line-height:1.25;margin:0 0 14px}.byghero .tag{font-size:18px;line-height:1.7;color:#e8e8e8;margin:0 0 8px}.byghero .q{font-size:23px;line-height:1.5;color:#fff;border-left:3px solid #ff8c1a;padding-left:16px;margin:26px 0 6px}.byghero .stats{display:flex;flex-wrap:wrap;gap:0;margin:26px 0 2px;border-top:1px solid #3a3a3a;border-bottom:1px solid #3a3a3a}.byghero .stat{flex:1 1 30%;padding:16px 10px 14px 0}.byghero .stat .num{font-size:26px;color:#ff8c1a}.byghero .stat .lbl{color:#bdbdbd;font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-top:4px}@media (max-width:560px){.byghero{padding:24px 16px 4px}.byghero h1{font-size:25px}.byghero .tag{font-size:16px}.byghero .q{font-size:20px}.byghero .stat{flex:1 1 100%;padding:10px 0}}</style><div class="byghero"><p class="kicker">BeYouGene Photographic Studio</p><h1>Fine-Art Photography of Abandoned America</h1><p class="tag">Churches, schools, pools, and halls — photographed in their final days, before the wrecking ball falls. The work of B. Eugene, exhibited at art fairs across the country.</p><p class="q">The world calls it blight — I see a beautiful decay.</p><div class="stats"><div class="stat"><div class="num">177</div><div class="lbl">Shows · 2008–2026</div></div><div class="stat"><div class="num">50</div><div class="lbl">Awards &amp; Honors</div></div><div class="stat"><div class="num">2027</div><div class="lbl">Tour Now Booking</div></div></div></div>
 <section id="home">
 <style>
 .byggal{max-width:960px;margin:0 auto;background:#000;padding:28px 28px 4px;box-sizing:border-box;font-family:"Courier New",Courier,monospace}
@@ -180,5 +181,34 @@ fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot").then(function(r){return
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script><!-- End Cloudflare Web Analytics -->
 
+<style>
+.bygbar{position:fixed;top:0;left:0;right:0;z-index:80;background:rgba(0,0,0,.96);border-bottom:2px solid #ff8c1a;transform:translateY(-110%);transition:transform .25s ease;font-family:"Courier New",Courier,monospace}
+.bygbar.on{transform:translateY(0)}
+.bygbar .in{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;padding:9px 12px}
+.bygbar a{color:#fff;text-decoration:none;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.bygbar a:hover{color:#ff8c1a}
+.bygbar a.b{color:#ff8c1a;font-weight:bold}
+#bygTop{position:fixed;right:16px;bottom:16px;z-index:80;background:#101010;color:#fff;border:1px solid #3a3a3a;padding:9px 13px;font-family:"Courier New",Courier,monospace;font-size:12px;letter-spacing:1px;cursor:pointer;display:none}
+#bygTop.on{display:block}
+#bygTop:hover{color:#ff8c1a;border-color:#ff8c1a}
+section{scroll-margin-top:56px}
+html{scroll-behavior:smooth}
+</style>
+<div class="bygbar" id="bygBar"><div class="in">
+<a class="b" href="#home">BeYouGene</a>
+<a href="#statement">Statement</a>
+<a href="#tour">2027 Tour</a>
+<a href="#ShowHistory">Show History</a>
+<a href="#awards">Awards</a>
+<a href="#bitcoinedu">Bitcoin Education</a>
+<a href="#contact">Contact</a>
+</div></div>
+<button id="bygTop" type="button" aria-label="Back to top">↑ TOP</button>
+<script>
+(function(){var bar=document.getElementById('bygBar'),top=document.getElementById('bygTop');
+function f(){var y=window.scrollY||0;if(y>420){bar.classList.add('on');top.classList.add('on');}else{bar.classList.remove('on');top.classList.remove('on');}}
+window.addEventListener('scroll',f,{passive:true});f();
+top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();
+</script>
 </body>
 </html>
