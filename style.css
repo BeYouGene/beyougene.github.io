@@ -78,6 +78,10 @@ nav.main a:hover{color:#ff8c1a;border-color:#ff8c1a;background:#1c1c1c}
 /* sections */
 section.blk{padding:34px 0 6px}
 section[id]{scroll-margin-top:96px}
+html{scroll-behavior:smooth}
+.totopwrap{text-align:center;padding:28px 0 4px}
+.totop{display:inline-block;border:1.5px solid #3a3a3a;border-radius:999px;padding:9px 20px;color:#fff;text-decoration:none;font:600 13px/1 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.totop:hover{border-color:#ff8c1a;color:#ffb35c}
 section.blk h2{font-size:27px;margin:0 0 6px}
 section.blk .kick{margin-bottom:8px}
 section.blk p{font-size:16px;line-height:1.7;max-width:680px}
