@@ -92,11 +92,20 @@ ul.shows .go{flex:0 0 auto;display:flex;gap:8px}
 ul.shows .go a{font-size:12px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border:1px solid #3a3a3a;padding:8px 10px;color:#fff}
 ul.shows .go a:hover{color:#ff8c1a;border-color:#ff8c1a}
 .legend{font-size:13px;color:#aaa;margin-top:10px}
-/* photos */
+/* photos — the wall */
+.walltitle{color:#ffb35c;font-size:17px;margin:20px 0 2px}
 .work{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
 .work figure{margin:0}
-.work img{display:block;width:100%;height:auto}
-.work figcaption{font-size:13px;color:#ffb066;text-align:center;padding-top:6px;letter-spacing:.5px}
+.work img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#000}
+.work figcaption{font-size:13px;font-weight:700;text-align:center;padding-top:6px;letter-spacing:.5px}
+.work figure:nth-child(8n+1) figcaption{color:#ff9e2c}
+.work figure:nth-child(8n+2) figcaption{color:#f0563f}
+.work figure:nth-child(8n+3) figcaption{color:#f5d67e}
+.work figure:nth-child(8n+4) figcaption{color:#7fc4dc}
+.work figure:nth-child(8n+5) figcaption{color:#a3d173}
+.work figure:nth-child(8n+6) figcaption{color:#c389cc}
+.work figure:nth-child(8n+7) figcaption{color:#dda15c}
+.work figure:nth-child(8n+8) figcaption{color:#ff9e2c}
 @media (max-width:520px){.work{grid-template-columns:1fr 1fr}}
 /* field notes */
 .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
