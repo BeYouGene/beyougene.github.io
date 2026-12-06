@@ -39,11 +39,11 @@ body:has(#home-section.active) .byghdr .nav a.home,body:has(#artwork-section.act
 <style>
 .byggal{max-width:960px;margin:0 auto;background:#000;padding:28px 28px 4px;box-sizing:border-box;font-family:"Courier New",Courier,monospace}
 .byggal *{box-sizing:border-box}
-.byggal .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.byggal .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .byggal figure{margin:0;border:1px solid #3a3a3a;background:#101010;padding:8px}
 .byggal img{display:block;width:100%;height:auto}
 .byggal figcaption{color:#e8e8e8;font-size:13.5px;letter-spacing:1px;text-align:center;padding:9px 4px 3px;text-transform:uppercase}
-@media (max-width:640px){.byggal{padding:18px 14px 2px}.byggal .grid{grid-template-columns:1fr}}
+@media (max-width:640px){.byggal{padding:18px 14px 2px}.byggal .grid{grid-template-columns:1fr 1fr;gap:10px}.byggal figcaption{font-size:11px}}
 </style>
 <div class="byggal"><div class="grid">
 <figure><img src="gallery/87a072f8.jpg" alt="French Doors — photographic artwork by B. Eugene" loading="lazy"><figcaption>French Doors</figcaption></figure>
