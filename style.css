@@ -51,7 +51,7 @@ header.site{padding:26px 0 0;text-align:left}
 .logo{font-size:54px;font-weight:bold;letter-spacing:2px;line-height:1;filter:url(#decay)}
 .logo .lt{display:inline-block}
 .sub{margin-top:8px;font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#ffb066}
-nav.main{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+nav.main{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;position:sticky;top:0;z-index:60;background:#000;padding-top:10px;padding-bottom:10px;border-bottom:2px solid rgba(255,140,26,.85)}
 nav.main a{text-decoration:none;color:#fff;border:1px solid #3a3a3a;background:#101010;padding:10px 14px;font-size:12px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;transition:color .15s ease,border-color .15s ease,background .15s ease}
 nav.main a:hover{color:#ff8c1a;border-color:#ff8c1a;background:#1c1c1c}
 .rule{height:2px;background:#ff8c1a;opacity:.85;margin-top:14px}
@@ -77,6 +77,7 @@ nav.main a:hover{color:#ff8c1a;border-color:#ff8c1a;background:#1c1c1c}
 .nfmsg.err{display:block;color:#ff7a6b}
 /* sections */
 section.blk{padding:34px 0 6px}
+section[id]{scroll-margin-top:96px}
 section.blk h2{font-size:27px;margin:0 0 6px}
 section.blk .kick{margin-bottom:8px}
 section.blk p{font-size:16px;line-height:1.7;max-width:680px}
