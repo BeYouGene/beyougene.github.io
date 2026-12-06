@@ -14,11 +14,11 @@
 .byghdr *{box-sizing:border-box}
 .byghdr .bnr{display:block;border:1px solid #3a3a3a;background:#101010;padding:10px;text-decoration:none}
 .byghdr .bnr img{display:block;width:100%;height:auto;border:0}
-.byghdr .nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
-.byghdr .nav a{flex:0 1 auto;text-align:center;text-decoration:none;color:#fff;border:1px solid #3a3a3a;background:#101010;padding:10px 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.byghdr .nav{display:flex;flex-wrap:nowrap;gap:6px;margin-top:12px;justify-content:center}
+.byghdr .nav a{flex:0 1 auto;text-align:center;text-decoration:none;color:#fff;border:1px solid #3a3a3a;background:#101010;padding:10px 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
 body:has(#home-section.active) .byghdr .nav a.home,body:has(#artwork-section.active) .byghdr .nav a.home,body:has(#statement-section.active) .byghdr .nav a[href="#statement"],body:has(#tour-section.active) .byghdr .nav a[href="#tour"],body:has(#showhistory-section.active) .byghdr .nav a[href="#ShowHistory"],body:has(#awards-section.active) .byghdr .nav a[href="#awards"],body:has(#bitcoinedu-section.active) .byghdr .nav a[href="#bitcoinedu"],body:has(#contact-section.active) .byghdr .nav a[href="#contact"]{color:#ff8c1a;border-color:#ff8c1a}
 .byghdr .rule{height:2px;background:#ff8c1a;opacity:.85;margin-top:14px}
-@media (max-width:640px){.byghdr{padding:14px 14px 0}.byghdr .bnr{padding:6px}.byghdr .nav a{flex:1 1 26%;font-size:11px;padding:9px 4px;letter-spacing:1px}}
+@media (max-width:640px){.byghdr{padding:14px 14px 0}.byghdr .bnr{padding:6px}.byghdr .nav{flex-wrap:wrap}.byghdr .nav a{flex:1 1 26%;font-size:11px;padding:9px 4px;letter-spacing:1px}}
 </style>
 <div class="byghdr">
 <a class="bnr" href="https://beyougene.com/"><img src="assets/site-header-banner.jpg" alt="Be Authentic, Be You Gene" title="Photographic Artwork by B. Eugene"></a>
