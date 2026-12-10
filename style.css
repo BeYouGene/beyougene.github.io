@@ -76,8 +76,9 @@ nav.main a,.facts,.b,.note,.legend,.sub,footer{filter:url(#wearsoft)}
 .lead p{font-size:18.5px;line-height:1.6;max-width:640px;margin:6px 0 10px}
 section.blk p{font-size:17.5px;line-height:1.6;max-width:680px;margin:2px 0}
 .lead p,section.blk p,ul.shows{opacity:.97}
-.lead p.facts{font-size:17.5px;color:#e595a6;display:inline-block;border:2.5px solid #e595a6;
- border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:4px 16px 5px;line-height:1.4;transform:rotate(-1deg);-webkit-text-stroke:.7px currentColor;margin:8px 14px 8px 0}
+.lead .facts{font-size:17.5px;color:#e595a6;display:inline-block;border:2.5px solid #e595a6;
+ border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:4px 16px 5px;line-height:1.4;transform:rotate(-1deg);-webkit-text-stroke:.7px currentColor;margin:8px 14px 8px 0;text-decoration:none;cursor:pointer}
+.lead .facts:hover{color:#f3ecdb;border-color:#f3ecdb}
 .b{display:inline-block;text-decoration:none;font-size:20px;color:#221913;background:#a9c28d;padding:5px 22px 7px;
  border-radius:15px 225px 15px 255px/255px 15px 225px 15px;transform:rotate(-1.5deg);box-shadow:2px 3px 0 rgba(0,0,0,.45);-webkit-text-stroke:.75px currentColor}
 .b:hover{background:#bcd3a4;color:#221913}
@@ -245,7 +246,7 @@ footer.bygft a{color:#93c4da}
  h1{font-size:36px}h2{font-size:30px}main.arch h1{font-size:29px}
  .kick{font-size:18px}
  .lead p{font-size:17.5px}section.blk p,.byg p{font-size:17px}
- .lead p.facts{display:block;text-align:center;margin-right:0}
+ .lead .facts{display:block;text-align:center;margin-right:0}
  .n1{margin:10px 0 0 12px}
  .work{gap:14px}
  .work figcaption{font-size:15px}
