@@ -57,16 +57,15 @@ a.homelink{text-decoration:none;color:inherit;display:block}
 nav.main{display:flex;gap:11px;margin-top:23px;margin-bottom:4px;padding:8px 32px;flex-wrap:wrap;transform:translateX(13px);position:sticky;top:0;z-index:60}
 nav.main a{text-decoration:none;background-color:#3f3832;background-image:var(--char);background-size:850px 650px;color:#8ccbca;
  box-shadow:2px 3px 6px rgba(0,0,0,.55),inset 0 0 10px rgba(20,15,11,.5),inset 0 1px 0 rgba(232,218,192,.14);
- -webkit-text-stroke:.75px currentColor;line-height:1.35;white-space:nowrap}
+ -webkit-text-stroke:.75px currentColor;line-height:1.35;white-space:nowrap;border:2.5px solid transparent}
 nav.main a:hover{color:#f3ecdb}
 nav.main a:nth-child(even){color:#e595a6}nav.main a:nth-child(even):hover{color:#f3ecdb}
-nav.main a:first-child{border:2.5px solid #e595a6;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
 nav.main a:nth-child(1){transform:rotate(-2.6deg) translateY(2px);font-size:21px;padding:2px 19px 5px}
 nav.main a:nth-child(2){transform:rotate(1.8deg) translateY(-3px);font-size:19px;padding:0 14px 3px;margin-left:5px;background-position:-300px -120px}
 nav.main a:nth-child(3){transform:rotate(-1.1deg) translateY(4px);font-size:20px;padding:3px 17px 4px;margin-left:-2px;background-position:-560px -300px}
 nav.main a:nth-child(4){transform:rotate(2.9deg) translateY(-1px);font-size:20px;padding:1px 21px 6px;margin-left:7px;background-position:-140px -430px}
 nav.main a:nth-child(5){transform:rotate(-2deg) translateY(3px);font-size:18.5px;padding:2px 13px 3px;margin-left:1px;background-position:-470px -80px}
-nav.main a[aria-current]{border:2.5px solid #dcb877;border-radius:15px 225px 15px 255px/255px 15px 225px 15px}
+nav.main a[aria-current]{border-color:#e595a6;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
 
 .kick{font-size:20px;color:#a9c28d;-webkit-text-stroke:.75px currentColor;margin-bottom:5px;transform:rotate(-1.2deg)}
 h1,h2{font-weight:400;text-shadow:0 0 1px rgba(243,236,219,.35),1px 1px 0 rgba(20,15,11,.35)}
