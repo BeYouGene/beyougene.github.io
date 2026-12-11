@@ -1,12 +1,12 @@
 /* BeYouGene — weathered charcoal on a black cutting mat (sample 15, approved 2026-12-10)
    Hand-maintained: edit this file and the HTML directly.
    Coming Soon is self-hosted; license in assets/coming-soon-LICENSE.txt */
-@font-face{font-family:'Coming Soon';src:url(assets/coming-soon.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Coming Soon';src:url(assets/B-Eugene-Hand.woff2) format('woff2');font-display:swap;size-adjust:112%}
 *{box-sizing:border-box}
 html{background:#957b5b;scroll-behavior:smooth}
 img{max-width:100%}
 body{margin:0;position:relative;min-height:100vh;color:#f3ecdb;background-color:#957b5b;
- font-family:'Coming Soon',cursive;font-weight:400;-webkit-text-stroke:.55px currentColor;
+ font-family:'Coming Soon',cursive;font-weight:400;-webkit-text-stroke:.18px currentColor;
  --char:url(assets/charcoal.jpg);
  /* B's own gridded bench, rectified from his photo; 38x22 grid squares, seamless */
  background-image:url(assets/bench.webp);
@@ -212,7 +212,7 @@ footer.bygft{width:calc(100% - 64px);max-width:976px;margin:26px auto 0;padding:
  background-color:#3f3832;background-image:linear-gradient(rgba(232,218,192,.16),transparent 3px,transparent calc(100% - 3px),rgba(18,13,10,.5)),linear-gradient(90deg,rgba(232,218,192,.13),transparent 3px,transparent calc(100% - 3px),rgba(18,13,10,.45)),var(--char);background-position:0 0,0 0,-420px -300px;
  box-shadow:5px 8px 17px rgba(0,0,0,.68),inset 0 0 34px rgba(20,15,11,.42),inset 0 0 0 1px rgba(243,236,219,.06)}
 footer.bygft .wrap{padding:0;max-width:none}
-footer.bygft p{font-size:17.5px;line-height:1.65;margin:0 0 8px;-webkit-text-stroke:.55px currentColor}
+footer.bygft p{font-size:17.5px;line-height:1.65;margin:0 0 8px;-webkit-text-stroke:.18px currentColor}
 footer.bygft a{color:#8ccbca}
 .totopwrap{text-align:center;padding:18px 0 34px}
 .totop{display:inline-block;background-color:#3f3832;background-image:var(--char);background-size:850px 650px;background-position:-400px -200px;
