@@ -279,3 +279,77 @@ footer.bygft a{color:#8ccbca}
  section[id]{scroll-margin-top:80px}
 }
 @media (max-width:820px){nav.main{transform:none}}
+
+/* SAMPLE ONLY: B's eleven real paper sheets (photos 2026-12-10), recoloured
+   charcoal with scratches and aging. Each sheet keeps its own edges, grain and
+   marks; border-image 9-slice keeps edges/corners put and stretches only the
+   calm middle. Text is the live light-chalk palette above, unchanged.
+   1 header, 2 hero, 3 Schedule, 4 Work, 5 Field notes, 6 About,
+   7 Track record, 8 Recent awards, 9 Contact, 10 donation, 11 footer.
+   Other pages reuse sheets: Bitcoin resources 6, archives 3, 404 hero 2. */
+header.site,.lead,#schedule,#work,#notes,#about,#track,#recent-awards,
+#contact,section.donate,footer.bygft,section.blk:not([id]),main.arch{
+ background:none;background-color:#3a332d;color:#f3ecdb;
+ border:18px solid transparent;border-image-slice:52 fill;border-image-width:18px;border-image-repeat:stretch;
+ box-shadow:4px 6px 5px rgba(35,22,10,.42),7px 13px 22px rgba(0,0,0,.48)}
+header.site{border-image-source:url(assets/paper1.webp);padding:8px 16px 6px}
+.lead{border-image-source:url(assets/paper2.webp)}
+#schedule{border-image-source:url(assets/paper3.webp)}
+#work{border-image-source:url(assets/paper4.webp)}
+#notes{border-image-source:url(assets/paper5.webp)}
+#about{border-image-source:url(assets/paper6.webp)}
+#track{border-image-source:url(assets/paper7.webp)}
+#recent-awards{border-image-source:url(assets/paper8.webp)}
+#contact{border-image-source:url(assets/paper9.webp)}
+section.donate{border-image-source:url(assets/paper10.webp)}
+footer.bygft{border-image-source:url(assets/paper11.webp);padding:6px 16px 2px}
+section.blk:not([id]){border-image-source:url(assets/paper6.webp)}
+main.arch{border-image-source:url(assets/paper3.webp)}
+.lead,#schedule,#work,#notes,#about,#track,#recent-awards,#contact,
+section.donate,section.blk:not([id]),main.arch{padding:10px 16px 14px}
+/* tags sit darker than the sheets, with their chalk edge, so they never vanish */
+nav.main a{border-color:rgba(220,184,119,.42);
+ background-image:linear-gradient(rgba(12,9,7,.58),rgba(12,9,7,.58)),var(--char);
+ box-shadow:3px 4px 8px rgba(0,0,0,.72),inset 0 1px 0 rgba(232,218,192,.22)}
+nav.main a[aria-current]{border-color:#e595a6}
+#contact .byg input::placeholder,#contact .byg textarea::placeholder,.dnc-custom::placeholder{color:#b8a98f;opacity:1}
+section.donate .dnc-qr,section.donate .dnc-qr2{background:#fff}
+@media (max-width:640px){
+ header.site,.lead,#schedule,#work,#notes,#about,#track,#recent-awards,
+ #contact,section.donate,footer.bygft,section.blk:not([id]),main.arch{border-width:12px;border-image-width:12px}
+ header.site{padding:6px 8px 4px}
+ .lead,#schedule,#work,#notes,#about,#track,#recent-awards,#contact,
+ section.donate,section.blk:not([id]),main.arch{padding:8px 6px 12px}
+ footer.bygft{padding:6px 6px 2px}
+}
+
+/* SAMPLE: text aged a little (2026-12-10) — dusty chalk, legibility first.
+   Colors only a step down from the live palette and slightly desaturated;
+   body text stays near full strength, strokes untouched. Headings get a
+   faint dust shadow on top of their existing #wear displacement. */
+body,header.site,.lead,#schedule,#work,#notes,#about,#track,#recent-awards,
+#contact,section.donate,footer.bygft,section.blk:not([id]),main.arch{color:#efe5d1}
+a,.note,.more a,main.arch>p a,.arch summary::after,.arch li .d{color:#8db8ca}
+h1,h2{opacity:.97;text-shadow:0 0 1.5px rgba(239,229,209,.38),1px 1px 0 rgba(20,15,11,.35)}
+h1{text-decoration-color:#d2af74}
+.kick,.byg label,.byg .formmsg.ok,.arch li .a{color:#a2b885}
+.lead .facts,.legend,.byg .sign .motto,ul.shows .d{color:#de909f}
+.lead .facts{border-color:#de909f}
+.cd,.byg .q,.stats .n,.dnc-t,.dnc-pt,.arch summary .y,.arch .byg .sub b,.arch li .aw{color:#d2af74}
+.byg .q{border-left-color:#d2af74}
+.walltitle,footer.bygft a,.totop,.crumb a,.dnc-addr,section.blk .byg li>a,
+ul.shows li:nth-child(4n+2) .d,.stats>div:nth-child(2) .n{color:#85c0be}
+ul.shows li:nth-child(4n+3) .d,ul.awl b{color:#d8a269}
+ul.shows li:nth-child(4n+4) .d{color:#8db8ca}
+.stats>div:nth-child(3) .n,section.blk .byg li:nth-child(even)>a,.byg .formmsg.err{color:#de909f}
+ul.shows .v span,.byg .sign .name,.stats .l,.dnc-urow,.dnc-cap,.arch .byg .sub,
+.arch summary .n,.arch li .w{color:#c8b9a0}
+.notes div:nth-child(1){color:#e2d6bb}.notes div:nth-child(2){color:#c5d5cc}.notes div:nth-child(3){color:#e0c8cc}
+section.blk .byg li .d{color:#dccdb2}
+.sub{color:#d5ac83}
+nav.main a{color:#85c0be}nav.main a:nth-child(even){color:#de909f}
+nav.main a[aria-current]{border-color:#de909f}
+nav.main a:hover,nav.main a:nth-child(even):hover,.lead .facts:hover,.crumb a:hover,.totop:hover{color:#efe5d1}
+.b,.byg button,.dnc-ab.on,.dnc-ub.on{background:#a2b885}
+.dnc-ab.on,.dnc-ub.on{border-color:#a2b885}
+.dnc,.byg input,.byg textarea,.dnc-ab,.dnc-custom,.dnc-ub,.dnc-cbtn,.dnc-back{color:#efe5d1}
