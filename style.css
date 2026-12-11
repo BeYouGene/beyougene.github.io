@@ -3,9 +3,9 @@
    Coming Soon is self-hosted; license in assets/coming-soon-LICENSE.txt */
 @font-face{font-family:'Coming Soon';src:url(assets/coming-soon.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box}
-html{background:#b3946e;scroll-behavior:smooth}
+html{background:#957b5b;scroll-behavior:smooth}
 img{max-width:100%}
-body{margin:0;position:relative;min-height:100vh;color:#f3ecdb;background-color:#b3946e;
+body{margin:0;position:relative;min-height:100vh;color:#f3ecdb;background-color:#957b5b;
  font-family:'Coming Soon',cursive;font-weight:400;-webkit-text-stroke:.55px currentColor;
  --char:url(assets/charcoal.jpg);
  /* B's own gridded bench, rectified from his photo; 38x22 grid squares, seamless */
