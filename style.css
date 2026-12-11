@@ -41,7 +41,7 @@ section[id]{scroll-margin-top:92px}
 
 .logo{font-family:"Courier New",Courier,monospace;font-size:58px;font-weight:bold;letter-spacing:2px;line-height:1;filter:url(#decay);opacity:.94;text-shadow:1.5px 1.5px 0 #171310;transform:rotate(-1deg);-webkit-text-stroke:0}
 .logo .lt{display:inline-block}
-a.homelink{text-decoration:none;color:inherit;display:block}
+a.homelink{text-decoration:none;color:inherit;display:block;width:fit-content}
 .sub{font-size:19px;color:#dcb48a;-webkit-text-stroke:.65px currentColor;margin-top:9px;transform:rotate(-1deg)}
 nav.main{display:flex;gap:11px;margin-top:23px;margin-bottom:4px;padding:8px 32px;flex-wrap:wrap;transform:translateX(13px);position:sticky;top:0;z-index:60}
 nav.main a{text-decoration:none;background-color:#3f3832;background-image:var(--char);background-size:850px 650px;color:#8ccbca;
