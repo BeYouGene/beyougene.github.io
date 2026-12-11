@@ -359,3 +359,32 @@ nav.main a:hover,nav.main a:nth-child(even):hover,.lead .facts:hover,.crumb a:ho
 .ruler{z-index:70;pointer-events:none}
 header.site{position:relative;z-index:1;margin-top:clamp(-48px,-3.4vw,-24px);padding-top:36px}
 @media (max-width:640px){header.site{padding-top:26px}}
+
+/* SAMPLE 2026-12-11: all capital letters (B's handwriting in caps).
+   Exempt: the painted logo wordmark, anything a visitor types
+   (inputs/textarea/placeholders stay exactly as typed), and the
+   donation address/invoice text, which must read exactly. */
+body,button{text-transform:uppercase} /* button: UA sheet resets it */
+.logo,input,textarea,select,.dnc-addr,.dnc-ctext{text-transform:none}
+input::placeholder,textarea::placeholder{text-transform:none}
+/* caps run wider: at the widths where tabs live inside the header,
+   trim tab type/padding so the row clears the logo (phone untouched) */
+@media (min-width:821px){
+ nav.main a{margin-left:0!important}
+ nav.main a:nth-child(1){font-size:17.5px;padding:2px 11px 5px}
+ nav.main a:nth-child(2){font-size:16px;padding:0 9px 3px}
+ nav.main a:nth-child(3){font-size:16.5px;padding:3px 10px 4px}
+ nav.main a:nth-child(4){font-size:16.5px;padding:1px 11px 6px}
+ nav.main a:nth-child(5){font-size:15.5px;padding:2px 9px 3px}
+}
+@media (min-width:1020px){nav.main{gap:7px}}
+@media (min-width:821px) and (max-width:1019px){nav.main{width:min(440px,calc(100% - 390px));max-width:440px}}
+
+/* SAMPLE 2026-12-11: small 1985 homework gold-foil star sticker
+   in place of the font star, stuck on a little crooked */
+img.gstar{height:1.15em;width:1.15em;vertical-align:-.22em;margin:0 .03em;
+ transform:rotate(-7deg);filter:drop-shadow(1px 1px 1px rgba(0,0,0,.55))}
+li:nth-child(3n) img.gstar{transform:rotate(9deg)}
+li:nth-child(4n+1) img.gstar{transform:rotate(-13deg)}
+li:nth-child(5n+2) img.gstar{transform:rotate(4deg)}
+li:nth-child(7n+3) img.gstar{transform:rotate(14deg)}
