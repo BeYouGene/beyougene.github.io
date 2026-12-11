@@ -252,3 +252,30 @@ footer.bygft a{color:#8ccbca}
  .arch summary{padding:8px 12px}.arch ul{padding:0 12px 10px}
  .stats{gap:22px}
 }
+
+/* wide: tabs live in the header's empty right side.
+   The nav stays a sticky sibling in the DOM (inside the header it would stop
+   sticking at the header's bottom); it is only lifted into the box with a
+   transform, and sticky top is raised by the same amount so the tabs pin
+   near the top of the screen once the header scrolls away. The negative
+   bottom margin hands the nav's old layout space back to the page. */
+@media (min-width:821px){
+ /* mid widths: two roomy rows spread through the space beside the logo */
+ nav.main{width:min(500px,calc(100% - 390px));max-width:500px;height:94px;
+  margin:0 max(32px,calc((100% - 976px)/2)) -94px auto;
+  padding:0 32px 0 0;gap:16px 20px;justify-content:flex-end;align-items:center;align-content:center;
+  transform:translateY(-114px);top:120px;pointer-events:none}
+ nav.main a{pointer-events:auto;border-color:rgba(220,184,119,.38);
+  background-image:linear-gradient(rgba(12,9,7,.58),rgba(12,9,7,.58)),var(--char);
+  box-shadow:3px 4px 8px rgba(0,0,0,.72),inset 0 1px 0 rgba(232,218,192,.22)}
+ nav.main a[aria-current]{border-color:#e595a6}
+ section[id]{scroll-margin-top:112px}
+}
+/* desktop: one row of tags at their normal size, running through the
+   middle and right of the header box, level with the logo */
+@media (min-width:1020px){
+ nav.main{width:604px;max-width:604px;height:48px;flex-wrap:nowrap;gap:10px;
+  margin-bottom:-48px;transform:translateY(-91px);top:97px}
+ section[id]{scroll-margin-top:80px}
+}
+@media (max-width:820px){nav.main{transform:none}}
