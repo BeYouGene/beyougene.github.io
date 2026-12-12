@@ -423,10 +423,6 @@ body.ct #work figure::before{content:"";position:absolute;left:50%;top:-17px;wid
  box-shadow:0 2px 4px rgba(0,0,0,.28),inset 0 0 8px rgba(120,92,50,.28);
  clip-path:polygon(2% 12%,7% 0,94% 5%,100% 18%,97% 88%,92% 100%,5% 95%,0 82%)}
 body.ct #work figure:nth-child(even)::before{transform:rotate(5deg);width:88px;margin-left:-44px}
-body.ct #work figure:nth-child(3n)::after{content:"";position:absolute;right:-24px;bottom:-10px;width:82px;height:27px;z-index:6;
- transform:rotate(-38deg);opacity:.85;
- background:linear-gradient(96deg,rgba(210,185,140,.5),rgba(230,212,170,.75) 45%,rgba(202,174,124,.58));
- box-shadow:0 2px 4px rgba(0,0,0,.28);clip-path:polygon(3% 10%,96% 0,100% 85%,6% 100%,0 80%)}
 body.ct #work figcaption{color:#3a2f22!important}
 
 /* red chalk anchors sit on container corners/edges */
@@ -668,7 +664,9 @@ html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background
   body.ct-drawing[data-chalk="mustard"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-mustard-fat.png) 6 58,crosshair}
   body.ct-drawing[data-chalk="blue"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-blue-fat.png) 6 58,crosshair}
   body.ct-drawing[data-chalk="sage"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-sage-fat.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="eraser"] #ctMarks{cursor:cell}
+  /* felt chalkboard eraser; hotspot at the center of the felt face.
+     Erase width is fixed in table.js, so one eraser for all sizes. */
+  body.ct-drawing[data-chalk="eraser"] #ctMarks{cursor:url(assets/eraser-cursor.png) 30 40,cell}
 }
 /* visitor chalk sits over the whole board, but only catches the
    pointer in draw mode; the control bar is outside the stage */
