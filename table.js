@@ -7,7 +7,7 @@
   if (q.has('straight')) {
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
-    a.textContent = 'Atypical view'; /* B: "Typical View, and Atypical View" */
+    a.textContent = 'Chalkboard view'; /* B final: Chalkboard / Cutting Table */
     a.href = location.pathname;
     a.style.cssText = 'position:fixed;right:14px;top:12px;z-index:90;font-size:17px;' +
       'color:#c99062;background:#33291f;border:2px solid rgba(201,144,98,.65);' +
@@ -1488,7 +1488,7 @@
   addEventListener('scroll', function () { if (headSide) sideStrings(); }, { passive: true });
   function drawBar() {
     bar.innerHTML = '';
-    var straight = el('a', 'ctBtn ctAlt', 'Typical view'); /* B: "Typical View, and Atypical View" */
+    var straight = el('a', 'ctBtn ctAlt', 'Cutting table view'); /* B final: Chalkboard / Cutting Table */
     straight.href = location.pathname + '?straight';
     if (mode === 'overview' && drawMode) {
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));
