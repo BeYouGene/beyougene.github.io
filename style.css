@@ -394,7 +394,7 @@ li:nth-child(7n+3) img.gstar{transform:rotate(14deg)}
 
 /* 2026-12-11: badge chalk colors, dialed back.
    Charcoal sheets, bench, ruler, photos, body text unchanged.
-   Color goes to headings, tabs, small accents, footer plank. */
+   Color goes to headings, tabs, small accents. */
 h1{color:#79cbc7;text-decoration-color:#ef9fb4}
 h2{color:#a3c9e4}
 #work h2,#notes h2,#track h2,#contact h2{color:#79cbc7}
@@ -425,18 +425,9 @@ nav.main a:hover{color:#efe5d1}
 nav.main a[aria-current]{border-color:#ef9fb4}
 .lead{overflow:hidden}
 .lead p,.lead h1,.lead .kick{position:relative;z-index:1}
-/* footer: pink plank over a blue strip, dark navy chalk like the badge */
-footer.bygft{border:0;border-image:none;position:relative;overflow:hidden;
- background:linear-gradient(rgba(238,168,186,.62),rgba(238,168,186,.62)),url(assets/badge-pink-plank.jpg) center/cover no-repeat;
- color:#20344d;padding:24px 34px 52px;transform:rotate(-.3deg);
- box-shadow:4px 6px 5px rgba(35,22,10,.42),7px 13px 22px rgba(0,0,0,.48)}
-footer.bygft::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;
- background:#5f8fc0 url(assets/badge-blue-plank.jpg) center/100% 100% no-repeat}
-footer.bygft p{color:#20344d;-webkit-text-stroke:.45px currentColor}
-footer.bygft a{color:#173f5f;text-decoration:underline wavy rgba(23,63,95,.65) 2px;text-underline-offset:4px}
-@media (max-width:640px){
- footer.bygft{padding:20px 18px 48px}
-}
+/* footer matches the rest: its charcoal sheet (paper 11) above,
+   cream chalk text, badge-color links only */
+footer.bygft a{color:#a3c9e4}
 
 /* 2026-12-11b: header BeYouGene in B's own handwriting
    ('Coming Soon' = B-Eugene-Hand), mixed case as written (logo is
