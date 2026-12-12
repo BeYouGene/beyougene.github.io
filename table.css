@@ -867,3 +867,73 @@ body.ct-head-side #ctString{opacity:0}
    header. Tags, header size, motion and strings untouched; the
    straight site keeps its left logo with the tags beside it. */
 body.ct .ct-item[data-id=header] a.homelink{margin-left:auto;margin-right:auto}
+
+/* SHOW HISTORY ON THE BOARD 2026-12-12 (B: "why is the show history
+   on a diffent page?" -> "Bring Show History onto the board").
+   The section in index.html is an exact copy of shows.html, but it
+   only exists on the chalkboard: hidden here by default, so Read it
+   straight and no-JS keep the clean link to shows.html (which stays
+   alive for direct links and search) instead of a giant duplicate
+   list. table.js points the board's Show History tag and the Track
+   Record link at this card; Awards still goes to its page.
+   Dusty blue box, mustard marks -- the Shows page's own chalk. The
+   years stay folded and scroll INSIDE the card, so the card never
+   changes size and the camera, strings and header never have to
+   chase it. */
+.sh-board{display:none}
+body.ct .sh-board{display:block}
+body.ct .ct-item[data-id=show-history]{--chalk:#93b4c2;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=show-history] .ct-scale{padding:34px 40px 34px!important}
+body.ct #show-history{margin:0!important;padding:0!important}
+body.ct .ct-item[data-id=show-history] .kick{font-size:23px!important}
+body.ct .ct-item[data-id=show-history] h2{font-size:40px!important;line-height:1.16!important;
+ margin-bottom:18px!important}
+body.ct #show-history .sub{font-size:16.5px!important;line-height:1.45!important;
+ margin:4px 0 0!important;transform:none!important;
+ color:color-mix(in srgb,var(--chalk) 38%,#d8d5c9)!important}
+body.ct #show-history .sub b{color:var(--chalk2)!important;font-size:21px;
+ font-weight:400;-webkit-text-stroke:.7px currentColor}
+body.ct .sh-scroll{height:288px;overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;margin:14px -6px 0;padding:2px 12px 6px 6px;
+ scrollbar-width:thin;scrollbar-color:rgba(147,180,194,.85) rgba(147,180,194,.14)}
+body.ct .sh-scroll:focus-visible{outline:3px dashed rgba(219,192,109,.9);outline-offset:3px}
+body.ct .sh-scroll::-webkit-scrollbar{width:11px}
+body.ct .sh-scroll::-webkit-scrollbar-track{background:repeating-linear-gradient(
+ rgba(147,180,194,.34) 0 7px,transparent 7px 15px) center/3px 100% no-repeat}
+body.ct .sh-scroll::-webkit-scrollbar-thumb{background:rgba(147,180,194,.88);
+ border-radius:255px 14px 225px 14px/14px 225px 14px 255px;
+ box-shadow:inset 0 0 3px rgba(38,48,44,.55)}
+body.ct #show-history details{margin:0 0 11px;padding:9px 15px 11px;
+ border:2.5px solid color-mix(in srgb,var(--chalk) 58%,transparent);
+ border-radius:255px 15px 225px 15px/15px 225px 15px 255px;filter:url(#wearsoft)}
+body.ct #show-history details:nth-child(even){transform:rotate(.22deg);
+ border-radius:15px 225px 15px 255px/225px 15px 255px 15px}
+body.ct #show-history details:nth-child(odd){transform:rotate(-.18deg)}
+body.ct #show-history summary{display:flex;align-items:center;gap:16px;
+ padding:2px 4px 4px;list-style:none}
+body.ct #show-history summary::-webkit-details-marker{display:none}
+body.ct #show-history summary .y{color:var(--chalk2)!important;font-size:27px;
+ line-height:1.15;-webkit-text-stroke:.8px currentColor;
+ text-shadow:0 0 2px color-mix(in srgb,var(--chalk2) 45%,transparent)}
+body.ct #show-history summary .n{color:color-mix(in srgb,var(--chalk) 45%,#c9c6ba)!important;font-size:17px}
+body.ct #show-history summary::after{content:"\25B8";color:#ff9a86;margin-left:auto;font-size:19px}
+body.ct #show-history details[open] summary::after{content:"\25BE"}
+body.ct #show-history summary:hover .y{color:#f4f6ef!important}
+body.ct #show-history ul{list-style:none;margin:4px 0 0;padding:0 4px 4px}
+body.ct #show-history li{font-size:17.5px!important;line-height:1.5!important;
+ padding:7px 2px;border-top:2px dashed color-mix(in srgb,var(--chalk) 38%,transparent);
+ overflow-wrap:break-word;text-align:left}
+body.ct #show-history li .w{color:color-mix(in srgb,var(--chalk) 42%,#c9c6ba)!important}
+body.ct #show-history li .aw{color:var(--chalk2)!important}
+body.ct #show-history li .d{color:var(--chalk2)!important;white-space:nowrap}
+body.ct #show-history li .d:not(:empty)::before{content:" · "}
+body.ct .sh-scrollhint{color:var(--chalk2)!important;font-size:17px;text-align:right;
+ margin:5px 8px 0;transform:rotate(-1.4deg);-webkit-text-stroke:.6px currentColor}
+@media (hover:hover) and (pointer:fine){
+  body.ct #show-history summary{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+}
+@media (max-width:640px){
+  body.ct-zoomed .ct-item[data-id=show-history] .ct-scale{padding:30px 24px 32px!important}
+  body.ct-zoomed .ct-item[data-id=show-history] h2{font-size:33px!important}
+  body.ct-zoomed .sh-scroll{height:360px}
+}

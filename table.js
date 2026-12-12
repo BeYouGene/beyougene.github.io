@@ -25,11 +25,21 @@
     img.style.filter = 'none';
   });
 
+  /* Show History lives on the board now (2026-12-12). Only the
+     chalkboard rewrites its links -- the header tag and Track
+     Record's "all 177 shows" -- to the card. Straight and no-JS
+     never reach here, so they keep linking to shows.html, and
+     Awards still goes to awards.html everywhere. */
+  document.querySelectorAll('a[href="shows.html"]').forEach(function (a) {
+    a.href = '#show-history';
+  });
+
   var DEFS = [
     ['header', 'BeYouGene', ['header.site', 'nav.main'], 520, .92, .02],
     ['lead', '2027 season', ['#lead'], 720, .84, .13],
     ['work', 'The work', ['#work'], 976, 1.0, 0],
     ['schedule', 'Schedule', ['#schedule'], 800, .95, .01],
+    ['show-history', 'Show History', ['#show-history'], 680, .92, .03],
     ['notes', 'Field notes', ['#notes'], 780, .88, .09],
     ['about', 'About', ['#about'], 620, .79, .16],
     ['track', 'Track record', ['#track'], 760, .94, .01],
@@ -38,7 +48,7 @@
     ['donate', 'Appreciation', ['section.donate'], 660, .86, .05],
     ['footer', 'Bitcoin + footer', ['footer.bygft'], 900, .97, .01]
   ];
-  var ROTS = [-2.4, 1.8, -1.1, 2.6, -3.0, 1.2, -1.8, 2.2, -1.0, 2.8, -2.0];
+  var ROTS = [-2.4, 1.8, -1.1, 2.6, 1.3, -3.0, 1.2, -1.8, 2.2, -1.0, 2.8, -2.0];
   var items = [], stage, bar, view, mode = 'overview', current = -1;
   var cam = { x: 0, y: 0, s: 1 }, overviewCam = { x: 0, y: 0, s: 1 }, overviewScroll = 0, camTimer = 0, pan = null, suppressClick = false, photoBoard = [];
   /* Live rendered photo boxes (1400px, measured on beyougene-github),
@@ -374,7 +384,7 @@
      scroll, because fitting 11 sheets on a phone makes them stamps. */
   /* CENTER HUB 2026-12-12 (B: "Place the header at the center and
      surround it with all the other boxes"). Desktop is a hand-placed
-     ring in a 1380x1460 design space, scaled to the board: three
+     ring in a 1540x1460 design space, scaled to the board: three
      boxes on top, boxes down both sides level with the header, three
      below. The header sits at the board's center. Inner edges keep a
      gutter, so a straight red line from any box to the header crosses
@@ -386,19 +396,30 @@
      up a touch because seven tags (Show History and Awards joined)
      make the oval a little taller. Zooming moves the actual header
      to the top instead; see drawBar and the top strings below. */
-  var RING = { /* id: [x, y, width, rotation] — centers on a ring round 690,730 */
-    'header':        [430, 620, 520, -1.2],
-    'lead':          [125, 158, 320, -2.2],
-    'work':          [485,  40, 410,  1.0],
-    'schedule':      [938, 116, 315,  1.8],
-    'notes':         [ 40, 419, 330,  1.6],
-    'about':         [1028,420, 295, -1.4],
-    'recent-awards': [ 40, 718, 330, -1.8],
-    'track':         [995, 795, 340,  1.4],
-    'contact':       [183,1000, 295,  1.2],
-    'donate':        [535,1107, 310, -1.6],
-    'footer':        [875,1093, 360, -1.0]
+  /* SHOW HISTORY CARD 2026-12-12: eleven cards round the header
+     instead of ten. The board got wider, not more crowded --
+     1540x1460 in place of 1380x1460, same height, so on a PC the
+     opening is still height-fitted at the same scale;
+     the extra slate comes from the empty margins the old board
+     left at the sides. Show History takes the bottom-right of the
+     ring, between Appreciation and the footer, under Track Record.
+     No card overlaps another and no red string has to cross a card
+     to get home. */
+  var RING = { /* id: [x, y, width, rotation] — centers on a ring round 770,730 */
+    'header':        [510, 620, 520, -1.2],
+    'lead':          [205, 158, 320, -2.2],
+    'work':          [565,  40, 410,  1.0],
+    'schedule':      [1018,116, 315,  1.8],
+    'notes':         [120, 419, 330,  1.6],
+    'about':         [1108,420, 295, -1.4],
+    'recent-awards': [120, 718, 330, -1.8],
+    'track':         [1075,795, 340,  1.4],
+    'contact':       [140,1025, 295,  1.2],
+    'donate':        [460,1110, 310, -1.6],
+    'show-history':  [800,1065, 350,  1.3],
+    'footer':        [1195,1140,300, -1.0]
   };
+
   function layout() {
     clearTimeout(camTimer);
     mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
@@ -414,12 +435,12 @@
     var tw = innerWidth; /* no frame: slate edge to edge */
     if (!phone) {
       /* B: "it will open the entire board but the header is the
-         center" -- fit the whole 1380x1460 board into the viewport
+         center" -- fit the whole 1540x1460 board into the viewport
          below the top bar, no scrolling to see any container. The
          slate body background fills whatever is left at the sides.
          The camera then moves in from this fitted overview. */
-      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1380 / 1460);
-      var k = tw / 1380;
+      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1540 / 1460);
+      var k = tw / 1540;
       stage.style.width = tw + 'px'; stage.style.height = (1460 * k) + 'px';
       items.forEach(function (x) {
         var r = RING[x.id], w = r[2] * k, sc = w / x.bw0;
@@ -491,6 +512,7 @@
     'track':         [.10, .20, .92, .78],
     'contact':       [1,   .06, .18, .92],
     'donate':        [.5,  0,   .5,  .99],
+    'show-history':  [.25, 0,   .68, .96],
     'footer':        [0,   .15, .82, .92]
   };
   function anchor(x, fx, fy) {
@@ -926,7 +948,9 @@
     }, true);
     view.addEventListener('pointerdown', function (ev) {
       if (!isCamera() || drawMode || ev.button !== 0) return;
-      if (ev.target.closest && ev.target.closest('a,button,input,textarea,select,label')) return;
+      /* the Show History list scrolls inside its card: a drag or
+         touch in there is reading, never a camera pan */
+      if (ev.target.closest && ev.target.closest('a,button,input,textarea,select,label,summary,.sh-scroll')) return;
       pan = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y, moved: false };
     });
     addEventListener('pointermove', function (ev) {
