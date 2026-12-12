@@ -815,3 +815,44 @@ body.ct #ctBar .ct-head-top nav.main{width:auto!important;max-width:none!importa
   body.ct-zoomed .ct-item[data-id=header] nav.main{gap:9px 6px!important}
   body.ct-zoomed .ct-item[data-id=header] nav.main a{font-size:14.5px!important;padding:2px 8px 4px!important}
 }
+
+/* HEADER ON THE CONNECTED SIDE 2026-12-12 (B: "the header doesn't
+   move to the top when zoomed, it moves from the side it's connected
+   to the card, it just gets smaller"; "it will feel seamless").
+   One actual oval with one layout everywhere on the board: 520px
+   design width, logo, subtitle and seven tags in two rows. Overview
+   and zoom differ only by transform, never by a reflow or a second
+   header, so table.js can shrink it continuously while the camera
+   enlarges a card. */
+body.ct .ct-item[data-id=header] .ct-scale{padding:38px 40px 32px!important}
+body.ct .ct-item[data-id=header] header.site{width:auto!important;max-width:none!important;
+ margin:0!important;padding:0!important;text-align:center!important}
+body.ct .ct-item[data-id=header] .logo{font-size:42px!important;line-height:1!important;white-space:nowrap}
+body.ct .ct-item[data-id=header] .sub{font-size:12.5px!important;line-height:1.25!important;
+ margin-top:3px!important;white-space:nowrap}
+body.ct .ct-item[data-id=header] nav.main{width:424px!important;max-width:424px!important;
+ height:auto!important;margin:10px auto 0!important;padding:0!important;
+ gap:7px 7px!important;justify-content:center!important;flex-wrap:wrap!important}
+body.ct .ct-item[data-id=header] nav.main a{position:relative;font-size:17px!important;
+ line-height:1.25!important;padding:2px 9px 4px!important;margin:0!important;white-space:nowrap}
+body.ct .ct-item[data-id=header] nav.main a.ctTagOn::after{content:"";position:absolute;
+ inset:-7px -9px;pointer-events:none;border:3px solid rgba(224,82,64,.95);
+ border-radius:52% 48% 55% 45%/62% 55% 45% 58%;transform:rotate(-2.4deg);filter:url(#wearsoft)}
+/* While zoomed the same DOM oval is a fixed transform layer. Its
+   hand-chalk SVG, writing and tags stay exactly as drawn; JS only
+   translates, scales and rotates the whole thing. */
+.ct-item.ct-head-side{display:block!important;position:fixed!important;left:0!important;top:0!important;
+ z-index:90!important;transform-origin:center center!important;will-change:transform}
+.ct-item.ct-head-side .ct-scale{pointer-events:auto!important}
+.ct-item.ct-head-side .ct-chip,.ct-item.ct-head-side .ct-pin{display:none!important}
+body.ct-head-side #ctString{opacity:0}
+#ctSideStrings{position:fixed;inset:0;width:100%;height:100%;z-index:84;pointer-events:none}
+#ctBar.ctZoomBar{justify-content:center}
+#ctBar.ctZoomBar .ctControls{margin-left:0}
+@media (max-width:640px){
+  /* Phone focus keeps the same oval in the scrolling column, above
+     the card it is strung to, rather than covering the writing. */
+  body.ct-zoomed .ct-item.ct-head-flow{display:block!important;position:relative!important;
+   margin:8px auto 34px!important;z-index:6}
+  body.ct-zoomed .ct-item.ct-head-flow .ct-scale{transform-origin:top left}
+}

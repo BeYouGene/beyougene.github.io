@@ -26,7 +26,7 @@
   });
 
   var DEFS = [
-    ['header', 'BeYouGene', ['header.site', 'nav.main'], 860, .92, .02],
+    ['header', 'BeYouGene', ['header.site', 'nav.main'], 520, .92, .02],
     ['lead', '2027 season', ['#lead'], 720, .84, .13],
     ['work', 'The work', ['#work'], 976, 1.0, 0],
     ['schedule', 'Schedule', ['#schedule'], 800, .95, .01],
@@ -116,7 +116,7 @@
       items.push({ pin: pin, id: d[0], label: d[1], item: item, scale: scale, rot: ROTS[i % ROTS.length], h: 0, bw0: d[3], fill: d[4], ind: d[5] });
 
       item.addEventListener('click', function (ev) {
-        if (drawMode || item.classList.contains('ct-head-top')) return;
+        if (drawMode || item.classList.contains('ct-head-side') || item.classList.contains('ct-head-flow')) return;
         var i = +item.dataset.i;
         if (mode === 'overview') {
           ev.preventDefault(); ev.stopPropagation(); zoom(i);
@@ -139,7 +139,7 @@
 
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a.homelink');
-      if (a && headTop) { ev.preventDefault(); overview(); }
+      if (a && headSide) { ev.preventDefault(); overview(); }
     });
     // in-page links (nav tabs, facts pill, see last season) pick sheets
     document.addEventListener('click', function (ev) {
@@ -326,7 +326,7 @@
     svg.dataset.shape = shape;
     /* B: "don't need chalk around the photos" — the taped prints sit
        straight on the slate, with only the small THE WORK label. */
-    if (shape === 'oval') round(chalk, heavy ? 13 : 9.5, heavy, false);
+    if (shape === 'oval') round(chalk, heavy ? 8 : 9.5, heavy, false);
     else if (shape === 'box') box(13, 13, W - 13, H - 13, chalk, 9.5, 1, false, true);
 
     var sr = x.scale.getBoundingClientRect();
@@ -336,7 +336,7 @@
       var r = rel(n.getBoundingClientRect());
       if (r[2] - r[0] < 30) return;
       box(r[0] + 2, r[1] + 2, r[2] - 2, r[3] - 2,
-          getComputedStyle(n).color, 4.5, n.tagName === 'A' ? .2 : .35, false);
+          getComputedStyle(n).color, x.id === 'header' ? 2.4 : 4.5, n.tagName === 'A' ? .2 : .35, false);
     });
     /* hand underline under the heading, in the second stick */
     var hd = x.scale.querySelector('h2, .dnc-t');
@@ -387,7 +387,7 @@
      make the oval a little taller. Zooming moves the actual header
      to the top instead; see drawBar and the top strings below. */
   var RING = { /* id: [x, y, width, rotation] — centers on a ring round 690,730 */
-    'header':        [430, 645, 520, -1.2],
+    'header':        [430, 620, 520, -1.2],
     'lead':          [125, 158, 320, -2.2],
     'work':          [485,  40, 410,  1.0],
     'schedule':      [938, 116, 315,  1.8],
@@ -572,7 +572,7 @@
     var c = itemCenterScreen(x);
     var dx = target[0] - c[0], dy = target[1] - c[1], dist = Math.hypot(dx, dy) || 1;
     var ux = dx / dist, uy = dy / dist;
-    var cand = borderLocalPoints(x).map(function (q) {
+    var cand = borderLocalPoints(x).filter(function (_, i) { return i % 2 === 0; }).map(function (q) {
       var p = matrixPoint(m, q[0], q[1]);
       var vx = p[0] - c[0], vy = p[1] - c[1];
       return { p: p, proj: vx * ux + vy * uy, perp: Math.abs(vx * uy - vy * ux) };
@@ -816,12 +816,12 @@
   function isCamera() { return document.body.classList.contains('ct-camera'); }
   function reduced() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function applyCam(animate) {
+    if (view.scrollTop || view.scrollLeft) { view.scrollTop = 0; view.scrollLeft = 0; }
     stage.style.transition = animate ? 'transform .85s cubic-bezier(.45,.05,.18,1)' : 'none';
     stage.getBoundingClientRect(); /* settle, so the move is a move */
     stage.style.transform = 'translate(' + cam.x + 'px,' + cam.y + 'px) scale(' + cam.s + ')';
     stage.dataset.camera = JSON.stringify({ x: Math.round(cam.x), y: Math.round(cam.y),
       s: +cam.s.toFixed(4), current: current >= 0 ? items[current].id : null });
-    if (headTop) topStrings(true);
   }
   function photoCap() {
     var cap = 99;
@@ -846,57 +846,81 @@
   }
   function cameraZoom(i, instant) {
     var x = items[i]; if (!x) return;
-    clearTimeout(camTimer);
+    clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
     drawMode = false; document.body.classList.remove('ct-drawing');
-    var headFrom = (x.id !== 'header' && !headTop) ? items[0].item.getBoundingClientRect() : null;
     if (!isCamera()) {
       overviewScroll = scrollY;
+      overviewBarH = bar.offsetHeight;
       var sr = stage.getBoundingClientRect();
+      var hr = items[0].item.getBoundingClientRect();
+      headState = { cx: hr.left + hr.width / 2, cy: hr.top + hr.height / 2,
+                    w: items[0].pos.w, rot: items[0].pos.rot };
       mode = 'zoomed'; current = i;
       drawBar();
+      /* Same bar height as the opening, even where the opening bar
+         wraps: the board must not jump before the camera moves. */
+      bar.style.height = overviewBarH + 'px';
       document.body.classList.add('ct-camera');
       view.style.height = (innerHeight - bar.offsetHeight) + 'px';
       scrollTo({ top: 0, behavior: 'instant' });
       var vr = view.getBoundingClientRect();
-      /* start exactly where the visitor was looking, then move in */
       cam = { x: sr.left - vr.left, y: sr.top - vr.top, s: 1 };
       overviewCam = { x: cam.x, y: cam.y, s: 1 };
       applyCam(false);
+      /* The same oval, at the same screen rect, now on its own
+         transform layer. Screen strings are drawn from the same
+         endpoints before the board copy is hidden. */
+      setHeaderState(headState); sideStrings();
     }
     mode = 'zoomed'; current = i;
     items.forEach(function (y) { y.item.classList.toggle('ct-on', y === x); });
     drawBar();
-    /* the top header can wrap taller on a narrow screen, so the
-       camera always frames under the bar that is actually there */
+    if (overviewBarH) bar.style.height = overviewBarH + 'px';
     view.style.height = (innerHeight - bar.offsetHeight) + 'px';
-    if (headFrom && !instant) flyHeader(headFrom);
-    cam = targetCam(x);
-    stage.dataset.camInfo = JSON.stringify(x.camInfo);
-    applyCam(!instant && !reduced());
+    if (!headSide) { /* coming from the header's own zoom */
+      var r = items[0].item.getBoundingClientRect();
+      headState = { cx: r.left + r.width / 2, cy: r.top + r.height / 2,
+                    w: items[0].pos.w * cam.s, rot: items[0].pos.rot };
+      setHeaderState(headState); sideStrings();
+    }
+    markTags();
+    if (x.id === 'header') {
+      var tc = targetCam(x);
+      stage.dataset.camInfo = JSON.stringify(x.camInfo);
+      animateScene(tc, headerBoardState(tc), instant, function () {
+        restoreHeader(); drawString();
+      });
+    } else {
+      var lay = sideLayout(x);
+      stage.dataset.camInfo = JSON.stringify(x.camInfo);
+      animateScene(lay.cam, lay.head, instant);
+    }
     try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
   }
   function cameraBack() {
-    clearTimeout(camTimer);
-    bar.style.height = bar.offsetHeight + 'px'; /* no jump while it flies home */
-    restoreHeader();
+    clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     function done() {
+      restoreHeader();
       document.body.classList.remove('ct-camera');
       mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
       items.forEach(function (y) { y.item.classList.remove('ct-on'); });
       view.style.height = ''; stage.style.transform = ''; stage.style.transition = '';
       bar.style.height = ''; drawBar(); scrollTo({ top: overviewScroll, behavior: 'instant' });
-      /* Always rebuild the board strings on return. This also fixes
-         a resize while zoomed, whose old viewBox no longer matched
-         the stage, and any route that reached zoom before a frame. */
       drawString(); sizeMarks();
     }
-    if (reduced()) { done(); return; }
-    cam = { x: overviewCam.x, y: overviewCam.y, s: 1 }; /* fitted overview they left */
-    applyCam(true);
-    camTimer = setTimeout(done, 880);
+    var to = { x: overviewCam.x, y: overviewCam.y, s: 1 };
+    if (!headSide) {
+      /* Header's own zoom: it never left the stage, so it simply
+         rides the one camera animation home. */
+      animateScene(to, null, false, done); return;
+    }
+    animateScene(to, headerBoardState(to), false, done);
   }
   function setupPan() {
+    view.addEventListener('scroll', function () {
+      if (isCamera() && (view.scrollTop || view.scrollLeft)) { view.scrollTop = 0; view.scrollLeft = 0; sideStrings(); }
+    }, { passive: true });
     view.addEventListener('click', function (ev) {
       if (suppressClick) { ev.preventDefault(); ev.stopPropagation(); }
     }, true);
@@ -914,7 +938,7 @@
       function clamp(v, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); }
       cam.x = clamp(pan.cx + dx, vw - stage.offsetWidth * cam.s - slack, slack);
       cam.y = clamp(pan.cy + dy, vh - stage.offsetHeight * cam.s - slack, slack);
-      applyCam(false);
+      applyCam(false); sideStrings();
     });
     addEventListener('pointerup', function () {
       if (pan && pan.moved) {
@@ -953,9 +977,10 @@
   function zoom(i, instant) {
     var x = items[i]; if (!x) return;
     if (innerWidth > 640) { cameraZoom(i, instant); return; }
+    cancelAnimationFrame(sceneRaf);
     if (mode === 'overview') overviewScroll = scrollY;
     var from = mode === 'overview' ? x.item.getBoundingClientRect() : null;
-    var headFrom = (x.id !== 'header' && !headTop) ? items[0].item.getBoundingClientRect() : null;
+    var headFrom = x.id !== 'header' ? items[0].item.getBoundingClientRect() : null;
     if (x.id === 'header') restoreHeader();
     drawMode = false; document.body.classList.remove('ct-drawing');
     mode = 'zoomed'; current = i;
@@ -964,10 +989,35 @@
     items.forEach(function (y) { y.item.classList.toggle('ct-on', y === x); y.item.style.display = ''; });
     sizeZoomed();
     drawBar();
+    if (x.id !== 'header') {
+      /* A 390px phone has no honest side margin. The connected
+         side in its column is above the card, so the same smaller
+         oval sits in the scroll there, strung to the card and
+         never covering its writing. */
+      var head = items[0], hw = Math.min(330, innerWidth - 36);
+      headSide = true; document.body.classList.add('ct-head-side');
+      head.item.classList.remove('ct-head-side'); head.item.classList.add('ct-head-flow');
+      head.item.tabIndex = -1;
+      stage.insertBefore(head.item, x.item);
+      head.item.style.position = 'relative'; head.item.style.left = ''; head.item.style.top = '';
+      head.item.style.width = hw + 'px'; head.item.style.height = (hw * head.h / head.bw0) + 'px';
+      head.item.style.transform = 'rotate(' + head.pos.rot + 'deg)';
+      head.scale.style.width = head.bw0 + 'px';
+      head.scale.style.transform = 'scale(' + (hw / head.bw0) + ')';
+      markTags();
+    }
     scrollTo({ top: 0, behavior: 'instant' });
-    if (headTop) topStrings(true);
-    if (headFrom && !instant) flyHeader(headFrom);
-    if (from && !instant) flip(x, from);
+    requestAnimationFrame(function () { scrollTo({ top: 0, behavior: 'instant' }); sideStrings(); });
+    sideStrings();
+    if (!instant && !reduced()) {
+      if (from) flip(x, from);
+      if (headFrom && x.id !== 'header') flip(items[0], headFrom);
+      var t0 = performance.now();
+      (function follow(t) {
+        sideStrings();
+        if (t - t0 < 620) sceneRaf = requestAnimationFrame(follow);
+      })(t0);
+    }
     try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
   }
 
@@ -982,36 +1032,39 @@
   }
 
 
-  /* HEADER TO THE TOP 2026-12-12 (B: "you can turn it back, but
-     this time when zoomed the header moves to the top of the page",
-     and "the strings still conneced"). The actual header -- logo,
-     subtitle and its seven tags, no duplicate -- leaves the center
-     and flies into the sticky top bar as a compact chalk oval.
-     The red strings are redrawn in screen space every frame it is
-     up there, from every container in frame to the oval's border,
-     so they follow the fly-up, the camera and any pan, and never
-     point at an empty center or run through the writing. Back puts
-     the header back in the middle and the board's own strings take
-     over again. Clicking the header itself zooms it in the center. */
-  var headTop = false, topSvg = null, topRaf = 0, topSig = '';
+  /* HEADER ON THE CONNECTED SIDE 2026-12-12 (B: "the header doesn't
+     move to the top when zoomed, it moves from the side it's
+     connected to the card, it just gets smaller"; "it will feel
+     seamless"). There is no top header and no second layout. The
+     actual center oval is put on a transform layer at exactly its
+     opening screen rect, then one animation clock moves the camera,
+     shrinks the oval relative to the board, and redraws every red
+     string each frame. It lands whole on the side of the enlarged
+     card that faces the board center -- the side its string comes
+     from. Card changes travel the same way; Back reverses it and
+     only then puts the oval back into the stage, at the same rect. */
+  var headSide = false, sideSvg = null, headState = null;
+  var sceneRaf = 0, overviewBarH = 0;
   function restoreHeader() {
     var head = items[0]; if (!head) return;
-    headTop = false;
-    document.body.classList.remove('ct-head-top');
-    head.item.classList.remove('ct-head-top');
+    headSide = false; headState = null;
+    document.body.classList.remove('ct-head-side');
+    head.item.classList.remove('ct-head-side', 'ct-head-flow');
     head.item.tabIndex = 0;
-    if (topSvg) topSvg.style.display = 'none';
-    cancelAnimationFrame(topRaf); topRaf = 0; topSig = '';
-    if (head.item.parentNode !== stage) {
+    if (sideSvg) sideSvg.style.display = 'none';
+    if (head.item.parentNode !== stage || !head.item.classList.contains('ct-item')) {
       stage.insertBefore(head.item, items[1] ? items[1].item : null);
-      if (head.pos) {           /* back on its center spot, exactly */
-        head.item.style.position = 'absolute';
-        head.item.style.left = head.pos.x + 'px'; head.item.style.top = head.pos.y + 'px';
-        head.item.style.width = head.pos.w + 'px'; head.item.style.height = head.pos.h + 'px';
-        head.item.style.transform = 'rotate(' + head.pos.rot + 'deg)';
-        head.scale.style.width = head.bw0 + 'px';
-        head.scale.style.transform = 'scale(' + (head.pos.w / head.bw0) + ')';
-      }
+    } else if (stage.firstElementChild !== head.item && items[1] && head.item.nextElementSibling !== items[1].item) {
+      stage.insertBefore(head.item, items[1].item);
+    }
+    if (head.pos) {
+      head.item.style.position = 'absolute';
+      head.item.style.left = head.pos.x + 'px'; head.item.style.top = head.pos.y + 'px';
+      head.item.style.width = head.pos.w + 'px'; head.item.style.height = head.pos.h + 'px';
+      head.item.style.transform = 'rotate(' + head.pos.rot + 'deg)';
+      head.item.style.display = '';
+      head.scale.style.width = head.bw0 + 'px';
+      head.scale.style.transform = 'scale(' + (head.pos.w / head.bw0) + ')';
     }
   }
   function markTags() {
@@ -1021,106 +1074,177 @@
       var on = h === '#' + id;
       a.classList.toggle('ctTagOn', on);
       if (on) a.setAttribute('aria-current', 'location');
-      else if (headTop) a.removeAttribute('aria-current');
+      else if (headSide) a.removeAttribute('aria-current');
     });
   }
-  function flyHeader(from) {
-    if (!from || reduced() || !items[0].item.animate) return;
-    var to = items[0].item.getBoundingClientRect();
-    if (!to.width) return;
-    var dx = (from.left + from.width / 2) - (to.left + to.width / 2);
-    var dy = (from.top + from.height / 2) - (to.top + to.height / 2);
-    items[0].item.animate([
-      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.62) rotate(-1.2deg)', opacity: .9 },
-      { transform: 'none', opacity: 1 }
-    ], { duration: 850, easing: 'cubic-bezier(.45,.05,.18,1)' });
+  function setHeaderState(st) {
+    var head = items[0];
+    headState = { cx: st.cx, cy: st.cy, w: st.w, rot: st.rot };
+    headSide = true;
+    document.body.classList.add('ct-head-side');
+    head.item.classList.remove('ct-head-flow');
+    head.item.classList.add('ct-head-side');
+    head.item.tabIndex = -1;
+    if (head.item.parentNode !== document.body) document.body.appendChild(head.item);
+    head.item.style.position = 'fixed';
+    head.item.style.left = '0'; head.item.style.top = '0';
+    head.item.style.width = head.bw0 + 'px'; head.item.style.height = head.h + 'px';
+    head.item.style.display = 'block';
+    head.scale.style.width = head.bw0 + 'px'; head.scale.style.transform = 'none';
+    head.item.style.transform = 'translate(' + (st.cx - head.bw0 / 2) + 'px,' +
+      (st.cy - head.h / 2) + 'px) scale(' + (st.w / head.bw0) + ') rotate(' + st.rot + 'deg)';
   }
-  function topStrings(noLoop) {
-    if (!headTop) return;
-    if (!topSvg) {
-      topSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      topSvg.id = 'ctTopStrings';
-      document.body.appendChild(topSvg);
+  function headerBoardState(c) {
+    var head = items[0], vr = view.getBoundingClientRect(), ctr = anchor(head, .5, .5);
+    return { cx: vr.left + c.x + ctr[0] * c.s, cy: vr.top + c.y + ctr[1] * c.s,
+             w: head.pos.w * c.s, rot: head.pos.rot };
+  }
+  function sideLayout(x) {
+    var vw = view.clientWidth, vh = view.clientHeight, vr = view.getBoundingClientRect();
+    var head = items[0], c = anchor(x, .5, .5), hc = anchor(head, .5, .5);
+    var dx = hc[0] - c[0], dy = hc[1] - c[1], dist = Math.hypot(dx, dy) || 1;
+    var ux = dx / dist, uy = dy / dist;
+    var hw = Math.max(300, Math.min(392, vw * .29));
+    if (vh < 760) hw = Math.min(hw, 334);
+    var hh = hw * head.h / head.bw0, m = 16, gap = 26;
+    var hx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
+    var hy = uy < -.35 ? m : uy > .35 ? vh - m - hh : (vh - hh) / 2;
+    var a = Math.abs(x.pos.rot) * Math.PI / 180;
+    var bw = x.pos.w * Math.cos(a) + x.pos.h * Math.sin(a);
+    var bh = x.pos.h * Math.cos(a) + x.pos.w * Math.sin(a);
+    var normal = x.bw0 / x.pos.w, cap = Math.min(normal, photoCap());
+    /* The card gets the best honest rectangle left by the whole
+       oval: beside it at full height, or above/below at full width.
+       Diagonal cards therefore keep far more size than a fixed
+       side rail would leave them. */
+    var rects = [
+      { name: 'right', x: hx + hw + gap, y: 12, w: vw - hx - hw - gap - 12, h: vh - 24, horiz: true },
+      { name: 'left', x: 12, y: 12, w: hx - gap - 12, h: vh - 24, horiz: true },
+      { name: 'below', x: 12, y: hy + hh + gap, w: vw - 24, h: vh - hy - hh - gap - 12, horiz: false },
+      { name: 'above', x: 12, y: 12, w: vw - 24, h: hy - gap - 12, horiz: false }
+    ].filter(function (r) { return r.w > 180 && r.h > 150; });
+    rects.forEach(function (r) {
+      r.s = Math.min(cap, r.w / bw, r.h / bh);
+      r.score = r.s * ((r.horiz === (Math.abs(ux) >= Math.abs(uy))) ? 1.018 : 1);
+    });
+    rects.sort(function (p, q) { return q.score - p.score; });
+    var r = rects[0], s = r.s;
+    function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+    var cx = r.x + bw * s / 2 + Math.max(0, r.w - bw * s) * clamp01(.5 - ux * .38);
+    var cy = r.y + bh * s / 2 + Math.max(0, r.h - bh * s) * clamp01(.5 - uy * .38);
+    x.camInfo = { normal: +normal.toFixed(3), photoCap: +photoCap().toFixed(3),
+      s: +s.toFixed(3), cardVsNormal: +(s / normal).toFixed(3),
+      headerSide: (uy < -.35 ? 'top' : uy > .35 ? 'bottom' : 'middle') + '-' +
+                  (ux < -.35 ? 'left' : ux > .35 ? 'right' : 'center'),
+      cardRect: r.name, header: [Math.round(hw), Math.round(hh)],
+      direction: [+ux.toFixed(3), +uy.toFixed(3)] };
+    return {
+      cam: { x: cx - c[0] * s, y: cy - c[1] * s, s: s },
+      head: { cx: vr.left + hx + hw / 2, cy: vr.top + hy + hh / 2, w: hw, rot: head.pos.rot }
+    };
+  }
+  function animateScene(toCam, toHead, instant, done) {
+    cancelAnimationFrame(sceneRaf);
+    var fromCam = { x: cam.x, y: cam.y, s: cam.s };
+    var fromHead = headState ? { cx: headState.cx, cy: headState.cy, w: headState.w, rot: headState.rot } : null;
+    function put(c, h) {
+      cam = c; applyCam(false);
+      if (h) setHeaderState(h);
+      sideStrings();
     }
-    topSvg.style.display = '';
-    var head = items[0].item.getBoundingClientRect();
-    var vr = view.getBoundingClientRect();
-    var boxes = items.slice(1).map(function (x) {
-      return { x: x, r: x.item.getBoundingClientRect() };
-    }).filter(function (b) {
-      return b.r.width && b.r.right > vr.left - 4 && b.r.left < vr.right + 4 &&
-             b.r.bottom > vr.top - 4 && b.r.top < vr.bottom + 4;
-    });
-    var sig = [head.left, head.top, head.width, head.height, innerWidth, innerHeight]
-      .concat(boxes.map(function (b) { return b.x.id + b.r.left + ',' + b.r.top + ',' + b.r.width; }))
-      .join('|');
-    if (sig !== topSig) {
-      topSig = sig;
-      topSvg.setAttribute('viewBox', '0 0 ' + innerWidth + ' ' + innerHeight);
-      topSvg.innerHTML = '';
-      var NS = 'http://www.w3.org/2000/svg';
-      var hc = [head.left + head.width / 2, head.top + head.height / 2];
-      function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
-      boxes.forEach(function (b, k) {
-        /* The actual hand-chalk oval/box, or an actual photo print.
-           The old axis-aligned rectangle put 2027 Season and Work
-           endpoints in empty slate beside their rotated shapes. */
-        var a = borderPointScreen(b.x, hc);
-        /* and stop on the top header's copper oval, never through tags */
-        var rx = Math.max(1, head.width / 2 - 2), ry = Math.max(1, head.height / 2 - 2);
-        var th = 1 / Math.sqrt(Math.pow((a[0] - hc[0]) / rx, 2) + Math.pow((a[1] - hc[1]) / ry, 2));
-        var hb = [hc[0] + (a[0] - hc[0]) * th, hc[1] + (a[1] - hc[1]) * th];
-        var focused = items[current] && b.x.id === items[current].id;
-        if (!focused && items[current]) {
-          /* every string in frame stays, except one that would be
-             chalked straight across the section being read */
-          var f = items[current].item.getBoundingClientRect(), crosses = false;
-          for (var q = 2; q < 98 && !crosses; q += 2) {
-            var px2 = hb[0] + (a[0] - hb[0]) * q / 100, py2 = hb[1] + (a[1] - hb[1]) * q / 100;
-            crosses = px2 > f.left + 8 && px2 < f.right - 8 && py2 > f.top + 8 && py2 < f.bottom - 8;
-          }
-          if (crosses) return;
-        }
-        var d = 'M ' + hb[0] + ' ' + hb[1];
-        var dist = Math.hypot(a[0] - hb[0], a[1] - hb[1]) || 1;
-        var px = -(a[1] - hb[1]) / dist, py = (a[0] - hb[0]) / dist;
-        var n = Math.max(2, Math.round(dist / 46));
-        for (var i = 1; i < n; i++) {
-          var u = i / n, off = (rnd(k * 7 + b.x.id.length, i) - .5) * Math.min(7, 2 + dist * .01) * Math.sin(u * Math.PI);
-          d += ' L ' + (hb[0] + (a[0] - hb[0]) * u + px * off) + ' ' + (hb[1] + (a[1] - hb[1]) * u + py * off);
-        }
-        d += ' L ' + a[0] + ' ' + a[1];
-        var g = document.createElementNS(NS, 'g');
-        g.dataset.string = b.x.id;
-        if (focused) g.dataset.focused = '1';
-        [[5.2, 'rgba(196,52,42,' + (focused ? .36 : .2) + ')'],
-         [3.1, 'rgba(224,74,58,' + (focused ? .95 : .62) + ')'],
-         [1.2, 'rgba(255,150,128,' + (focused ? .55 : .34) + ')']].forEach(function (st) {
+    if (instant || reduced()) { stage.style.willChange = 'auto'; put(toCam, toHead); if (done) done(); return; }
+    stage.style.willChange = 'transform';
+    var t0 = performance.now(), dur = 920;
+    function frame(t) {
+      var u = Math.min(1, (t - t0) / dur);
+      var e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      function L(a, b) { return a + (b - a) * e; }
+      var c = { x: L(fromCam.x, toCam.x), y: L(fromCam.y, toCam.y),
+                s: Math.exp(L(Math.log(fromCam.s), Math.log(toCam.s))) };
+      var h = toHead && fromHead ? { cx: L(fromHead.cx, toHead.cx), cy: L(fromHead.cy, toHead.cy),
+                w: Math.exp(L(Math.log(fromHead.w), Math.log(toHead.w))), rot: L(fromHead.rot, toHead.rot) } : toHead;
+      put(c, h);
+      if (u < 1) sceneRaf = requestAnimationFrame(frame);
+      else { stage.style.willChange = 'auto'; if (done) done(); }
+    }
+    sceneRaf = requestAnimationFrame(frame);
+  }
+  function sideStrings() {
+    if (!headSide) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    if (!sideSvg) {
+      sideSvg = document.createElementNS(NS, 'svg');
+      sideSvg.id = 'ctSideStrings';
+      sideSvg.innerHTML = '<defs><clipPath id="ctUnderCard"><path clip-rule="evenodd" d=""/></clipPath></defs>';
+      items.slice(1).forEach(function (x) {
+        var g = document.createElementNS(NS, 'g'); g.dataset.string = x.id;
+        [[5.2, 'rgba(196,52,42,.34)'], [3.1, 'rgba(224,74,58,.92)'],
+         [1.2, 'rgba(255,150,128,.55)']].forEach(function (st, si) {
           var q = document.createElementNS(NS, 'path');
-          q.setAttribute('d', d); q.setAttribute('fill', 'none'); q.setAttribute('stroke', st[1]);
+          q.setAttribute('fill', 'none'); q.setAttribute('stroke', st[1]);
           q.setAttribute('stroke-width', st[0]); q.setAttribute('stroke-linecap', 'round');
-          q.setAttribute('stroke-linejoin', 'round'); q.setAttribute('filter', 'url(#chalkLine)');
+          q.setAttribute('stroke-linejoin', 'round'); if (si === 1) q.setAttribute('filter', 'url(#chalkLine)');
           g.appendChild(q);
         });
-        [a, hb].forEach(function (q, j) {   /* red anchor circles, both ends */
+        for (var j = 0; j < 2; j++) {
           var e = document.createElementNS(NS, 'ellipse');
-          e.setAttribute('cx', q[0]); e.setAttribute('cy', q[1]);
           e.setAttribute('rx', j ? 7 : 9); e.setAttribute('ry', j ? 6 : 8);
-          e.setAttribute('transform', 'rotate(' + ((k * 41 + j * 17) % 60 - 30) + ' ' + q[0] + ' ' + q[1] + ')');
-          e.setAttribute('fill', 'none');
-          e.setAttribute('stroke', 'rgba(230,82,64,' + (focused ? .95 : .7) + ')');
-          e.setAttribute('stroke-width', '3'); e.setAttribute('filter', 'url(#chalkLine)');
+          e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'rgba(230,82,64,.95)');
+          e.setAttribute('stroke-width', '3');
           g.appendChild(e);
-        });
-        topSvg.appendChild(g);
+        }
+        sideSvg.appendChild(g);
       });
+      document.body.appendChild(sideSvg);
     }
-    if (!noLoop) topRaf = requestAnimationFrame(function () { topStrings(); });
+    sideSvg.style.display = '';
+    var br = bar.getBoundingClientRect();
+    sideSvg.style.clipPath = 'inset(' + Math.max(0, br.bottom) + 'px 0 0 0)';
+    sideSvg.setAttribute('viewBox', '0 0 ' + innerWidth + ' ' + innerHeight);
+    var focused = items[current] && items[current].id !== 'header' ? items[current] : null;
+    var f = focused ? focused.item.getBoundingClientRect() : null;
+    /* Other strings pass under the enlarged card, exactly as the
+       board strings do, instead of vanishing or crossing writing.
+       Paths are reused every frame; only their chalk moves. */
+    sideSvg.querySelector('#ctUnderCard path').setAttribute('d', f ?
+      'M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z M' + (f.left + 3) + ' ' + (f.top + 3) +
+      'H' + (f.right - 3) + 'V' + (f.bottom - 3) + 'H' + (f.left + 3) + 'Z' :
+      'M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z');
+    var hc = itemCenterScreen(items[0]);
+    function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
+    items.slice(1).forEach(function (x, k) {
+      var g = sideSvg.querySelector('g[data-string="' + x.id + '"]');
+      var r = x.item.getBoundingClientRect();
+      if (!r.width || !r.height) { g.style.display = 'none'; return; }
+      g.style.display = '';
+      var a = borderPointScreen(x, hc);
+      var hb = borderPointScreen(items[0], a);
+      var isFocused = focused && x.id === focused.id;
+      var d = 'M ' + hb[0] + ' ' + hb[1];
+      var dist = Math.hypot(a[0] - hb[0], a[1] - hb[1]) || 1;
+      var px = -(a[1] - hb[1]) / dist, py = (a[0] - hb[0]) / dist;
+      var n = Math.max(2, Math.round(dist / 46));
+      for (var i = 1; i < n; i++) {
+        var u = i / n, off = (rnd(k * 7, i) - .5) * Math.min(7, 2 + dist * .01) * Math.sin(u * Math.PI);
+        d += ' L ' + (hb[0] + (a[0] - hb[0]) * u + px * off) + ' ' + (hb[1] + (a[1] - hb[1]) * u + py * off);
+      }
+      d += ' L ' + a[0] + ' ' + a[1];
+      g.dataset.a = a.map(function (v) { return +v.toFixed(1); }).join(',');
+      g.dataset.hb = hb.map(function (v) { return +v.toFixed(1); }).join(',');
+      if (isFocused) { g.dataset.focused = '1'; g.removeAttribute('clip-path'); }
+      else { delete g.dataset.focused; if (f) g.setAttribute('clip-path', 'url(#ctUnderCard)'); else g.removeAttribute('clip-path'); }
+      g.querySelectorAll('path').forEach(function (q) { q.setAttribute('d', d); });
+      g.querySelectorAll('ellipse').forEach(function (e, j) {
+        var q = j ? hb : a;
+        e.style.display = (q[0] < -12 || q[0] > innerWidth + 12 || q[1] < -12 || q[1] > innerHeight + 12) ? 'none' : '';
+        e.setAttribute('cx', q[0]); e.setAttribute('cy', q[1]);
+        e.setAttribute('transform', 'rotate(' + ((k * 41 + j * 17) % 60 - 30) + ' ' + q[0] + ' ' + q[1] + ')');
+      });
+    });
   }
 
-  addEventListener('scroll', function () { if (headTop) topStrings(true); }, { passive: true });
+  addEventListener('scroll', function () { if (headSide) sideStrings(); }, { passive: true });
   function drawBar() {
-    if (items[0] && items[0].item.parentNode === bar) bar.removeChild(items[0].item);
     bar.innerHTML = '';
     var straight = el('a', 'ctBtn ctAlt', 'Read it straight');
     straight.href = location.pathname + '?straight';
@@ -1181,22 +1305,7 @@
       var controls = el('div', 'ctControls');
       controls.appendChild(back); controls.appendChild(prev);
       controls.appendChild(next); controls.appendChild(straight);
-      if (items[current] && items[current].id !== 'header') {
-        /* the actual header, up top -- logo, subtitle, seven tags */
-        var head = items[0];
-        headTop = true;
-        document.body.classList.add('ct-head-top');
-        head.item.classList.add('ct-head-top');
-        head.item.tabIndex = -1;
-        ['position', 'left', 'top', 'width', 'height', 'transform', 'display']
-          .forEach(function (k) { head.item.style[k] = ''; });
-        bar.appendChild(head.item); bar.appendChild(controls);
-        markTags();
-        cancelAnimationFrame(topRaf); topSig = ''; topStrings();
-      } else {
-        restoreHeader();      /* header itself: zoomed in the center */
-        bar.appendChild(controls);
-      }
+      bar.appendChild(controls);
     }
     bar.classList.toggle('ctZoomBar', mode !== 'overview');
   }
