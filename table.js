@@ -557,13 +557,20 @@
      nudge right a touch so the footer's straight string threads
      the gap between Contact and Appreciation instead of crossing
      either card's writing. Board size unchanged. */
+  /* STATEMENT ROOM 2026-12-12 (B: "the statement needs more space
+     from it's neighbors so the closer look has it's own space").
+     Schedule rises toward the top edge and the Statement follows a
+     little, so its Look closer chalk sits in its own slate above
+     the card instead of on Schedule's bottom edge, and Track
+     Record's label gets breathing room below. Board size and
+     every other card unchanged. */
   var RING = { /* id: [x, y, width, rotation] — centers on a ring round 800,730 */
     'header':        [540, 606, 520, -1.2],
     'lead':          [210, 155, 320, -2.2],
     'work':          [590,  40, 410,  1.0],
-    'schedule':      [1075,110, 315,  1.8],
+    'schedule':      [1075, 58, 315,  1.8],
     'notes':         [110, 405, 330,  1.6],
-    'about':         [1165,414, 295, -1.4],
+    'about':         [1165,396, 295, -1.4],
     'recent-awards': [95,  630, 330, -1.8],
     'track':         [1130,804, 340,  1.4],
     'contact':       [85,  949, 295,  1.2],
