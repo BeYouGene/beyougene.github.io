@@ -1105,9 +1105,9 @@
       cam.y = clamp(pan.cy + dy, vh - stage.offsetHeight * cam.s - slack, slack);
       applyCam(false); sideStrings();
     });
-    /* A close zoom of a tall side card may run past the bottom of
-       a short window (B: "everything should zoom in close"). The
-       wheel is how a visitor naturally goes to read the rest, so
+    /* Every zoom lands with the whole container in frame (B:
+       "fit the whole container when you zoom it"), but a visitor
+       may still want to look around the board from there, so
        in camera mode it pans the board -- except inside the Show
        History / Awards lists while they still have somewhere to
        scroll, and in form fields. Dragging pans too, as before. */
@@ -1409,12 +1409,14 @@
        cap -- the cap itself is what stops the footer strip, Field
        Notes and Last Season short of the others, because their
        sheets are wide and the Work's photos ride the same camera.
-       A tall card with the header on its left or right may run
-       past the bottom of a short window rather than shrink; its
-       title lands in frame and the wheel or a drag pans to the
-       rest. Top and bottom connections still fit card and oval
-       together, since the oval has to be seen on that edge, so
-       the oval shrinks further before those cards do. */
+       That first close version let a tall side card run past the
+       bottom of a short window. B, same day: "fit the whole
+       container when you zoom it". Whole is a hard rule now for
+       every edge -- container, its top case label, ARTIST OF
+       INTEREST and the oval all in frame together, as close as
+       that allows, the oval shrinking further before the card
+       does. Neighbour slivers stay a small within-scale bonus,
+       only ever taken when they come free. */
     var widths = [];
     for (var w0 = desired; w0 > 196; w0 -= 18) widths.push(Math.round(w0));
     widths.push(190, 184, 176, 168);
@@ -1446,15 +1448,10 @@
           var gl = Math.min(kx, hx), gr = Math.max(kr, hx+hw);
           var gt = Math.min(kt, hy-hPad), gb = Math.max(kb, hy+hh);
           if (gr-gl > vw-16) return;             /* card + oval across */
-          var dy, tall = false;
-          if (gb-gt <= vh-16) dy = (vh-(gb-gt))/2 - gt;   /* whole: centred */
-          else if (side === 'left' || side === 'right') {
-            /* tall card, close anyway: label and title in frame,
-               whole oval in frame, bottom reached by wheel/drag */
-            var lo = Math.max(8-kt, 8-(hy-hPad)), hi = Math.min(vh-8-(hy+hh), vh*.22-kt);
-            if (hi < lo) return;
-            dy = lo; tall = true;
-          } else return;
+          /* B: "fit the whole container when you zoom it" -- no
+             edge gets to run past the window, tall or not */
+          if (gb-gt > vh-16) return;
+          var dy = (vh-(gb-gt))/2 - gt;              /* whole: centred */
           var over = overlap(hx,hy,hw,hh,0,0,s) +
                      overlap(hx,hy-hPad,338*hw/head.bw0,hPad,0,0,s);
           if (over >= 25) return;                /* empty slate only */
@@ -1464,10 +1461,7 @@
           /* within this scale only: a bigger oval, near its
              connection, neighbours a small bonus -- none of it
              can buy a smaller card any more */
-          var score = hw*.05 - gap*.035 - Math.abs(off)*.022 + (neighboursOk ? 2.5 : 0) -
-              /* a tall card starts at the top of the window, not
-                 pushed down by an oval parked far above it */
-              (tall ? Math.max(0, kt+dy-8)*.055 : 0);
+          var score = hw*.05 - gap*.035 - Math.abs(off)*.022 + (neighboursOk ? 2.5 : 0);
           cands.push({hx:hx+dx,hy:hy+dy,hw:hw,hh:hh,r:{name:'connected-edge'},s:s,
             camx:dx,camy:dy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,
             side:side,gap:gap,off:off});
