@@ -1184,3 +1184,24 @@ body.ct .ct-item[data-id=header] .ct-case{top:-120px}
   body.ct-zoomed .ct-item.ct-head-flow{margin:104px auto 88px!important}
   body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-120px}
 }
+
+/* ARTIST OF INTEREST BACK UP, GONE ON ZOOM 2026-12-12 (B: "Move
+   Artist of Interest back to where it was"; above the bubble,
+   farther up; when zoomed in it should disappear from the header).
+   The opening word returns to its earlier slate gap, well above the
+   red loops. As soon as the camera (or the phone focus) takes over
+   it fades out altogether, so table.js reserves no room for it in a
+   zoom and the whole container and oval get that space instead.
+   Back to the board removes the zoom class and the chalk returns. */
+body.ct .ct-item[data-id=header] .ct-case{top:-228px;opacity:1;
+  transition:opacity .3s ease}
+body.ct-camera .ct-item[data-id=header] .ct-case,
+body.ct-zoomed .ct-item[data-id=header] .ct-case{opacity:0!important}
+@media (max-width:640px){
+  /* no slate held over the phone oval for a word that is not there */
+  body.ct-zoomed .ct-item.ct-head-flow{margin:12px auto 88px!important}
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.ct .ct-item[data-id=header] .ct-case{transition:none}
+}

@@ -982,11 +982,12 @@
   }
   /* Case labels live OUTSIDE the containers (B, 2026-12-12), so
      the camera's idea of a card includes its label: [above, below]
-     in the sheet's own coordinates. Prime Suspect gets the most
-     room -- two chalked lines in the gap between the 2027 and Work
-     lines, clear of both. All labels on top of their container,
-     underlined, none circled (B, same day). */
-  var LABEL_PADS = { header:[126,0], lead:[70,0], work:[70,0], schedule:[70,0],
+     in the sheet's own coordinates. All labels on top of their
+     container, underlined, none circled (B, same day). ARTIST OF
+     INTEREST is the exception: B had it moved back up above the
+     bubble on the opening, and it disappears from the header when
+     zoomed in, so the camera reserves no room for it at all. */
+  var LABEL_PADS = { header:[0,0], lead:[70,0], work:[70,0], schedule:[70,0],
     notes:[70,0], about:[70,0], track:[70,0], 'recent-awards':[70,0],
     'show-history':[70,0], contact:[70,0], awards:[70,0] };
   function labelPads(x) {
@@ -1412,10 +1413,12 @@
        That first close version let a tall side card run past the
        bottom of a short window. B, same day: "fit the whole
        container when you zoom it". Whole is a hard rule now for
-       every edge -- container, its top case label, ARTIST OF
-       INTEREST and the oval all in frame together, as close as
-       that allows, the oval shrinking further before the card
-       does. Neighbour slivers stay a small within-scale bonus,
+       every edge -- container, its top case label and the oval
+       all in frame together, as close as that allows, the oval
+       shrinking further before the card does. ARTIST OF INTEREST
+       disappears on zoom (B, same day), so no slate is held for
+       it here: the card and oval get that space. Neighbour
+       slivers stay a small within-scale bonus,
        only ever taken when they come free. */
     var widths = [];
     for (var w0 = desired; w0 > 196; w0 -= 18) widths.push(Math.round(w0));
@@ -1435,7 +1438,7 @@
       var px = kx + (kr-kx)*conn[1], py = ky + (kb-ky)*conn[2];
       var cands = [];
       widths.forEach(function (hw) {
-        var hh = hw * head.h / head.bw0, hPad = 126 * hw / head.bw0;
+        var hh = hw * head.h / head.bw0;
         trySides.forEach(function (side) {
         gaps.forEach(function (gap) {
         offs.forEach(function (off) {
@@ -1443,17 +1446,16 @@
           if (side === 'left')       { hx = kx-gap-hw;    hy = py+off-hh/2; }
           else if (side === 'right') { hx = kr+gap;       hy = py+off-hh/2; }
           else if (side === 'top')   { hy = kt-gap-hh;    hx = px+off-hw/2; }
-          else                       { hy = kb+gap+hPad;  hx = px+off-hw/2; }
+          else                       { hy = kb+gap;       hx = px+off-hw/2; }
           if (conn[0] === 'southeast' && (hx+hw/2 <= px || hy+hh/2 <= py)) return;
           var gl = Math.min(kx, hx), gr = Math.max(kr, hx+hw);
-          var gt = Math.min(kt, hy-hPad), gb = Math.max(kb, hy+hh);
+          var gt = Math.min(kt, hy), gb = Math.max(kb, hy+hh);
           if (gr-gl > vw-16) return;             /* card + oval across */
           /* B: "fit the whole container when you zoom it" -- no
              edge gets to run past the window, tall or not */
           if (gb-gt > vh-16) return;
           var dy = (vh-(gb-gt))/2 - gt;              /* whole: centred */
-          var over = overlap(hx,hy,hw,hh,0,0,s) +
-                     overlap(hx,hy-hPad,338*hw/head.bw0,hPad,0,0,s);
+          var over = overlap(hx,hy,hw,hh,0,0,s);
           if (over >= 25) return;                /* empty slate only */
           var dx = (vw-(gr-gl))/2 - gl;
           var nv = neighbourView(dx,dy,s);
@@ -1471,7 +1473,7 @@
     }
     if (!best) { /* no empty pocket at any size: smallest card, centred */
       var s2 = Math.min(cap, (vw-16)/bw, (vh-16)/bh) * .6;
-      best = { hx:8, hy:8+126*184/head.bw0, hw:184, hh:184*head.h/head.bw0,
+      best = { hx:8, hy:8, hw:184, hh:184*head.h/head.bw0,
         r:{name:'fallback'}, s:s2, camx:vw/2-ec[0]*s2, camy:vh/2-ec[1]*s2,
         over:0, nv:neighbourView(vw/2-ec[0]*s2, vh/2-ec[1]*s2, s2),
         neighboursOk:false, side:trySides[0], gap:0, off:0 };
