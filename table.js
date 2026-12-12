@@ -1057,7 +1057,7 @@
     } else {
       var lay = sideLayout(x);
       stage.dataset.camInfo = JSON.stringify(x.camInfo);
-      animateScene(lay.cam, lay.head, instant);
+      animateScene(lay.cam, lay.head, instant, null, lay.headBoard);
     }
     try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
   }
@@ -1081,6 +1081,13 @@
     }
     animateScene(to, headerBoardState(to), false, done);
   }
+  function rideHeader(dx, dy) {
+    /* the oval is pulled to its container, so a pan carries it
+       with the board instead of stranding it in a corner with
+       every line sprawling across the photos (B's screenshot) */
+    if (headSide && headState && (dx || dy))
+      setHeaderState({ cx: headState.cx+dx, cy: headState.cy+dy, w: headState.w, rot: headState.rot });
+  }
   function setupPan() {
     view.addEventListener('scroll', function () {
       if (isCamera() && (view.scrollTop || view.scrollLeft)) { view.scrollTop = 0; view.scrollLeft = 0; sideStrings(); }
@@ -1102,8 +1109,10 @@
       pan.moved = true;
       var slack = 190, vw = view.clientWidth, vh = view.clientHeight;
       function clamp(v, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); }
+      var ox = cam.x, oy = cam.y;
       cam.x = clamp(pan.cx + dx, vw - stage.offsetWidth * cam.s - slack, slack);
       cam.y = clamp(pan.cy + dy, vh - stage.offsetHeight * cam.s - slack, slack);
+      rideHeader(cam.x-ox, cam.y-oy);
       applyCam(false); sideStrings();
     });
     /* Every zoom lands with the whole container in frame (B:
@@ -1123,8 +1132,10 @@
       var slack = 190, vw = view.clientWidth, vh = view.clientHeight;
       function clamp(v, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); }
       var k = ev.deltaMode === 1 ? 33 : 1;
+      var ox = cam.x, oy = cam.y;
       cam.x = clamp(cam.x - ev.deltaX * k, vw - stage.offsetWidth * cam.s - slack, slack);
       cam.y = clamp(cam.y - ev.deltaY * k, vh - stage.offsetHeight * cam.s - slack, slack);
+      rideHeader(cam.x-ox, cam.y-oy);
       applyCam(false); sideStrings();
     }, { passive: false });
     addEventListener('pointerup', function () {
@@ -1353,8 +1364,11 @@
     /* B: "when zoomed in I always want to see the start of the two
        card closest to it, easier to navigate". Closest means the
        two nearest container centres on the board. A start has to
-       be a real clickable sliver -- at least 38px each way and
-       6,000 square pixels in frame -- never a 2px chalk edge. */
+       be a real clickable beginning. B, after the close zooms:
+       "it's good, but I need to see the beginning of the
+       neighboring containers so a user can easily click and zoom
+       on them". Both are a hard rule again, at least 64px of real
+       card each way -- never a chalk edge or label slate. */
     var neighbours = items.slice(1).filter(function (y) { return y.id !== x.id; })
       .map(function (y) { var q=anchor(y,.5,.5); return { id:y.id, d:Math.hypot(q[0]-c[0],q[1]-c[1]) }; })
       .sort(function (p,q) { return p.d-q.d; }).slice(0,2)
@@ -1393,7 +1407,7 @@
     };
     var conn = CONNECTED[x.id] ||
       [Math.abs(ux) > Math.abs(uy) ? (ux < 0 ? 'left' : 'right') : (uy < 0 ? 'top' : 'bottom'), .5, .5];
-    var trySides = conn[0] === 'southeast' ? ['right','bottom'] : [conn[0]];
+    var trySides = [conn[0]]; /* the line itself decides the geometry */
     var myRect = boardRects.find(function (q) { return q.id === x.id; });
     /* EVERYTHING CLOSE 2026-12-12 (B: "some zoom in really close
        while other barely zoom in everything should zoom in close,
@@ -1418,56 +1432,80 @@
        shrinking further before the card does. ARTIST OF INTEREST
        disappears on zoom (B, same day), so no slate is held for
        it here: the card and oval get that space. Neighbour
-       slivers stay a small within-scale bonus,
-       only ever taken when they come free. */
+       Neighbour beginnings then became hard again (B, same day):
+       the camera first shifts off centre within the whole-card
+       frame, and only the scale walk below gives up size, in half
+       percent steps, when no shift can show both neighbours. */
     var widths = [];
-    for (var w0 = desired; w0 > 196; w0 -= 18) widths.push(Math.round(w0));
-    widths.push(190, 184, 176, 168);
-    var gaps = [6,12,20,32,50,75,110,160,230,330,470];
-    var offs = [];
-    for (var o0 = -640; o0 <= 640; o0 += 10) offs.push(o0);
+    for (var w0 = desired; w0 > 196; w0 -= 14) widths.push(Math.round(w0));
+    widths.push(190, 184, 176, 168, 160, 152, 144);
+    var gaps = [6,14,26,45,75,120,190];
     var target = Math.min(cap / normal, 1.10);
-    for (var vs = target; vs >= .50 && !best; vs -= .005) {
+    for (var vs = target; vs >= .30 && !best; vs -= .005) {
       var s = normal * vs;
-      /* provisional camera at the origin: whether the oval finds
-         empty slate does not depend on where the group is then
-         put in the window, so search the relative geometry once
-         and translate the winner, instead of a grid of centres */
       var kx = myRect.x*s, kr = myRect.r*s;
       var ky = myRect.cy*s, kb = myRect.cb*s, kt = myRect.y*s;
-      var px = kx + (kr-kx)*conn[1], py = ky + (kb-ky)*conn[2];
       var cands = [];
       widths.forEach(function (hw) {
         var hh = hw * head.h / head.bw0;
         trySides.forEach(function (side) {
         gaps.forEach(function (gap) {
-        offs.forEach(function (off) {
-          var hx, hy;
-          if (side === 'left')       { hx = kx-gap-hw;    hy = py+off-hh/2; }
-          else if (side === 'right') { hx = kr+gap;       hy = py+off-hh/2; }
-          else if (side === 'top')   { hy = kt-gap-hh;    hx = px+off-hw/2; }
-          else                       { hy = kb+gap;       hx = px+off-hw/2; }
-          if (conn[0] === 'southeast' && (hx+hw/2 <= px || hy+hh/2 <= py)) return;
+          /* ON THE RED LINE (B: "the header gets pulled to the
+             container from the center"; "it should follow the red
+             chalk line"). The drawn line is the centre-to-centre
+             ray, so the oval's centre lands exactly on that ray,
+             just past the connected edge -- no offsets, no corner
+             parking, no arbitrary pocket. Only its size and how
+             far along the line it sits are searched. */
+          var Cx = c[0]*s, Cy = c[1]*s;
+          /* first point along the line where the oval is clear of
+             the card+label: a diagonal line (Awards, 2027) leaves
+             through its corner, so demanding the whole oval past
+             one straight edge would fling it far up the line and
+             shrink the card for nothing */
+          function span(pos, u, lo, hi) {
+            if (Math.abs(u) < 1e-6) return pos > lo && pos < hi ? [-1e9, 1e9] : null;
+            var a = (lo-pos)/u, b = (hi-pos)/u; return [Math.min(a,b), Math.max(a,b)];
+          }
+          var ix = span(Cx, ux, kx-hw/2-gap, kr+hw/2+gap);
+          var iy = span(Cy, uy, kt-hh/2-gap, kb+hh/2+gap);
+          var d = ix && iy && Math.max(ix[0],iy[0]) < Math.min(ix[1],iy[1])
+            ? Math.max(0, Math.min(ix[1],iy[1])) : 0;
+          var hx = Cx + ux*d - hw/2, hy = Cy + uy*d - hh/2;
           var gl = Math.min(kx, hx), gr = Math.max(kr, hx+hw);
           var gt = Math.min(kt, hy), gb = Math.max(kb, hy+hh);
-          if (gr-gl > vw-16) return;             /* card + oval across */
-          /* B: "fit the whole container when you zoom it" -- no
-             edge gets to run past the window, tall or not */
-          if (gb-gt > vh-16) return;
-          var dy = (vh-(gb-gt))/2 - gt;              /* whole: centred */
+          if (gr-gl > vw-16 || gb-gt > vh-16) return;
           var over = overlap(hx,hy,hw,hh,0,0,s);
           if (over >= 25) return;                /* empty slate only */
-          var dx = (vw-(gr-gl))/2 - gl;
+          /* BOTH NEIGHBOURS, HARD: intersect every translation that
+             keeps card+label+oval whole with the translations that
+             leave at least 64px of each neighbouring card itself
+             in frame, each way. Shifting is free; shrinking is not,
+             so this runs before the scale walk may step down. */
+          var BEGIN = 64;
+          var xlo = 8-gl, xhi = vw-8-gr, ylo = 8-gt, yhi = vh-8-gb;
+          neighbours.forEach(function (q) {
+            xlo = Math.max(xlo, BEGIN - q.r*s);
+            xhi = Math.min(xhi, vw - BEGIN - q.x*s);
+            ylo = Math.max(ylo, BEGIN - q.cb*s);
+            yhi = Math.min(yhi, vh - BEGIN - q.cy*s);
+          });
+          if (xlo > xhi || ylo > yhi) return;
+          /* B: containers "in the middle" -- the FOCUSED card, not
+             the group, as centred as whole+neighbours allow */
+          var dx = clamp(vw/2 - (kx+kr)/2, xlo, xhi);
+          var dy = clamp(vh/2 - (kt+kb)/2, ylo, yhi);
           var nv = neighbourView(dx,dy,s);
-          var neighboursOk = nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
-          /* within this scale only: a bigger oval, near its
-             connection, neighbours a small bonus -- none of it
-             can buy a smaller card any more */
-          var score = hw*.05 - gap*.035 - Math.abs(off)*.022 + (neighboursOk ? 2.5 : 0);
-          cands.push({hx:hx+dx,hy:hy+dy,hw:hw,hh:hh,r:{name:'connected-edge'},s:s,
+          var neighboursOk = nv.every(function(q){return q.w>=BEGIN-.5&&q.h>=BEGIN-.5;});
+          if (!neighboursOk) return;
+          var offC = Math.hypot((kx+kr)/2+dx-vw/2, (kt+kb)/2+dy-vh/2);
+          var depth = nv.reduce(function(a,q){return a+Math.min(q.w,150)+Math.min(q.h,150);},0);
+          /* middle first, then a bigger oval close along its line */
+          var score = -offC + hw*.035 - gap*.18 + depth*.003;
+          cands.push({hx:hx+dx,hy:hy+dy,hw:hw,hh:hh,r:{name:'red-line'},s:s,
             camx:dx,camy:dy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,
-            side:side,gap:gap,off:off});
-        }); }); });
+            side:side,gap:gap,off:0,centerOff:Math.round(offC)});
+        }); });
       });
       if (cands.length) best = cands.sort(function (a,b) { return b.score-a.score; })[0];
     }
@@ -1482,19 +1520,20 @@
     x.camInfo = { normal: +normal.toFixed(3), photoCap: +photoCap().toFixed(3),
       s: +s.toFixed(3), cardVsNormal: +(s / normal).toFixed(3),
       headerSide: conn[0] + (best.side === conn[0] ? '' : ' via ' + best.side),
-      sideGap: best.gap, sideOff: best.off,
+      sideGap: best.gap, sideOff: best.off, centerOff: best.centerOff,
       cardRect: r.name, header: [Math.round(hw), Math.round(hh)],
       headerOverlap: Math.round(best.over),
       neighbours: best.nv.map(function(q){return q.id+':'+Math.round(q.w)+'x'+Math.round(q.h);}),
       direction: [+ux.toFixed(3), +uy.toFixed(3)] };
     var lay = {
       cam: { x: best.camx, y: best.camy, s: s },
-      head: { cx: vr.left + hx + hw / 2, cy: vr.top + hy + hh / 2, w: hw, rot: head.pos.rot }
+      head: { cx: vr.left + hx + hw / 2, cy: vr.top + hy + hh / 2, w: hw, rot: head.pos.rot },
+      headBoard: [(hx + hw/2 - best.camx) / s, (hy + hh/2 - best.camy) / s, hw / s]
     };
     layoutCache[cacheKey] = { lay: lay, info: x.camInfo };
     return lay;
   }
-  function animateScene(toCam, toHead, instant, done) {
+  function animateScene(toCam, toHead, instant, done, headBoard) {
     cancelAnimationFrame(sceneRaf);
     var fromCam = { x: cam.x, y: cam.y, s: cam.s };
     var fromHead = headState ? { cx: headState.cx, cy: headState.cy, w: headState.w, rot: headState.rot } : null;
@@ -1512,7 +1551,26 @@
       function L(a, b) { return a + (b - a) * e; }
       var c = { x: L(fromCam.x, toCam.x), y: L(fromCam.y, toCam.y),
                 s: Math.exp(L(Math.log(fromCam.s), Math.log(toCam.s))) };
-      var h = toHead && fromHead ? { cx: L(fromHead.cx, toHead.cx), cy: L(fromHead.cy, toHead.cy),
+      var h;
+      if (headBoard && fromHead) {
+        /* FOLLOW THE RED LINE: in board space the oval travels
+           back along the old line to the board centre, then out
+           along the new container's own line to its landing --
+           never a screen-space shortcut across the slate */
+        var vr = view.getBoundingClientRect(), ctr = anchor(items[0], .5, .5);
+        var pts = [[(fromHead.cx-vr.left-fromCam.x)/fromCam.s,
+                    (fromHead.cy-vr.top-fromCam.y)/fromCam.s, fromHead.w/fromCam.s],
+                   [ctr[0], ctr[1], items[0].pos.w], headBoard];
+        var lens = [Math.hypot(pts[1][0]-pts[0][0], pts[1][1]-pts[0][1]),
+                    Math.hypot(pts[2][0]-pts[1][0], pts[2][1]-pts[1][1])];
+        var total = lens[0]+lens[1] || 1, dist = e*total, j = dist <= lens[0] ? 0 : 1;
+        var u2 = lens[j] ? (dist - (j ? lens[0] : 0)) / lens[j] : 1;
+        u2 = Math.min(1, Math.max(0, u2));
+        var bx = pts[j][0]+(pts[j+1][0]-pts[j][0])*u2;
+        var by = pts[j][1]+(pts[j+1][1]-pts[j][1])*u2;
+        var bw2 = Math.exp(Math.log(pts[j][2])+(Math.log(pts[j+1][2])-Math.log(pts[j][2]))*u2);
+        h = { cx: vr.left+c.x+bx*c.s, cy: vr.top+c.y+by*c.s, w: bw2*c.s, rot: toHead.rot };
+      } else h = toHead && fromHead ? { cx: L(fromHead.cx, toHead.cx), cy: L(fromHead.cy, toHead.cy),
                 w: Math.exp(L(Math.log(fromHead.w), Math.log(toHead.w))), rot: L(fromHead.rot, toHead.rot) } : toHead;
       put(c, h);
       if (u < 1) sceneRaf = requestAnimationFrame(frame);
@@ -1671,11 +1729,11 @@
       var prev = el('button', 'ctStep', '←');
       prev.setAttribute('aria-label', 'Previous section');
       prev.title = 'Previous section';
-      prev.addEventListener('click', function () { zoom((current + items.length - 1) % items.length); });
+      prev.addEventListener('click', function () { zoom(1 + ((current - 2 + items.length - 1) % (items.length - 1))); });
       var next = el('button', 'ctStep', '→');
       next.setAttribute('aria-label', 'Next section');
       next.title = 'Next section';
-      next.addEventListener('click', function () { zoom((current + 1) % items.length); });
+      next.addEventListener('click', function () { zoom(1 + (current % (items.length - 1))); });
       var controls = el('div', 'ctControls');
       controls.appendChild(back); controls.appendChild(prev);
       controls.appendChild(next); controls.appendChild(straight);
