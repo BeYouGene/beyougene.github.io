@@ -197,8 +197,10 @@
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('filter', 'url(#chalkHand' + (idx % 3) + ')');
     svg.appendChild(g);
+    var borderPaths = [];
+    x.borderPaths = borderPaths; x.borderLocal = null;
 
-    function stroke(a, b, color, w, op, bow, wob, gapAt) {
+    function stroke(a, b, color, w, op, bow, wob, gapAt, isBorder) {
       var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
       var px = -dy / d, py = dx / d, n = Math.max(4, Math.round(d / 52));
       var ph1 = rr(0, 6.28), ph2 = rr(0, 6.28), pts = [];
@@ -218,19 +220,20 @@
       });
       var z = pts[pts.length - 1];
       if (pen) path += ' L ' + z[0].toFixed(1) + ' ' + z[1].toFixed(1);
-      [[w * 2.1, op * .16], [w, op], [w * .42, op * .55]].forEach(function (st) {
+      [[w * 2.1, op * .16], [w, op], [w * .42, op * .55]].forEach(function (st, j) {
         var p = document.createElementNS(NS, 'path');
         p.setAttribute('d', path); p.setAttribute('fill', 'none');
         p.setAttribute('stroke', color); p.setAttribute('stroke-width', st[0]);
         p.setAttribute('stroke-opacity', st[1]);
         p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+        if (isBorder && j === 1) { p.dataset.borderPath = '1'; borderPaths.push(p); }
         g.appendChild(p);
       });
     }
 
     /* one hand box: four independent strokes around a nominal rect.
        s scales the sloppiness (1 = container, ~.4 = small inner box) */
-    function box(x0, y0, x1, y1, color, w, s, heavy) {
+    function box(x0, y0, x1, y1, color, w, s, heavy, isBorder) {
       var sides = [
         { a: [x0, y0], b: [x1, y0], inw: [0, 1] },   /* top */
         { a: [x1, y0], b: [x1, y1], inw: [-1, 0] },  /* right */
@@ -249,7 +252,7 @@
         var inwSign = (px * sd.inw[0] + py * sd.inw[1]) >= 0 ? 1 : -1;
         var bow = inwSign * (R() < .38 ? rr(3, 8) : -rr(9, 22)) * s;
         var gap = R() < .3 ? rr(.25, .75) : 0;
-        stroke(a, b, color, w * rr(.85, 1.25), .94, bow, 6.5 * s, gap);
+        stroke(a, b, color, w * rr(.85, 1.25), .94, bow, 6.5 * s, gap, isBorder);
         if (R() < (heavy ? 1 : .9)) {               /* retraced, offset, partial */
           var off = (R() < .5 ? -1 : 1) * rr(7, 15) * s;
           var t0 = rr(-.04, .16), t1 = rr(.68, 1.05);
@@ -268,13 +271,14 @@
       }
     }
 
-    function chalkPath(path, color, w, op) {
-      [[w * 2.1, op * .16], [w, op], [w * .42, op * .55]].forEach(function (st) {
+    function chalkPath(path, color, w, op, isBorder) {
+      [[w * 2.1, op * .16], [w, op], [w * .42, op * .55]].forEach(function (st, j) {
         var q = document.createElementNS(NS, 'path');
         q.setAttribute('d', path); q.setAttribute('fill', 'none');
         q.setAttribute('stroke', color); q.setAttribute('stroke-width', st[0]);
         q.setAttribute('stroke-opacity', st[1]);
         q.setAttribute('stroke-linecap', 'round'); q.setAttribute('stroke-linejoin', 'round');
+        if (isBorder && j === 1) { q.dataset.borderPath = '1'; borderPaths.push(q); }
         g.appendChild(q);
       });
     }
@@ -299,16 +303,16 @@
         if (cloud) wob += Math.sin(t * 14 + ph1) * 12;
         return [cx + ex * (rx + wob), cy + ey * (ry + wob * .82)];
       }
-      function arc(a0, a1, grow, width, op) {
+      function arc(a0, a1, grow, width, op, isBorder) {
         var n = Math.max(12, Math.round(Math.abs(a1 - a0) / .07)), d = '';
         for (var i = 0; i <= n; i++) {
           var q = pt(a0 + (a1 - a0) * i / n, grow);
           d += (i ? ' L ' : 'M ') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
         }
-        chalkPath(d, color, width, op);
+        chalkPath(d, color, width, op, isBorder);
       }
       var a0 = rr(-2.8, -1.2);
-      arc(a0, a0 + Math.PI * 2 + rr(.22, .48), 0, w, .94);       /* all the way round, overshot */
+      arc(a0, a0 + Math.PI * 2 + rr(.22, .48), 0, w, .94, true); /* all the way round, overshot */
       arc(a0 + rr(.4, 1.4), a0 + rr(3.4, 5.2), rr(7, 13), w * .46, .58); /* retraced outside */
       arc(a0 + rr(2.6, 3.8), a0 + rr(5.4, 6.6), -rr(6, 11), w * .38, .5); /* and inside */
       if (heavy) arc(a0 + .2, a0 + Math.PI * 2 - .5, 5, w * .55, .62);
@@ -323,7 +327,7 @@
     /* B: "don't need chalk around the photos" — the taped prints sit
        straight on the slate, with only the small THE WORK label. */
     if (shape === 'oval') round(chalk, heavy ? 13 : 9.5, heavy, false);
-    else if (shape === 'box') box(13, 13, W - 13, H - 13, chalk, 9.5, 1, false);
+    else if (shape === 'box') box(13, 13, W - 13, H - 13, chalk, 9.5, 1, false, true);
 
     var sr = x.scale.getBoundingClientRect();
     function rel(r) { return [r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top]; }
@@ -427,6 +431,11 @@
         x.scale.style.transform = 'scale(' + sc + ')';
       });
       capturePhotos();
+      /* Draw now, not only in a deferred frame: a hash link zooms
+         in the same turn, and that frame used to find mode='zoomed'
+         and leave the board with no red chalk at all on Back. The
+         extra frame catches any late font/layout settling. */
+      drawString(); sizeMarks();
       requestAnimationFrame(function () { drawString(); sizeMarks(); });
       return;
     }
@@ -453,6 +462,11 @@
       x.scale.style.transform = 'scale(' + pos[i].s + ')';
     });
     capturePhotos();
+    /* Draw now, not only in a deferred frame: a hash link zooms
+         in the same turn, and that frame used to find mode='zoomed'
+         and leave the board with no red chalk at all on Back. The
+         extra frame catches any late font/layout settling. */
+    drawString(); sizeMarks();
     requestAnimationFrame(function () { drawString(); sizeMarks(); });
   }
   function capturePhotos() {
@@ -498,6 +512,80 @@
     var t = 1 / Math.sqrt(Math.pow(lx / rx, 2) + Math.pow(ly / ry, 2));
     return anchor(head, .5 + lx * t / p.w, .5 + ly * t / p.h);
   }
+  /* Actual drawn borders, not bounding boxes. B, after a zoomed
+     2027 Season screenshot with endpoints floating in empty slate:
+     "make sure the red lines connect to the container". A rotated
+     oval's axis-aligned box is mostly empty corners, and The Work
+     is loose prints with gaps, so endpoints are sampled from the
+     primary hand-chalk path itself (or each print's own rotated
+     edge), then carried through the live SVG transform. That keeps
+     them on the chalk on the opening board, through the camera,
+     and after a pan. */
+  function matrixPoint(m, x, y) {
+    return [x * m.a + y * m.c + m.e, x * m.b + y * m.d + m.f];
+  }
+  function borderLocalPoints(x) {
+    if (x.borderLocal) return x.borderLocal;
+    var pts = [];
+    if (x.id === 'work') {
+      x.scale.querySelectorAll('figure').forEach(function (fig) {
+        var ox = 0, oy = 0, el = fig;
+        while (el && el !== x.scale) {
+          ox += el.offsetLeft || 0; oy += el.offsetTop || 0;
+          el = el.offsetParent;
+        }
+        var cs = getComputedStyle(fig);
+        var m = cs.transform && cs.transform !== 'none'
+          ? new DOMMatrixReadOnly(cs.transform) : new DOMMatrixReadOnly();
+        var origin = (cs.transformOrigin || '0 0').split(/\s+/).map(parseFloat);
+        var W = fig.offsetWidth, H = fig.offsetHeight;
+        function add(px, py) {
+          var q = matrixPoint(m, px - (origin[0] || 0), py - (origin[1] || 0));
+          pts.push([ox + (origin[0] || 0) + q[0], oy + (origin[1] || 0) + q[1]]);
+        }
+        for (var a = 0; a <= W; a += 7) { add(a, 0); add(a, H); }
+        for (var b = 0; b <= H; b += 7) { add(0, b); add(W, b); }
+        add(W, 0); add(W, H); add(0, H);
+      });
+    } else {
+      (x.borderPaths || []).forEach(function (p) {
+        var len = p.getTotalLength();
+        for (var d = 0; d <= len; d += 5) {
+          var q = p.getPointAtLength(d); pts.push([q.x, q.y]);
+        }
+        var z = p.getPointAtLength(len); pts.push([z.x, z.y]);
+      });
+    }
+    x.borderLocal = pts;
+    return pts;
+  }
+  function handSvg(x) { return x.scale.querySelector('.ct-hand'); }
+  function itemCenterScreen(x) {
+    var svg = handSvg(x), m = svg && svg.getScreenCTM();
+    if (!m) { var r = x.item.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+    var vb = svg.viewBox.baseVal;
+    return matrixPoint(m, vb.width / 2, vb.height / 2);
+  }
+  function borderPointScreen(x, target) {
+    var svg = handSvg(x), m = svg && svg.getScreenCTM();
+    if (!m) return itemCenterScreen(x);
+    var c = itemCenterScreen(x);
+    var dx = target[0] - c[0], dy = target[1] - c[1], dist = Math.hypot(dx, dy) || 1;
+    var ux = dx / dist, uy = dy / dist;
+    var cand = borderLocalPoints(x).map(function (q) {
+      var p = matrixPoint(m, q[0], q[1]);
+      var vx = p[0] - c[0], vy = p[1] - c[1];
+      return { p: p, proj: vx * ux + vy * uy, perp: Math.abs(vx * uy - vy * ux) };
+    }).filter(function (q) { return q.proj > 0; });
+    if (!cand.length) return c;
+    var minPerp = Math.min.apply(null, cand.map(function (q) { return q.perp; }));
+    /* On the centre-to-target ray, then the outermost actual chalk:
+       this crosses gaps between prints instead of stopping on an
+       inner print, and never uses an empty bounding-box corner. */
+    cand = cand.filter(function (q) { return q.perp <= minPerp + 3; });
+    cand.sort(function (a, b) { return b.proj - a.proj; });
+    return cand[0].p;
+  }
   function drawString(){
     var svg=document.getElementById('ctString'); if(!svg||mode!=='overview')return;
     svg.setAttribute('viewBox','0 0 '+stage.offsetWidth+' '+stage.offsetHeight); svg.innerHTML='';
@@ -539,36 +627,39 @@
       c.setAttribute('fill','none');c.setAttribute('stroke','rgba(230,82,64,.95)');
       c.setAttribute('stroke-width','3');c.setAttribute('filter','url(#chalkLine)');
       c.dataset.border='1';svg.appendChild(c);}
+    var stringCtm=svg.getScreenCTM(), stringInv=stringCtm&&stringCtm.inverse();
+    if(!stringInv)return;
+    function boardPoint(q){return matrixPoint(stringInv,q[0],q[1]);}
+    function screenPoint(q){return matrixPoint(stringCtm,q[0],q[1]);}
     if(innerWidth>640){
-      /* radial ring from B's reference picture, spokes stopping at
-         the header oval's border instead of running into a knot */
-      var ctr=anchor(head,.5,.5);
+      /* radial ring from B's reference picture. Both ends come from
+         the actual hand-chalk paths (or a photo print), never from
+         an invisible rectangle around a rotated oval. */
+      var ctr=itemCenterScreen(head);
       items.slice(1).forEach(function(x,k){
-        var c=anchor(x,.5,.5), dx=c[0]-ctr[0], dy=c[1]-ctr[1], a;
-        if(x.id==='lead'||x.id==='track'||x.id==='recent-awards'){ /* stop on the oval */
-          var t=1/Math.sqrt(Math.pow(dx/(x.pos.w/2),2)+Math.pow(dy/(x.pos.h/2),2));
-          a=[c[0]-dx*t*.99,c[1]-dy*t*.99];
-        } else {                          /* stop on the box / photo group edge */
-          var t2=Math.min(dx?Math.abs(x.pos.w/2/dx):9, dy?Math.abs(x.pos.h/2/dy):9);
-          a=[c[0]-dx*t2*.99,c[1]-dy*t2*.99];
-        }
-        var hb=headerBorder(dx,dy);
+        var c=itemCenterScreen(x);
+        var aScreen=borderPointScreen(x,ctr);
+        var hbScreen=borderPointScreen(head,aScreen);
+        var a=boardPoint(aScreen), hb=boardPoint(hbScreen);
         chalk([hb,a],k,x.id+'-header'); circle(a,k); dot(hb,k);
         meta.push({from:x.id,to:'header',a:a,b:hb,
-          angle:Math.round(Math.atan2(dy,dx)*180/Math.PI),
-          radius:Math.round(Math.hypot(dx,dy))});});
+          angle:Math.round(Math.atan2(c[1]-ctr[1],c[0]-ctr[0])*180/Math.PI),
+          radius:Math.round(Math.hypot(c[0]-ctr[0],c[1]-ctr[1]))});});
     } else {
-      /* phone: one red spine down the left margin, a stub from each
-         box to the spine, spine top stopping at the header oval's
-         border. No line crosses any text. */
-      var sx=16, hc=anchor(head,.5,.5);
-      var hb2=headerBorder(sx-hc[0],head.pos.h*.62), last=items[items.length-1];
-      var endY=anchor(last,0,.12)[1];
+      /* phone: one red spine down the left margin, a stub from the
+         actual chalk/print edge of each box to the spine, and the
+         spine top on the header oval itself. */
+      var sx=16, spineX=screenPoint([sx,0])[0], hc=itemCenterScreen(head);
+      var hb2=boardPoint(borderPointScreen(head,[spineX,hc[1]+80]));
+      var ends=items.slice(1).map(function(x){
+        var c=itemCenterScreen(x);
+        return boardPoint(borderPointScreen(x,[spineX,c[1]]));
+      });
+      var endY=ends[ends.length-1][1];
       chalk([hb2,[sx,hb2[1]+26],[sx,endY]],40,'spine-header'); dot(hb2,40);
       meta.push({from:'spine',to:'header',a:[sx,endY],b:hb2});
       items.slice(1).forEach(function(x,k){
-        var ax=(x.id==='lead'||x.id==='track'||x.id==='recent-awards')?.14:0;
-        var a=anchor(x,ax,.12);
+        var a=ends[k];
         chalk([a,[sx,a[1]]],k,x.id+'-spine'); circle(a,k);
         meta.push({from:x.id,to:'spine',a:a,b:[sx,a[1]]});});
     }
@@ -795,6 +886,10 @@
       items.forEach(function (y) { y.item.classList.remove('ct-on'); });
       view.style.height = ''; stage.style.transform = ''; stage.style.transition = '';
       bar.style.height = ''; drawBar(); scrollTo({ top: overviewScroll, behavior: 'instant' });
+      /* Always rebuild the board strings on return. This also fixes
+         a resize while zoomed, whose old viewBox no longer matched
+         the stage, and any route that reached zoom before a frame. */
+      drawString(); sizeMarks();
     }
     if (reduced()) { done(); return; }
     cam = { x: overviewCam.x, y: overviewCam.y, s: 1 }; /* fitted overview they left */
@@ -967,16 +1062,14 @@
       var hc = [head.left + head.width / 2, head.top + head.height / 2];
       function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
       boxes.forEach(function (b, k) {
-        var r = b.r, c = [r.left + r.width / 2, r.top + r.height / 2];
-        var dx = hc[0] - c[0], dy = hc[1] - c[1];
-        /* out of the container's own edge, toward the header */
-        var t = Math.min(dx ? Math.abs(r.width / 2 / dx) : 9, dy ? Math.abs(r.height / 2 / dy) : 9);
-        var a = [c[0] + dx * t, c[1] + dy * t];
-        /* and stop on the header oval itself, never through the tags */
-        var rx = head.width / 2, ry = head.height / 2;
+        /* The actual hand-chalk oval/box, or an actual photo print.
+           The old axis-aligned rectangle put 2027 Season and Work
+           endpoints in empty slate beside their rotated shapes. */
+        var a = borderPointScreen(b.x, hc);
+        /* and stop on the top header's copper oval, never through tags */
+        var rx = Math.max(1, head.width / 2 - 2), ry = Math.max(1, head.height / 2 - 2);
         var th = 1 / Math.sqrt(Math.pow((a[0] - hc[0]) / rx, 2) + Math.pow((a[1] - hc[1]) / ry, 2));
         var hb = [hc[0] + (a[0] - hc[0]) * th, hc[1] + (a[1] - hc[1]) * th];
-        if (Math.hypot(a[0] - hb[0], a[1] - hb[1]) < 14) return;
         var focused = items[current] && b.x.id === items[current].id;
         if (!focused && items[current]) {
           /* every string in frame stays, except one that would be
