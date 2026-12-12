@@ -541,7 +541,7 @@
        boxes one column down a tall scrolling board, with a margin
        kept at the left for the red chalk spine back to the header. */
     var frame = 0, pad = 14, spine = 22; /* frame removed */
-    var bx = frame + pad + spine, by = frame + pad + 72; /* room for PRIME SUSPECT above */
+    var bx = frame + pad + spine, by = frame + pad + 162; /* room for the bigger PRIME SUSPECT above */
     var bw = tw - 2 * (frame + pad) - spine;
     var y = 0, pos = [];
     items.forEach(function (x, i) {
@@ -970,7 +970,7 @@
      room -- two chalked lines in the gap between the 2027 and Work
      lines, clear of both. All labels on top of their container,
      underlined, none circled (B, same day). */
-  var LABEL_PADS = { header:[112,0], lead:[76,0], work:[76,0], schedule:[76,0],
+  var LABEL_PADS = { header:[258,0], lead:[76,0], work:[76,0], schedule:[76,0],
     notes:[76,0], about:[76,0], track:[76,0], 'recent-awards':[76,0],
     'show-history':[76,0], contact:[76,0], awards:[76,0] };
   function labelPads(x) {
@@ -1310,7 +1310,7 @@
     [1, .96, .92, .88, .84].forEach(function (sizeF) {
       if (best && best.over < 25 && best.neighboursOk) return;
       var hw = desired * sizeF, hh = hw * head.h / head.bw0;
-      var hPad = 112 * hw / head.bw0; /* PRIME SUSPECT above the loops */
+      var hPad = 258 * hw / head.bw0; /* PRIME SUSPECT above the loops */
       var bx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
       var by = uy < -.35 ? m + hPad : uy > .35 ? vh - m - hh : (vh - hh + hPad) / 2;
       var shifts = [-240,-160,-80,0,80,160,240], seen = {};
@@ -1320,7 +1320,7 @@
         var key = Math.round(hx) + ',' + Math.round(hy);
         if (seen[key]) return; seen[key] = 1;
         var deviation = Math.hypot(hx-bx, hy-by);
-        [1,.97,.94,.91,.88,.85,.82,.79,.76,.73,.70,.67,.64,.61].forEach(function (sf) {
+        [1,.97,.94,.91,.88,.85,.82,.79,.76,.73,.70,.67,.64,.61,.58,.55].forEach(function (sf) {
           var s=maxS*sf, xlo=bw*s/2+8, xhi=vw-bw*s/2-8, ylo=bh*s/2+8, yhi=vh-bh*s/2-8;
           if (xhi<xlo || yhi<ylo) return;
           [0,.2,.35,.5,.65,.8,1].forEach(function (fx) {
@@ -1329,7 +1329,7 @@
             var vx=hx+hw/2-cx, vy=hy+hh/2-cy, vd=Math.hypot(vx,vy)||1;
             if ((vx*ux+vy*uy)/vd < .42) return;
             var camx=cx-ec[0]*s, camy=cy-ec[1]*s;
-            var over=overlap(hx,hy-hPad,hw,hh+hPad,camx,camy,s);
+            var over=overlap(hx,hy,hw,hh,camx,camy,s)+overlap(hx+40*hw/head.bw0,hy-hPad,212*hw/head.bw0,hPad,camx,camy,s); /* oval + actual PRIME SUSPECT word, not a full-width ghost */
             var nv=neighbourView(camx,camy,s);
             var neighboursOk=nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
             var lack=nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);

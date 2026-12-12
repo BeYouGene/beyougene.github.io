@@ -1148,3 +1148,20 @@ body.ct .ct-item[data-id=awards] .ct-case{top:-62px}
   /* keep the phone word clear of the red string up the middle */
   body.ct-zoomed .ct-item:not([data-id=header]) .ct-case{left:14px;right:auto}
 }
+
+/* PRIME SUSPECT BIGGER 2026-12-12 (B: "Prime Suspect should be
+   Bigger"). More than twice the old chalk size, so it reads larger
+   than every other case word on the opening and in a zoom. Two
+   lines still, raised into the wider part of the gap between the
+   2027 and Work lines and shifted a touch left, so neither line
+   crosses it; table.js reserves the extra room above the loops
+   in the camera and on a phone. Red chalk, underlined twice like
+   the rest, the underlines gone over heavier to match the word. */
+body.ct .ct-item[data-id=header] .ct-case{left:40px;top:-246px;width:212px!important;
+  font-size:48px;line-height:1.06;-webkit-text-stroke:1.3px currentColor}
+body.ct .ct-item[data-id=header] .ct-case::after{height:7px;bottom:-8px}
+body.ct .ct-item[data-id=header] .ct-case::before{height:4px;bottom:-17px}
+@media (max-width:640px){
+  body.ct-zoomed .ct-item.ct-head-flow{margin:190px auto 88px!important}
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-246px;font-size:48px}
+}
