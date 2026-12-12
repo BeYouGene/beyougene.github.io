@@ -116,7 +116,7 @@
       items.push({ pin: pin, id: d[0], label: d[1], item: item, scale: scale, rot: ROTS[i % ROTS.length], h: 0, bw0: d[3], fill: d[4], ind: d[5] });
 
       item.addEventListener('click', function (ev) {
-        if (drawMode) return;
+        if (drawMode || item.classList.contains('ct-head-top')) return;
         var i = +item.dataset.i;
         if (mode === 'overview') {
           ev.preventDefault(); ev.stopPropagation(); zoom(i);
@@ -137,6 +137,10 @@
       });
     });
 
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a.homelink');
+      if (a && headTop) { ev.preventDefault(); overview(); }
+    });
     // in-page links (nav tabs, facts pill, see last season) pick sheets
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a[href^="#"]');
@@ -366,30 +370,30 @@
      scroll, because fitting 11 sheets on a phone makes them stamps. */
   /* CENTER HUB 2026-12-12 (B: "Place the header at the center and
      surround it with all the other boxes"). Desktop is a hand-placed
-     ring in a 1440x1160 design space, scaled to the board: three
+     ring in a 1380x1460 design space, scaled to the board: three
      boxes on top, boxes down both sides level with the header, three
-     below. The header is scaled bigger than everything else and sits
-     at the board's center. Inner edges keep a gutter, so a straight
-     red line from any box to the header crosses no other box. */
-  /* B 2026-12-12: "enlarge the center header so it's always
-     partically in view when you zoom in". The header oval went
-     520 -> 640 wide (text and all, ~23% bigger) and the ring was
-     pulled in tight round it in a 1440x1160 board, so no container
-     sits a long stretch of empty slate from the center. That is
-     what lets the camera keep a piece of the header in frame on
-     every zoom without shrinking the writing to stamps. */
-  var RING = { /* id: [x, y, width, rotation] — ring round 720,580 */
-    'header':        [400, 490, 640, -1.2],
-    'lead':          [110, 145, 320, -2.2],
-    'work':          [515, 155, 410,  1.0],
-    'schedule':      [1015,125, 320,  1.8],
-    'notes':         [ 35, 380, 310,  1.6],
-    'about':         [1075,440, 290, -1.4],
-    'recent-awards': [ 35, 560, 300, -1.8],
-    'track':         [1055,820, 340,  1.4],
-    'contact':       [250, 835, 275,  1.2],
-    'donate':        [575, 755, 290, -1.6],
-    'footer':        [895,1015, 340, -1.0]
+     below. The header sits at the board's center. Inner edges keep a
+     gutter, so a straight red line from any box to the header crosses
+     no other box.
+     B later asked for the header enlarged so part stayed in view,
+     then changed his mind the same day: "you can turn it back, but
+     this time when zoomed the header moves to the top of the page".
+     So this is the original ring and 520-wide header again, nudged
+     up a touch because seven tags (Show History and Awards joined)
+     make the oval a little taller. Zooming moves the actual header
+     to the top instead; see drawBar and the top strings below. */
+  var RING = { /* id: [x, y, width, rotation] — centers on a ring round 690,730 */
+    'header':        [430, 645, 520, -1.2],
+    'lead':          [125, 158, 320, -2.2],
+    'work':          [485,  40, 410,  1.0],
+    'schedule':      [938, 116, 315,  1.8],
+    'notes':         [ 40, 419, 330,  1.6],
+    'about':         [1028,420, 295, -1.4],
+    'recent-awards': [ 40, 718, 330, -1.8],
+    'track':         [995, 795, 340,  1.4],
+    'contact':       [183,1000, 295,  1.2],
+    'donate':        [535,1107, 310, -1.6],
+    'footer':        [875,1093, 360, -1.0]
   };
   function layout() {
     clearTimeout(camTimer);
@@ -399,19 +403,20 @@
     if (view) view.style.height = '';
     stage.style.transform = ''; stage.style.transition = '';
     items.forEach(function (x) { x.item.classList.remove('ct-on'); });
+    restoreHeader();
     drawBar();
     var b = measure();
     var phone = innerWidth <= 640;
     var tw = innerWidth; /* no frame: slate edge to edge */
     if (!phone) {
       /* B: "it will open the entire board but the header is the
-         center" -- fit the whole 1440x1160 board into the viewport
+         center" -- fit the whole 1380x1460 board into the viewport
          below the top bar, no scrolling to see any container. The
          slate body background fills whatever is left at the sides.
          The camera then moves in from this fitted overview. */
-      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1440 / 1160);
-      var k = tw / 1440;
-      stage.style.width = tw + 'px'; stage.style.height = (1160 * k) + 'px';
+      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1380 / 1460);
+      var k = tw / 1380;
+      stage.style.width = tw + 'px'; stage.style.height = (1460 * k) + 'px';
       items.forEach(function (x) {
         var r = RING[x.id], w = r[2] * k, sc = w / x.bw0;
         x.pos = { x: r[0] * k, y: r[1] * k, w: w, h: x.h * sc, rot: r[3] };
@@ -725,6 +730,7 @@
     stage.style.transform = 'translate(' + cam.x + 'px,' + cam.y + 'px) scale(' + cam.s + ')';
     stage.dataset.camera = JSON.stringify({ x: Math.round(cam.x), y: Math.round(cam.y),
       s: +cam.s.toFixed(4), current: current >= 0 ? items[current].id : null });
+    if (headTop) topStrings(true);
   }
   function photoCap() {
     var cap = 99;
@@ -742,68 +748,16 @@
     var bh = x.pos.h * Math.cos(a) + x.pos.w * Math.sin(a);
     var normal = x.bw0 / x.pos.w;                    /* container at live size */
     var fit = Math.min((vw - 56) / bw, (vh - 44) / bh);
-    if (x.id === 'header') {
-      var sh = Math.min(photoCap(), Math.max(1, Math.min(normal, fit)));
-      x.camInfo = { normal: +normal.toFixed(3), fit: +fit.toFixed(3),
-                    photoCap: +photoCap().toFixed(3), s: +sh.toFixed(3) };
-      return { x: vw / 2 - c[0] * sh, y: vh / 2 - c[1] * sh, s: sh };
-    }
-    /* B 2026-12-12: the header is "always partically in view when
-       you zoom in". Frame the whole container PLUS a real piece of
-       the header oval: the point where this container's red spoke
-       meets the oval, carried CAP screen pixels further in toward
-       the header's center. Zoom stops at the largest scale that
-       still fits both (and never past live size or the photo cap),
-       and the container sits as close to centered as that allows,
-       pushed toward the far edge when the header needs the room.
-       Tradeoff, honestly: far containers read a little smaller
-       than a container-only zoom, because the frame is wider. */
-    var CAP = 44, M = 12;
-    var hc = anchor(items[0], .5, .5);
-    var p = headerBorder(c[0] - hc[0], c[1] - hc[1]);
-    var dl = Math.hypot(hc[0] - p[0], hc[1] - p[1]) || 1;
-    var u = [(hc[0] - p[0]) / dl, (hc[1] - p[1]) / dl];   /* into the oval */
-    var corners = [anchor(x, 0, 0), anchor(x, 1, 0), anchor(x, 1, 1), anchor(x, 0, 1)];
-    function span(s) {
-      var q = [p[0] + u[0] * CAP / s, p[1] + u[1] * CAP / s];
-      var pts = corners.concat([q]);
-      return { x0: Math.min.apply(null, pts.map(function (z) { return z[0]; })),
-               x1: Math.max.apply(null, pts.map(function (z) { return z[0]; })),
-               y0: Math.min.apply(null, pts.map(function (z) { return z[1]; })),
-               y1: Math.max.apply(null, pts.map(function (z) { return z[1]; })) };
-    }
-    function fits(s) {
-      var b = span(s);
-      return (b.x1 - b.x0) * s <= vw - 2 * M && (b.y1 - b.y0) * s <= vh - 2 * M;
-    }
-    var s = Math.min(photoCap(), normal);
-    if (!fits(s)) {
-      var lo = .05, hi = s;
-      for (var i = 0; i < 42; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-      s = lo;
-    }
-    var b = span(s);
-    function place(want, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)); }
-    /* Then slide the frame as far toward the header as the whole
-       container allows, so the piece in view is as big as it can
-       be, not a chalk arc clipped in a corner. The container ends
-       up against the far edge, header and board filling the rest. */
-    function toward(center, box, want, lo, hi) {
-      if (lo > hi) return (lo + hi) / 2;
-      if (center < box - 20) return hi;
-      if (center > box + 20) return lo;
-      return place(want, lo, hi);
-    }
+    var s = Math.min(photoCap(), Math.max(1, Math.min(normal, fit)));
     x.camInfo = { normal: +normal.toFixed(3), fit: +fit.toFixed(3),
-                  photoCap: +photoCap().toFixed(3), s: +s.toFixed(3),
-                  headerCapPx: CAP };
-    return { x: toward(hc[0], c[0], vw / 2 - c[0] * s, M - b.x0 * s, vw - M - b.x1 * s),
-             y: toward(hc[1], c[1], vh / 2 - c[1] * s, M - b.y0 * s, vh - M - b.y1 * s), s: s };
+                  photoCap: +photoCap().toFixed(3), s: +s.toFixed(3) };
+    return { x: vw / 2 - c[0] * s, y: vh / 2 - c[1] * s, s: s };
   }
   function cameraZoom(i, instant) {
     var x = items[i]; if (!x) return;
     clearTimeout(camTimer);
     drawMode = false; document.body.classList.remove('ct-drawing');
+    var headFrom = (x.id !== 'header' && !headTop) ? items[0].item.getBoundingClientRect() : null;
     if (!isCamera()) {
       overviewScroll = scrollY;
       var sr = stage.getBoundingClientRect();
@@ -821,6 +775,10 @@
     mode = 'zoomed'; current = i;
     items.forEach(function (y) { y.item.classList.toggle('ct-on', y === x); });
     drawBar();
+    /* the top header can wrap taller on a narrow screen, so the
+       camera always frames under the bar that is actually there */
+    view.style.height = (innerHeight - bar.offsetHeight) + 'px';
+    if (headFrom && !instant) flyHeader(headFrom);
     cam = targetCam(x);
     stage.dataset.camInfo = JSON.stringify(x.camInfo);
     applyCam(!instant && !reduced());
@@ -828,13 +786,15 @@
   }
   function cameraBack() {
     clearTimeout(camTimer);
+    bar.style.height = bar.offsetHeight + 'px'; /* no jump while it flies home */
+    restoreHeader();
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     function done() {
       document.body.classList.remove('ct-camera');
       mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
       items.forEach(function (y) { y.item.classList.remove('ct-on'); });
       view.style.height = ''; stage.style.transform = ''; stage.style.transition = '';
-      drawBar(); scrollTo({ top: overviewScroll, behavior: 'instant' });
+      bar.style.height = ''; drawBar(); scrollTo({ top: overviewScroll, behavior: 'instant' });
     }
     if (reduced()) { done(); return; }
     cam = { x: overviewCam.x, y: overviewCam.y, s: 1 }; /* fitted overview they left */
@@ -900,6 +860,8 @@
     if (innerWidth > 640) { cameraZoom(i, instant); return; }
     if (mode === 'overview') overviewScroll = scrollY;
     var from = mode === 'overview' ? x.item.getBoundingClientRect() : null;
+    var headFrom = (x.id !== 'header' && !headTop) ? items[0].item.getBoundingClientRect() : null;
+    if (x.id === 'header') restoreHeader();
     drawMode = false; document.body.classList.remove('ct-drawing');
     mode = 'zoomed'; current = i;
     document.body.classList.remove('ct-overview');
@@ -908,6 +870,8 @@
     sizeZoomed();
     drawBar();
     scrollTo({ top: 0, behavior: 'instant' });
+    if (headTop) topStrings(true);
+    if (headFrom && !instant) flyHeader(headFrom);
     if (from && !instant) flip(x, from);
     try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
   }
@@ -922,7 +886,148 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
   }
 
+
+  /* HEADER TO THE TOP 2026-12-12 (B: "you can turn it back, but
+     this time when zoomed the header moves to the top of the page",
+     and "the strings still conneced"). The actual header -- logo,
+     subtitle and its seven tags, no duplicate -- leaves the center
+     and flies into the sticky top bar as a compact chalk oval.
+     The red strings are redrawn in screen space every frame it is
+     up there, from every container in frame to the oval's border,
+     so they follow the fly-up, the camera and any pan, and never
+     point at an empty center or run through the writing. Back puts
+     the header back in the middle and the board's own strings take
+     over again. Clicking the header itself zooms it in the center. */
+  var headTop = false, topSvg = null, topRaf = 0, topSig = '';
+  function restoreHeader() {
+    var head = items[0]; if (!head) return;
+    headTop = false;
+    document.body.classList.remove('ct-head-top');
+    head.item.classList.remove('ct-head-top');
+    head.item.tabIndex = 0;
+    if (topSvg) topSvg.style.display = 'none';
+    cancelAnimationFrame(topRaf); topRaf = 0; topSig = '';
+    if (head.item.parentNode !== stage) {
+      stage.insertBefore(head.item, items[1] ? items[1].item : null);
+      if (head.pos) {           /* back on its center spot, exactly */
+        head.item.style.position = 'absolute';
+        head.item.style.left = head.pos.x + 'px'; head.item.style.top = head.pos.y + 'px';
+        head.item.style.width = head.pos.w + 'px'; head.item.style.height = head.pos.h + 'px';
+        head.item.style.transform = 'rotate(' + head.pos.rot + 'deg)';
+        head.scale.style.width = head.bw0 + 'px';
+        head.scale.style.transform = 'scale(' + (head.pos.w / head.bw0) + ')';
+      }
+    }
+  }
+  function markTags() {
+    var id = items[current] ? items[current].id : '';
+    items[0].scale.querySelectorAll('nav.main a').forEach(function (a) {
+      var h = a.getAttribute('href') || '';
+      var on = h === '#' + id;
+      a.classList.toggle('ctTagOn', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else if (headTop) a.removeAttribute('aria-current');
+    });
+  }
+  function flyHeader(from) {
+    if (!from || reduced() || !items[0].item.animate) return;
+    var to = items[0].item.getBoundingClientRect();
+    if (!to.width) return;
+    var dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+    var dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+    items[0].item.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.62) rotate(-1.2deg)', opacity: .9 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 850, easing: 'cubic-bezier(.45,.05,.18,1)' });
+  }
+  function topStrings(noLoop) {
+    if (!headTop) return;
+    if (!topSvg) {
+      topSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      topSvg.id = 'ctTopStrings';
+      document.body.appendChild(topSvg);
+    }
+    topSvg.style.display = '';
+    var head = items[0].item.getBoundingClientRect();
+    var vr = view.getBoundingClientRect();
+    var boxes = items.slice(1).map(function (x) {
+      return { x: x, r: x.item.getBoundingClientRect() };
+    }).filter(function (b) {
+      return b.r.width && b.r.right > vr.left - 4 && b.r.left < vr.right + 4 &&
+             b.r.bottom > vr.top - 4 && b.r.top < vr.bottom + 4;
+    });
+    var sig = [head.left, head.top, head.width, head.height, innerWidth, innerHeight]
+      .concat(boxes.map(function (b) { return b.x.id + b.r.left + ',' + b.r.top + ',' + b.r.width; }))
+      .join('|');
+    if (sig !== topSig) {
+      topSig = sig;
+      topSvg.setAttribute('viewBox', '0 0 ' + innerWidth + ' ' + innerHeight);
+      topSvg.innerHTML = '';
+      var NS = 'http://www.w3.org/2000/svg';
+      var hc = [head.left + head.width / 2, head.top + head.height / 2];
+      function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
+      boxes.forEach(function (b, k) {
+        var r = b.r, c = [r.left + r.width / 2, r.top + r.height / 2];
+        var dx = hc[0] - c[0], dy = hc[1] - c[1];
+        /* out of the container's own edge, toward the header */
+        var t = Math.min(dx ? Math.abs(r.width / 2 / dx) : 9, dy ? Math.abs(r.height / 2 / dy) : 9);
+        var a = [c[0] + dx * t, c[1] + dy * t];
+        /* and stop on the header oval itself, never through the tags */
+        var rx = head.width / 2, ry = head.height / 2;
+        var th = 1 / Math.sqrt(Math.pow((a[0] - hc[0]) / rx, 2) + Math.pow((a[1] - hc[1]) / ry, 2));
+        var hb = [hc[0] + (a[0] - hc[0]) * th, hc[1] + (a[1] - hc[1]) * th];
+        if (Math.hypot(a[0] - hb[0], a[1] - hb[1]) < 14) return;
+        var focused = items[current] && b.x.id === items[current].id;
+        if (!focused && items[current]) {
+          /* every string in frame stays, except one that would be
+             chalked straight across the section being read */
+          var f = items[current].item.getBoundingClientRect(), crosses = false;
+          for (var q = 2; q < 98 && !crosses; q += 2) {
+            var px2 = hb[0] + (a[0] - hb[0]) * q / 100, py2 = hb[1] + (a[1] - hb[1]) * q / 100;
+            crosses = px2 > f.left + 8 && px2 < f.right - 8 && py2 > f.top + 8 && py2 < f.bottom - 8;
+          }
+          if (crosses) return;
+        }
+        var d = 'M ' + hb[0] + ' ' + hb[1];
+        var dist = Math.hypot(a[0] - hb[0], a[1] - hb[1]) || 1;
+        var px = -(a[1] - hb[1]) / dist, py = (a[0] - hb[0]) / dist;
+        var n = Math.max(2, Math.round(dist / 46));
+        for (var i = 1; i < n; i++) {
+          var u = i / n, off = (rnd(k * 7 + b.x.id.length, i) - .5) * Math.min(7, 2 + dist * .01) * Math.sin(u * Math.PI);
+          d += ' L ' + (hb[0] + (a[0] - hb[0]) * u + px * off) + ' ' + (hb[1] + (a[1] - hb[1]) * u + py * off);
+        }
+        d += ' L ' + a[0] + ' ' + a[1];
+        var g = document.createElementNS(NS, 'g');
+        g.dataset.string = b.x.id;
+        if (focused) g.dataset.focused = '1';
+        [[5.2, 'rgba(196,52,42,' + (focused ? .36 : .2) + ')'],
+         [3.1, 'rgba(224,74,58,' + (focused ? .95 : .62) + ')'],
+         [1.2, 'rgba(255,150,128,' + (focused ? .55 : .34) + ')']].forEach(function (st) {
+          var q = document.createElementNS(NS, 'path');
+          q.setAttribute('d', d); q.setAttribute('fill', 'none'); q.setAttribute('stroke', st[1]);
+          q.setAttribute('stroke-width', st[0]); q.setAttribute('stroke-linecap', 'round');
+          q.setAttribute('stroke-linejoin', 'round'); q.setAttribute('filter', 'url(#chalkLine)');
+          g.appendChild(q);
+        });
+        [a, hb].forEach(function (q, j) {   /* red anchor circles, both ends */
+          var e = document.createElementNS(NS, 'ellipse');
+          e.setAttribute('cx', q[0]); e.setAttribute('cy', q[1]);
+          e.setAttribute('rx', j ? 7 : 9); e.setAttribute('ry', j ? 6 : 8);
+          e.setAttribute('transform', 'rotate(' + ((k * 41 + j * 17) % 60 - 30) + ' ' + q[0] + ' ' + q[1] + ')');
+          e.setAttribute('fill', 'none');
+          e.setAttribute('stroke', 'rgba(230,82,64,' + (focused ? .95 : .7) + ')');
+          e.setAttribute('stroke-width', '3'); e.setAttribute('filter', 'url(#chalkLine)');
+          g.appendChild(e);
+        });
+        topSvg.appendChild(g);
+      });
+    }
+    if (!noLoop) topRaf = requestAnimationFrame(function () { topStrings(); });
+  }
+
+  addEventListener('scroll', function () { if (headTop) topStrings(true); }, { passive: true });
   function drawBar() {
+    if (items[0] && items[0].item.parentNode === bar) bar.removeChild(items[0].item);
     bar.innerHTML = '';
     var straight = el('a', 'ctBtn ctAlt', 'Read it straight');
     straight.href = location.pathname + '?straight';
@@ -970,16 +1075,37 @@
       bar.appendChild(draw);
       bar.appendChild(straight);
     } else {
-      var back = el('button', '', '← Back to board');
+      var back = el('button', 'ctBack', '← Back to board');
       back.addEventListener('click', overview);
-      var prev = el('button', 'ctStep', '← Prev');
+      var prev = el('button', 'ctStep', '←');
+      prev.setAttribute('aria-label', 'Previous section');
+      prev.title = 'Previous section';
       prev.addEventListener('click', function () { zoom((current + items.length - 1) % items.length); });
-      var next = el('button', 'ctStep', 'Next →');
+      var next = el('button', 'ctStep', '→');
+      next.setAttribute('aria-label', 'Next section');
+      next.title = 'Next section';
       next.addEventListener('click', function () { zoom((current + 1) % items.length); });
-      bar.appendChild(back);
-      bar.appendChild(el('span', 'ctSay', items[current].label));
-      bar.appendChild(prev); bar.appendChild(next); bar.appendChild(straight);
+      var controls = el('div', 'ctControls');
+      controls.appendChild(back); controls.appendChild(prev);
+      controls.appendChild(next); controls.appendChild(straight);
+      if (items[current] && items[current].id !== 'header') {
+        /* the actual header, up top -- logo, subtitle, seven tags */
+        var head = items[0];
+        headTop = true;
+        document.body.classList.add('ct-head-top');
+        head.item.classList.add('ct-head-top');
+        head.item.tabIndex = -1;
+        ['position', 'left', 'top', 'width', 'height', 'transform', 'display']
+          .forEach(function (k) { head.item.style[k] = ''; });
+        bar.appendChild(head.item); bar.appendChild(controls);
+        markTags();
+        cancelAnimationFrame(topRaf); topSig = ''; topStrings();
+      } else {
+        restoreHeader();      /* header itself: zoomed in the center */
+        bar.appendChild(controls);
+      }
     }
+    bar.classList.toggle('ctZoomBar', mode !== 'overview');
   }
 
   // sheets must be measured with photos and handwriting in place
