@@ -122,6 +122,18 @@
       var pin = el('div','ct-pin');
       var scale = el('div', 'ct-scale');
       nodes.forEach(function (n) { scale.appendChild(n); });
+      /* CASE LABELS 2026-12-12 (B: "Means, Motive, Opportunity, and
+         Evidence as descriptions of the containers", mapping approved
+         the same day). One red-chalk word chalked in a corner of each
+         labelled container -- inside the scaler, so it rides the
+         camera, pan and phone column with its card and no geometry,
+         motion or string code has to know it exists. Chalkboard only:
+         this code never runs on Read it straight. Appreciation, the
+         footer and the header stay unlabeled. */
+      var CASE = { work:'MEANS', notes:'MEANS', about:'MOTIVE',
+        lead:'OPPORTUNITY', schedule:'OPPORTUNITY', contact:'OPPORTUNITY',
+        'show-history':'EVIDENCE', 'recent-awards':'EVIDENCE', track:'EVIDENCE' };
+      if (CASE[d[0]]) scale.appendChild(el('div', 'ct-case', CASE[d[0]]));
       item.appendChild(chip); item.appendChild(scale); item.appendChild(pin); stage.appendChild(item);
       items.push({ pin: pin, id: d[0], label: d[1], item: item, scale: scale, rot: ROTS[i % ROTS.length], h: 0, bw0: d[3], fill: d[4], ind: d[5] });
 

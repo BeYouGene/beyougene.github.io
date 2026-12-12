@@ -937,3 +937,50 @@ body.ct .sh-scrollhint{color:var(--chalk2)!important;font-size:17px;text-align:r
   body.ct-zoomed .ct-item[data-id=show-history] h2{font-size:33px!important}
   body.ct-zoomed .sh-scroll{height:360px}
 }
+
+/* CASE LABELS 2026-12-12: the detective word for each container,
+   chalked in red (the string stick) in B's hand and circled the way
+   you'd circle a word on a board -- wobbly, crooked, worn, no badge
+   and no fill. Existing kickers and titles stay; the label sits in a
+   corner away from the writing and away from the side its string
+   comes in on. Ovals use the empty slate in their corners; The Work
+   has no box, so its word sits in the slate above the prints.
+   Sized in the sheet's own coordinates: a small red word on the
+   opening board, plain to read once zoomed. */
+body.ct .ct-case{position:absolute;z-index:6;pointer-events:none;
+ width:auto!important;white-space:nowrap;font-size:30px;line-height:1.1;
+ letter-spacing:.02em;color:#ff8a76!important;-webkit-text-stroke:.9px currentColor;
+ text-shadow:0 0 3px rgba(224,82,64,.45);padding:2px 6px}
+body.ct .ct-case::after{content:"";position:absolute;inset:-5px -15px -7px;
+ border:3.5px solid rgba(224,82,64,.92);
+ border-radius:58% 42% 55% 45%/72% 60% 76% 64%;
+ transform:rotate(-1.3deg);filter:url(#wearsoft)}
+body.ct .ct-case::before{content:"";position:absolute;inset:-1px -11px -11px -17px;
+ border:2px solid rgba(224,82,64,.0);border-bottom-color:rgba(224,82,64,.55);
+ border-right-color:rgba(224,82,64,.35);
+ border-radius:50% 55% 45% 58%/66% 74% 60% 72%;
+ transform:rotate(1deg);filter:url(#wearsoft)}
+body.ct .ct-item[data-id=lead] .ct-case{left:12px;top:2px;transform:rotate(-5deg)}
+body.ct .ct-item[data-id=work] .ct-case{right:40px;top:22px;transform:rotate(2.5deg)}
+body.ct .ct-item[data-id=schedule] .ct-case{right:42px;top:20px;transform:rotate(-2deg)}
+body.ct .ct-item[data-id=notes] .ct-case{right:46px;top:22px;transform:rotate(3deg)}
+body.ct .ct-item[data-id=about] .ct-case{right:40px;top:24px;transform:rotate(-3deg)}
+body.ct .ct-item[data-id=recent-awards] .ct-case{left:18px;top:14px;transform:rotate(-4deg)}
+body.ct .ct-item[data-id=track] .ct-case{right:22px;top:8px;transform:rotate(2deg)}
+body.ct .ct-item[data-id=contact] .ct-case{right:36px;top:14px;transform:rotate(-2.5deg)}
+body.ct .ct-item[data-id=show-history] .ct-case{right:40px;top:6px;transform:rotate(2deg)}
+/* phone zoom lays the sheet out at phone width, not design width,
+   so the word comes down with it */
+@media (max-width:640px){
+  body.ct-zoomed .ct-case{font-size:21px}
+  body.ct-zoomed .ct-item[data-id=lead] .ct-case{left:0;top:-34px}
+  body.ct-zoomed .ct-item[data-id=recent-awards] .ct-case{left:6px;top:-34px}
+  body.ct-zoomed .ct-item[data-id=track] .ct-case{right:10px;top:-34px}
+  body.ct-zoomed .ct-item[data-id=contact] .ct-case{right:16px;top:8px}
+  body.ct-zoomed .ct-item[data-id=work] .ct-case,
+  body.ct-zoomed .ct-item[data-id=schedule] .ct-case,
+  body.ct-zoomed .ct-item[data-id=notes] .ct-case,
+  body.ct-zoomed .ct-item[data-id=about] .ct-case,
+  body.ct-zoomed .ct-item[data-id=show-history] .ct-case{right:18px;top:10px}
+}
+@media (max-width:640px){body.ct-zoomed .ct-item[data-id=show-history] .ct-case{top:1px}}
