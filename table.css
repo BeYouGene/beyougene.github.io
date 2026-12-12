@@ -638,16 +638,14 @@ body.ct{margin:0}
 html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background-size:900px}
 
 
-/* CHALK CURSOR + VISITOR MARKUP 2026-12-12 (B: "can we turn the
-   cursur into a peice of chalk?" / "could they mark up the site
-   with it"). White chalk generally, red chalk over anything that
-   can be tapped. The worn tip is the hotspot (6 58 in a 64px PNG).
-   Fine pointers only, so touch is untouched; text fields keep the
-   normal text cursor. */
+/* MAGNIFIER CURSOR + VISITOR MARKUP 2026-12-12. B: investigative
+   magnifying glass generally; chalk and eraser only for drawing.
+   Lens center is the hotspot (24 24 in a 64px PNG). Fine pointers
+   only, so touch is untouched; text fields keep the text cursor. */
 @media (hover:hover) and (pointer:fine){
-  body.ct{cursor:url(assets/chalk-cursor.png) 6 58,auto}
+  body.ct{cursor:url(assets/magnifier-cursor.png) 24 24,auto}
   body.ct-overview .ct-item,body.ct a,body.ct button,body.ct #ctBar button,body.ct #ctBar a.ctBtn,body.ct label,
-  body.ct [role="button"]{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+  body.ct summary,body.ct select,body.ct [role="button"]{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
   body.ct input,body.ct textarea{cursor:text}
   body.ct-drawing #ctMarks{cursor:url(assets/chalk-cursor.png) 6 58,crosshair}
   body.ct-drawing[data-chalk="red"] #ctMarks{cursor:url(assets/chalk-cursor-red.png) 6 58,crosshair}
@@ -930,7 +928,7 @@ body.ct #show-history li .d:not(:empty)::before{content:" · "}
 body.ct .sh-scrollhint{color:var(--chalk2)!important;font-size:17px;text-align:right;
  margin:5px 8px 0;transform:rotate(-1.4deg);-webkit-text-stroke:.6px currentColor}
 @media (hover:hover) and (pointer:fine){
-  body.ct #show-history summary{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+  body.ct #show-history summary{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
 }
 @media (max-width:640px){
   body.ct-zoomed .ct-item[data-id=show-history] .ct-scale{padding:30px 24px 32px!important}
@@ -1037,7 +1035,7 @@ body.ct #awards li .w{color:color-mix(in srgb,var(--chalk) 42%,#c9c6ba)!importan
 body.ct #awards li .a{color:var(--chalk2)!important}
 body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2deg)}
 @media (hover:hover) and (pointer:fine){
-  body.ct #awards summary{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+  body.ct #awards summary{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
 }
 @media (max-width:640px){
   body.ct-zoomed .ct-item[data-id=awards] .ct-scale{padding:30px 24px 32px!important}

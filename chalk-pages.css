@@ -211,14 +211,13 @@ body.chalk-404 .lead h1{font-size:46px;line-height:1.25;margin-bottom:30px;trans
 body.chalk-404 .lead p{font-size:20px;line-height:1.65;max-width:560px;margin:0 auto 30px}
 body.chalk-404 .lead .b{color:var(--chalk2);font-size:20px;padding:9px 26px 11px}
 
-/* chalk cursor, same as the homepage: white chalk, red chalk over
-   anything that can be tapped, worn tip at 6 58. No draw mode on
-   these long scrolling pages -- a markup canvas over details lists
-   would fight the scroll, so the cursor is where it stops. */
+/* investigative magnifying glass, same as the homepage; lens
+   center at 24 24. Chalk and eraser belong only to homepage draw
+   mode. No draw mode on these long scrolling pages. */
 @media (hover:hover) and (pointer:fine){
-  body.chalk{cursor:url(assets/chalk-cursor.png) 6 58,auto}
-  body.chalk a,body.chalk button,body.chalk summary,body.chalk label,
-  body.chalk [role="button"]{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+  body.chalk{cursor:url(assets/magnifier-cursor.png) 24 24,auto}
+  body.chalk a,body.chalk button,body.chalk summary,body.chalk .arch summary,body.chalk label,
+  body.chalk select,body.chalk [role="button"]{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
   body.chalk input,body.chalk textarea{cursor:text}
 }
 
