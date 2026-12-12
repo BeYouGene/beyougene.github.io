@@ -638,14 +638,15 @@ body.ct{margin:0}
 html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background-size:900px}
 
 
-/* MAGNIFIER CURSOR + VISITOR MARKUP 2026-12-12. B: investigative
-   magnifying glass generally; chalk and eraser only for drawing.
-   Lens center is the hotspot (24 24 in a 64px PNG). Fine pointers
-   only, so touch is untouched; text fields keep the text cursor. */
+/* NORMAL CURSOR + VISITOR MARKUP 2026-12-12. B moved the brass
+   magnifying glass into the containers' corners and asked for the
+   cursor back to a normal pointer: auto on the slate, pointer on
+   anything clickable, text in fields. Chalk and eraser cursors
+   belong only to the drawing canvas. */
 @media (hover:hover) and (pointer:fine){
-  body.ct{cursor:url(assets/magnifier-cursor.png) 24 24,auto}
+  body.ct{cursor:auto}
   body.ct-overview .ct-item,body.ct a,body.ct button,body.ct #ctBar button,body.ct #ctBar a.ctBtn,body.ct label,
-  body.ct summary,body.ct select,body.ct [role="button"]{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
+  body.ct summary,body.ct select,body.ct [role="button"]{cursor:pointer}
   body.ct input,body.ct textarea{cursor:text}
   body.ct-drawing #ctMarks{cursor:url(assets/chalk-cursor.png) 6 58,crosshair}
   body.ct-drawing[data-chalk="red"] #ctMarks{cursor:url(assets/chalk-cursor-red.png) 6 58,crosshair}
@@ -928,7 +929,7 @@ body.ct #show-history li .d:not(:empty)::before{content:" · "}
 body.ct .sh-scrollhint{color:var(--chalk2)!important;font-size:17px;text-align:right;
  margin:5px 8px 0;transform:rotate(-1.4deg);-webkit-text-stroke:.6px currentColor}
 @media (hover:hover) and (pointer:fine){
-  body.ct #show-history summary{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
+  body.ct #show-history summary{cursor:pointer}
 }
 @media (max-width:640px){
   body.ct-zoomed .ct-item[data-id=show-history] .ct-scale{padding:30px 24px 32px!important}
@@ -1035,7 +1036,7 @@ body.ct #awards li .w{color:color-mix(in srgb,var(--chalk) 42%,#c9c6ba)!importan
 body.ct #awards li .a{color:var(--chalk2)!important}
 body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2deg)}
 @media (hover:hover) and (pointer:fine){
-  body.ct #awards summary{cursor:url(assets/magnifier-cursor.png) 24 24,pointer}
+  body.ct #awards summary{cursor:pointer}
 }
 @media (max-width:640px){
   body.ct-zoomed .ct-item[data-id=awards] .ct-scale{padding:30px 24px 32px!important}
@@ -1204,33 +1205,42 @@ body.ct-zoomed .ct-item[data-id=header] .ct-case{opacity:0!important}
   body.ct .ct-item[data-id=header] .ct-case{transition:none}
 }
 
-/* LOOK CLOSER 2026-12-12 (B: "add a little: Investigate more to
-   all the containers to full screen the container", then picked
-   the wording "Look closer"). A little red chalk in the slate
-   over the container being read, opposite its case word -- shown
-   only on the zoomed container, so the opening board keeps no
-   extra clutter and no click target changes there. Full screen
-   is the actual container alone on the same slate, magnifier
-   cursor and all; chalk and eraser stay in the drawing part. */
-body.ct .ct-look{display:none;position:absolute;z-index:8;left:18px;right:auto;top:-62px;
-  width:auto!important;white-space:nowrap;font-size:23px;line-height:1.2;
-  color:#ff8a76!important;background:rgba(24,31,29,.72);
-  border:2.5px solid rgba(224,82,64,.92);
-  border-radius:255px 14px 225px 14px/14px 225px 14px 255px;
-  padding:2px 14px 5px;-webkit-text-stroke:.8px currentColor;
-  text-shadow:0 0 3px rgba(224,82,64,.45);box-shadow:none;
-  transform:rotate(-1.5deg)}
-body.ct .ct-look:hover,body.ct .ct-look:focus-visible{color:#f4f6ef!important;
-  border-color:rgba(255,138,118,1)}
-body.ct .ct-look:focus-visible{outline:3px dashed #e9c46f;outline-offset:5px}
+/* MAGNIFYING GLASS IN THE CORNER 2026-12-12. B: "instead of the
+   text closer look, can you add a Magnified Glass symbol in the
+   corner of each container - also return the cursor back to a
+   normal pointer". The brass glass straddles the top corner
+   opposite the case word on every container on the opening board;
+   in a zoom only the container being read keeps its glass, so the
+   neighbours stay clean beginnings to click. table.js counter-
+   scales it, so it is a readable symbol at every camera distance
+   without ballooning. "Look closer" is tooltip/accessible label
+   only. Full screen is still the actual container alone on slate. */
+body.ct .ct-look{display:block;position:absolute;z-index:9;left:0;right:auto;top:0;
+  width:var(--ct-look-size,64px)!important;
+  height:var(--ct-look-size,64px)!important;
+  max-width:none!important;padding:0;margin:0;border:0;border-radius:50%;
+  background:transparent;box-shadow:none;line-height:0;cursor:pointer;
+  pointer-events:auto;filter:none!important;
+  transform:translate(-22%,-22%)}
+body.ct .ct-look-glass{display:block;width:100%;height:100%;max-width:none;
+  pointer-events:none;user-select:none;
+  filter:drop-shadow(2px 3px 3px rgba(0,0,0,.65));
+  transition:transform .16s ease}
+body.ct .ct-look:hover .ct-look-glass,
+body.ct .ct-look:focus-visible .ct-look-glass{transform:scale(1.09) rotate(-3deg)}
+body.ct .ct-look:focus-visible{outline:3px dashed #e9c46f;outline-offset:3px}
 body.ct .ct-item[data-id=lead] .ct-look,
 body.ct .ct-item[data-id=recent-awards] .ct-look,
 body.ct .ct-item[data-id=contact] .ct-look,
 body.ct .ct-item[data-id=donate] .ct-look,
 body.ct .ct-item[data-id=footer] .ct-look,
-body.ct .ct-item[data-id=header] .ct-look{left:auto;right:18px;transform:rotate(1.4deg)}
-body.ct-camera .ct-item.ct-on .ct-look,
-body.ct-zoomed .ct-item.ct-on .ct-look{display:block}
+body.ct .ct-item[data-id=header] .ct-look{left:auto;right:0;
+  transform:translate(22%,-22%)}
+body.ct-camera .ct-item:not(.ct-on) .ct-look,
+body.ct-zoomed .ct-item:not(.ct-on) .ct-look{display:none}
+@media (prefers-reduced-motion:reduce){
+  body.ct .ct-look-glass{transition:none}
+}
 
 #ctInvestigate{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
   background:#202825 url(assets/chalkboard-slate.jpg);background-size:900px}
@@ -1240,9 +1250,8 @@ body.ct-zoomed .ct-item.ct-on .ct-look{display:block}
 body.ct-investigating{overflow:hidden!important}
 .ctInvBar{flex:0 0 58px;height:58px;box-sizing:border-box;display:flex;
   align-items:center;justify-content:space-between;gap:14px;padding:6px 18px}
-.ctInvSay{font-size:24px;line-height:1.2;color:#ff8a76;
-  -webkit-text-stroke:.8px currentColor;text-shadow:0 0 3px rgba(224,82,64,.45);
-  transform:rotate(-1.4deg);text-transform:uppercase;filter:url(#chalkText)}
+.ctInvGlass{width:46px;height:46px;display:block;
+  filter:drop-shadow(2px 3px 3px rgba(0,0,0,.65))}
 .ctInvExit{font-size:20px;line-height:1.25;color:#f0f2ea!important;
   background:rgba(24,31,29,.72);border:2.5px solid rgba(224,82,64,.92);
   border-radius:14px 225px 14px 255px/225px 14px 255px 14px;
@@ -1258,37 +1267,12 @@ body.ct-investigating{overflow:hidden!important}
 #ctInvestigate .ct-scale{margin:0!important;pointer-events:auto!important}
 #ctInvestigate .ct-look,#ctInvestigate .ct-pin,#ctInvestigate .ct-chip{display:none!important}
 @media (max-width:640px){
-  /* phone case words sit left, so the chalk sits right */
-  body.ct-zoomed .ct-item .ct-look{left:auto;right:10px;top:-48px;
-    font-size:17px;padding:2px 11px 4px}
+  /* phone case words sit left, so the glass takes the right corner */
+  body.ct-zoomed .ct-item .ct-look{left:auto;right:0;top:0;
+    transform:translate(18%,-22%)}
   body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:60px}
   .ctInvBar{flex-basis:54px;height:54px;padding:5px 12px}
-  .ctInvSay{font-size:16px;white-space:nowrap}
+  .ctInvGlass{width:40px;height:40px}
   .ctInvExit{font-size:15px;padding:3px 10px 5px;white-space:nowrap}
 }
 
-/* REAL LENS 2026-12-12: the same tiny 64px brass magnifier, its
-   28px glass filled by table.js with the board underneath at
-   1.8x (less, or off, near a photograph at its size cap). No big
-   lens. Pointer-events none, so nothing underneath changes;
-   the native magnifier cursor returns whenever the glass is off
-   (drawing, text fields, touch, mid-zoom, artwork at the cap). */
-#ctLens{position:fixed;left:0;top:0;width:64px;height:64px;z-index:300;
-  pointer-events:none;will-change:transform}
-#ctLens[hidden]{display:none!important}
-#ctLens *{pointer-events:none!important}
-.ctLensGlass{position:absolute;left:10px;top:10px;width:28px;height:28px;
-  border-radius:50%;overflow:hidden;
-  background:#202825 url(assets/chalkboard-slate.jpg);background-size:900px}
-.ctLensScene{position:absolute;left:0;top:0;transform-origin:0 0;
-  will-change:transform}
-.ctLensBrass{position:absolute;left:0;top:0;width:64px;height:64px}
-body.ct-lens-on,body.ct-lens-on *{cursor:none!important}
-
-@media (min-width:641px){
-  /* no case word over these three: the chalk sits in their own
-     top corner, so their zooms give up no size for it */
-  body.ct .ct-item[data-id=donate] .ct-look,
-  body.ct .ct-item[data-id=footer] .ct-look,
-  body.ct .ct-item[data-id=header] .ct-look{top:2px}
-}
