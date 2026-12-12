@@ -994,7 +994,7 @@
          side in its column is above the card, so the same smaller
          oval sits in the scroll there, strung to the card and
          never covering its writing. */
-      var head = items[0], hw = Math.min(330, innerWidth - 36);
+      var head = items[0], hw = Math.min(360, innerWidth - 24);
       headSide = true; document.body.classList.add('ct-head-side');
       head.item.classList.remove('ct-head-side'); head.item.classList.add('ct-head-flow');
       head.item.tabIndex = -1;
@@ -1104,42 +1104,109 @@
     var head = items[0], c = anchor(x, .5, .5), hc = anchor(head, .5, .5);
     var dx = hc[0] - c[0], dy = hc[1] - c[1], dist = Math.hypot(dx, dy) || 1;
     var ux = dx / dist, uy = dy / dist;
-    var hw = Math.max(300, Math.min(392, vw * .29));
-    if (vh < 760) hw = Math.min(hw, 334);
-    var hh = hw * head.h / head.bw0, m = 16, gap = 26;
-    var hx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
-    var hy = uy < -.35 ? m : uy > .35 ? vh - m - hh : (vh - hh) / 2;
+    /* B asked for the zoomed heading "a little bigger" -- about
+       12% over the first side header where the slate allows it. */
+    var desired = Math.max(332, Math.min(440, vw * .325));
+    if (vh < 760) desired = Math.min(desired, 375);
+    var m = 16, gap = 26;
     var a = Math.abs(x.pos.rot) * Math.PI / 180;
     var bw = x.pos.w * Math.cos(a) + x.pos.h * Math.sin(a);
     var bh = x.pos.h * Math.cos(a) + x.pos.w * Math.sin(a);
     var normal = x.bw0 / x.pos.w, cap = Math.min(normal, photoCap());
-    /* The card gets the best honest rectangle left by the whole
-       oval: beside it at full height, or above/below at full width.
-       Diagonal cards therefore keep far more size than a fixed
-       side rail would leave them. */
-    var rects = [
-      { name: 'right', x: hx + hw + gap, y: 12, w: vw - hx - hw - gap - 12, h: vh - 24, horiz: true },
-      { name: 'left', x: 12, y: 12, w: hx - gap - 12, h: vh - 24, horiz: true },
-      { name: 'below', x: 12, y: hy + hh + gap, w: vw - 24, h: vh - hy - hh - gap - 12, horiz: false },
-      { name: 'above', x: 12, y: 12, w: vw - 24, h: hy - gap - 12, horiz: false }
-    ].filter(function (r) { return r.w > 180 && r.h > 150; });
-    rects.forEach(function (r) {
-      r.s = Math.min(cap, r.w / bw, r.h / bh);
-      r.score = r.s * ((r.horiz === (Math.abs(ux) >= Math.abs(uy))) ? 1.018 : 1);
+    function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+    function clamp01(v) { return clamp(v, 0, 1); }
+    /* Every container's rotated corners in board space. The first
+       side layout only kept the oval off the focused card; on a
+       wide, short window Show Your Appreciation therefore chose a
+       bigger side rectangle and landed the oval inside Contact.
+       Candidates are now checked against the whole board, so the
+       header has to earn a piece of empty slate. */
+    var boardRects = items.slice(1).map(function (y) {
+      var q = [anchor(y,0,0), anchor(y,1,0), anchor(y,1,1), anchor(y,0,1)];
+      return { id:y.id,
+        x:Math.min.apply(null,q.map(function(z){return z[0];})),
+        y:Math.min.apply(null,q.map(function(z){return z[1];})),
+        r:Math.max.apply(null,q.map(function(z){return z[0];})),
+        b:Math.max.apply(null,q.map(function(z){return z[1];})) };
     });
-    rects.sort(function (p, q) { return q.score - p.score; });
-    var r = rects[0], s = r.s;
-    function clamp01(v) { return Math.min(1, Math.max(0, v)); }
-    var cx = r.x + bw * s / 2 + Math.max(0, r.w - bw * s) * clamp01(.5 - ux * .38);
-    var cy = r.y + bh * s / 2 + Math.max(0, r.h - bh * s) * clamp01(.5 - uy * .38);
+    function overlap(hx, hy, hw, hh, camx, camy, s) {
+      var pad = 5, total = 0; /* rotation/chalk breathing room */
+      boardRects.forEach(function (q) {
+        var w = Math.min(hx + hw + pad, camx + q.r * s) - Math.max(hx - pad, camx + q.x * s);
+        var h = Math.min(hy + hh + pad, camy + q.b * s) - Math.max(hy - pad, camy + q.y * s);
+        if (w > 0 && h > 0) total += w * h;
+      });
+      return total;
+    }
+    /* B: "when zoomed in I always want to see the start of the two
+       card closest to it, easier to navigate". Closest means the
+       two nearest container centres on the board. A start has to
+       be a real clickable sliver -- at least 38px each way and
+       6,000 square pixels in frame -- never a 2px chalk edge. */
+    var neighbours = items.slice(1).filter(function (y) { return y.id !== x.id; })
+      .map(function (y) { var q=anchor(y,.5,.5); return { id:y.id, d:Math.hypot(q[0]-c[0],q[1]-c[1]) }; })
+      .sort(function (p,q) { return p.d-q.d; }).slice(0,2)
+      .map(function (y) { return boardRects.find(function (q) { return q.id===y.id; }); });
+    function neighbourView(camx,camy,s) {
+      return neighbours.map(function (q) {
+        var w=Math.max(0,Math.min(vw,camx+q.r*s)-Math.max(0,camx+q.x*s));
+        var h=Math.max(0,Math.min(vh,camy+q.b*s)-Math.max(0,camy+q.y*s));
+        return { id:q.id, w:w, h:h, area:w*h };
+      });
+    }
+    var best = null;
+    [1, .96, .92, .88].forEach(function (sizeF) {
+      if (best && best.over < 25 && best.neighboursOk) return;
+      var hw = desired * sizeF, hh = hw * head.h / head.bw0;
+      var bx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
+      var by = uy < -.35 ? m : uy > .35 ? vh - m - hh : (vh - hh) / 2;
+      var shifts = [-240,-160,-80,0,80,160,240], seen = {};
+      var maxS = Math.min(cap, (vw-16)/bw, (vh-16)/bh);
+      shifts.forEach(function (sx) { shifts.forEach(function (sy) {
+        var hx = clamp(bx + sx, m, vw - m - hw), hy = clamp(by + sy, m, vh - m - hh);
+        var key = Math.round(hx) + ',' + Math.round(hy);
+        if (seen[key]) return; seen[key] = 1;
+        var deviation = Math.hypot(hx-bx, hy-by);
+        [1,.97,.94,.91,.88,.85,.82,.79,.76,.73,.70,.67,.64,.61].forEach(function (sf) {
+          var s=maxS*sf, xlo=bw*s/2+8, xhi=vw-bw*s/2-8, ylo=bh*s/2+8, yhi=vh-bh*s/2-8;
+          if (xhi<xlo || yhi<ylo) return;
+          [0,.2,.35,.5,.65,.8,1].forEach(function (fx) {
+          [0,.2,.35,.5,.65,.8,1].forEach(function (fy) {
+            var cx=xlo+(xhi-xlo)*fx, cy=ylo+(yhi-ylo)*fy;
+            var vx=hx+hw/2-cx, vy=hy+hh/2-cy, vd=Math.hypot(vx,vy)||1;
+            if ((vx*ux+vy*uy)/vd < .42) return;
+            var camx=cx-c[0]*s, camy=cy-c[1]*s;
+            var over=overlap(hx,hy,hw,hh,camx,camy,s);
+            var nv=neighbourView(camx,camy,s);
+            var neighboursOk=nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
+            var lack=nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);
+            var prefX=vw/2-ux*70, prefY=vh/2-uy*50;
+            var score=s-deviation*.00015-Math.hypot(cx-prefX,cy-prefY)*.00008;
+            var cand={hx:hx,hy:hy,hw:hw,hh:hh,r:{name:'searched'},s:s,cx:cx,cy:cy,
+              camx:camx,camy:camy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,lack:lack};
+            if (!best) { best=cand; return; }
+            var good=over<25&&neighboursOk, bestGood=best.over<25&&best.neighboursOk;
+            if (good!==bestGood) { if (good) best=cand; return; }
+            if (!good) {
+              var bad=over*4+lack, bestBad=best.over*4+best.lack;
+              if (Math.abs(bad-bestBad)>25) { if (bad<bestBad) best=cand; return; }
+            }
+            if (score>best.score) best=cand;
+          }); });
+        });
+      }); });
+    });
+    var hx=best.hx, hy=best.hy, hw=best.hw, hh=best.hh, r=best.r, s=best.s;
     x.camInfo = { normal: +normal.toFixed(3), photoCap: +photoCap().toFixed(3),
       s: +s.toFixed(3), cardVsNormal: +(s / normal).toFixed(3),
       headerSide: (uy < -.35 ? 'top' : uy > .35 ? 'bottom' : 'middle') + '-' +
                   (ux < -.35 ? 'left' : ux > .35 ? 'right' : 'center'),
       cardRect: r.name, header: [Math.round(hw), Math.round(hh)],
+      headerOverlap: Math.round(best.over),
+      neighbours: best.nv.map(function(q){return q.id+':'+Math.round(q.w)+'x'+Math.round(q.h);}),
       direction: [+ux.toFixed(3), +uy.toFixed(3)] };
     return {
-      cam: { x: cx - c[0] * s, y: cy - c[1] * s, s: s },
+      cam: { x: best.camx, y: best.camy, s: s },
       head: { cx: vr.left + hx + hw / 2, cy: vr.top + hy + hh / 2, w: hw, rot: head.pos.rot }
     };
   }
