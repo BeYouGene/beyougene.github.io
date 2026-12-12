@@ -1264,8 +1264,13 @@
     return { cx: vr.left + c.x + ctr[0] * c.s, cy: vr.top + c.y + ctr[1] * c.s,
              w: head.pos.w * c.s, rot: head.pos.rot };
   }
+  var layoutCache = {};
   function sideLayout(x) {
     var vw = view.clientWidth, vh = view.clientHeight, vr = view.getBoundingClientRect();
+    /* the finer search is worth it once per card per window size */
+    var cacheKey = [x.id, vw, vh, Math.round(vr.left), Math.round(vr.top),
+      stage.offsetWidth, stage.offsetHeight, Math.round(x.pos.w), Math.round(x.pos.h)].join('|');
+    if (layoutCache[cacheKey]) { x.camInfo = layoutCache[cacheKey].info; return layoutCache[cacheKey].lay; }
     var head = items[0], c = anchor(x, .5, .5), hc = anchor(head, .5, .5);
     var dx = hc[0] - c[0], dy = hc[1] - c[1], dist = Math.hypot(dx, dy) || 1;
     var ux = dx / dist, uy = dy / dist;
@@ -1279,7 +1284,19 @@
     var ec = anchor(x, .5, .5 + (pads[1] - pads[0]) / (2 * x.pos.h));
     var bw = x.pos.w * Math.cos(a) + eh * Math.sin(a);
     var bh = eh * Math.cos(a) + x.pos.w * Math.sin(a);
-    var normal = x.bw0 / x.pos.w, cap = Math.min(normal, photoCap());
+    var normal = x.bw0 / x.pos.w;
+    /* B 2026-12-12, one card after another: Show History, Awards,
+       Show Your Appreciation, About, Last Season (Schedule) and The Work
+       "doesn't zoom in enough" / "needs zoom in more". Readability
+       leads every zoom now. A container may come closer than its
+       old normal size; the one hard ceiling is the photographs,
+       never shown bigger than live, wherever the camera is. The
+       neighbour starts B asked for earlier are still worth a few
+       percent of card in the score below, but they no longer keep
+       a tall card tiny -- About's neighbours sit directly above
+       and below it, so demanding both capped it well short of
+       readable. */
+    var cap = photoCap();
     function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
     function clamp01(v) { return clamp(v, 0, 1); }
     /* Every container's rotated corners in board space. The first
@@ -1328,75 +1345,124 @@
       });
     }
     var best = null;
-    /* Try the header a touch smaller too, and let it land anywhere
-       on the connected side -- not only near a screen corner. The
-       old search stopped at the first size that fit and rewarded
-       staying in the corner, so cards shrank to make room for a
-       header parked far away (B, 2026-12-12: "the zoom in and the
-       placement of the header need to be fixed"). Now the card's
-       size leads, then a header close to its card. */
-    [1, .94, .88, .82].forEach(function (sizeF) {
-      if (best && best.over < 25 && best.neighboursOk && best.s >= Math.min(cap, (vw-16)/bw, (vh-16)/bh) * .985) return;
-      var hw = desired * sizeF, hh = hw * head.h / head.bw0;
-      var hPad = 132 * hw / head.bw0; /* ARTIST OF INTEREST, just over the loops */
-      var bx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
-      var by = uy < -.35 ? m + hPad : uy > .35 ? vh - m - hh : (vh - hh + hPad) / 2;
-      var shifts = [-560,-480,-400,-320,-240,-170,-100,-40,0,40,100,170,240,320,400,480,560], seen = {};
-      var maxS = Math.min(cap, (vw-16)/bw, (vh-16)/bh);
-      shifts.forEach(function (sx) { shifts.forEach(function (sy) {
-        var hx = clamp(bx + sx, m, vw - m - hw), hy = clamp(by + sy, m + hPad, vh - m - hh);
-        var key = Math.round(hx) + ',' + Math.round(hy);
-        if (seen[key]) return; seen[key] = 1;
-        var deviation = Math.hypot(hx-bx, hy-by);
-        [1,.97,.94,.91,.88,.85,.82,.79,.76,.73,.70,.67,.64,.61,.58,.55].forEach(function (sf) {
-          var s=maxS*sf, xlo=bw*s/2+8, xhi=vw-bw*s/2-8, ylo=bh*s/2+8, yhi=vh-bh*s/2-8;
-          if (xhi<xlo || yhi<ylo) return;
-          [0,.2,.35,.5,.65,.8,1].forEach(function (fx) {
-          [0,.2,.35,.5,.65,.8,1].forEach(function (fy) {
-            var cx=xlo+(xhi-xlo)*fx, cy=ylo+(yhi-ylo)*fy;
-            var vx=hx+hw/2-cx, vy=hy+hh/2-cy, vd=Math.hypot(vx,vy)||1;
-            if ((vx*ux+vy*uy)/vd < .46) return;
-            var camx=cx-ec[0]*s, camy=cy-ec[1]*s;
-            var over=overlap(hx,hy,hw,hh,camx,camy,s)+overlap(hx,hy-hPad,338*hw/head.bw0,hPad,camx,camy,s); /* oval + actual PRIME SUSPECT word, not a full-width ghost */
-            var nv=neighbourView(camx,camy,s);
-            var neighboursOk=nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
-            var lack=nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);
-            var prefX=vw/2-ux*70, prefY=vh/2-uy*50;
-            /* slate gap between the focused card (label included)
-               and the header bubble: close reads connected, a
-               screen corner does not */
-            var gx=Math.max(0,Math.max(cx-bw*s/2-(hx+hw),hx-(cx+bw*s/2)));
-            var gy=Math.max(0,Math.max(cy-bh*s/2-(hy+hh),(hy-hPad)-(cy+bh*s/2)));
-            var gap=Math.hypot(gx,gy);
-            var score=s-Math.max(0,gap-55)*.00055-(desired-hw)*.0011
-              -Math.hypot(cx-prefX,cy-prefY)*.00008;
-            var cand={hx:hx,hy:hy,hw:hw,hh:hh,r:{name:'searched'},s:s,cx:cx,cy:cy,
-              camx:camx,camy:camy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,lack:lack};
-            if (!best) { best=cand; return; }
-            var good=over<25&&neighboursOk, bestGood=best.over<25&&best.neighboursOk;
-            if (good!==bestGood) { if (good) best=cand; return; }
+    /* HEADER ON THE EXACT CONNECTED EDGE 2026-12-12 (B: "when
+       zooming in you can reduce the size of the header to make it
+       work, it need to always on the side it connected to the
+       container"). The previous search only kept the oval roughly
+       toward the board centre, so Schedule -- whose red line meets
+       its BOTTOM edge -- landed the header on its left, and Show
+       History, connected at the TOP, did the same. The side is a
+       hard rule now, never a preference: these are the actual
+       red-line endpoints measured on the opening board, as
+       [edge, fraction across, fraction down] of each container.
+       2027 Season is an oval met on its south-east arc, so the
+       header goes right of it or below it, centre south-east of
+       the connection either way. Candidates are built along that
+       edge, near the connection point, and the header may shrink
+       well below the old floor before the card gives up size or
+       the side is ever compromised. */
+    var CONNECTED = {
+      'lead':['southeast',.748,.866], 'work':['bottom',.504,.944],
+      'schedule':['bottom',.111,1], 'notes':['right',.99,.928],
+      'about':['left',.039,.597], 'recent-awards':['right',.986,.439],
+      'track':['left',.089,.294], 'contact':['right',.98,.166],
+      'donate':['top',.677,0], 'show-history':['top',.271,.012],
+      'awards':['left',.021,.06], 'footer':['top',.615,.02]
+    };
+    var conn = CONNECTED[x.id] ||
+      [Math.abs(ux) > Math.abs(uy) ? (ux < 0 ? 'left' : 'right') : (uy < 0 ? 'top' : 'bottom'), .5, .5];
+    var trySides = conn[0] === 'southeast' ? ['right','bottom'] : [conn[0]];
+    var myRect = boardRects.find(function (q) { return q.id === x.id; });
+    var maxS = Math.min(cap, (vw-16)/bw, (vh-16)/bh);
+    /* header sizes: the "a little bigger" width down to a small
+       but still tappable oval, in even steps */
+    var widths = [];
+    for (var w0 = desired; w0 > 252; w0 -= 34) widths.push(Math.round(w0));
+    widths.push(238);
+    /* The Work: B clarified "just a little closer", not maxed --
+       its header stays a readable size and the neighbours keep
+       their old weight, below */
+    if (x.id !== 'work') widths.push(218,202);
+    /* finer than the old grid: the empty pocket beside Awards and
+       above Show History is small, and a coarse grid walked
+       straight past the closer framings */
+    var gaps = [8,20,35,55,80,110,145,185,235,300,380,480,620];
+    var offs = [-440,-380,-320,-270,-225,-185,-150,-115,-85,-55,-30,0,30,55,85,115,150,185,225,270,320,380,440];
+    var scales = [1,.98,.96,.94,.92,.90,.88,.86,.84,.82,.80,.78,.76,.74,.72,.70,.67,.64,.61,.58,.55,.52];
+    var low = [0,.12,.25,.4,.55,.7], high = [.3,.45,.6,.75,.88,1],
+        any = [0,.18,.35,.5,.65,.82,1];
+    var fxs = (conn[0] === 'left') ? high : (conn[0] === 'right' || conn[0] === 'southeast') ? low : any;
+    var fys = (conn[0] === 'top') ? high : (conn[0] === 'bottom' || conn[0] === 'southeast') ? low : any;
+    scales.forEach(function (sf) {
+      var s = maxS * sf, xlo = bw*s/2+8, xhi = vw-bw*s/2-8, ylo = bh*s/2+8, yhi = vh-bh*s/2-8;
+      if (xhi < xlo || yhi < ylo) return;
+      fxs.forEach(function (fx) { fys.forEach(function (fy) {
+        var cx = xlo+(xhi-xlo)*fx, cy = ylo+(yhi-ylo)*fy;
+        var camx = cx-ec[0]*s, camy = cy-ec[1]*s;
+        var nv = neighbourView(camx,camy,s);
+        var neighboursOk = nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
+        var lack = nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);
+        /* the focused card on screen: itself, plus the slate its
+           case word sits in above it */
+        var kx = camx+myRect.x*s, kr = camx+myRect.r*s;
+        var ky = camy+myRect.cy*s, kb = camy+myRect.cb*s, kt = camy+myRect.y*s;
+        var px = kx + (kr-kx)*conn[1], py = ky + (kb-ky)*conn[2];
+        widths.forEach(function (hw) {
+          var hh = hw * head.h / head.bw0, hPad = 132 * hw / head.bw0;
+          trySides.forEach(function (side) {
+          gaps.forEach(function (gap) {
+          offs.forEach(function (off) {
+            var hx, hy;
+            if (side === 'left')       { hx = kx-gap-hw;    hy = py+off-hh/2; }
+            else if (side === 'right') { hx = kr+gap;       hy = py+off-hh/2; }
+            else if (side === 'top')   { hy = kt-gap-hh;    hx = px+off-hw/2; }
+            else                       { hy = kb+gap+hPad;  hx = px+off-hw/2; }
+            /* whole oval and ARTIST OF INTEREST in frame */
+            if (hx < 8 || hx+hw > vw-8 || hy-hPad < 8 || hy+hh > vh-8) return;
+            if (conn[0] === 'southeast' && (hx+hw/2 <= px || hy+hh/2 <= py)) return;
+            var over = overlap(hx,hy,hw,hh,camx,camy,s) +
+                       overlap(hx,hy-hPad,338*hw/head.bw0,hPad,camx,camy,s);
+            /* card size leads; shrinking the header is cheap (B
+               said to), drifting far from the connection is not */
+            var score = (s/normal)*100 -
+              (desired-hw)*(x.id === 'work' ? .02 : .007) -
+              Math.max(0,260-hw)*.015 - Math.max(0,gap-60)*.011 - Math.abs(off)*.008 -
+              /* card and header together near the middle of the
+                 window, not hugging an edge with empty slate opposite */
+              Math.hypot((cx*3+hx+hw/2)/4-vw/2,(cy*3+hy+hh/2)/4-vh/2)*.005 +
+              /* neighbour starts: worth a few percent of card,
+                 never a tiny card */
+              (neighboursOk ? (x.id === 'work' ? 4 : 1.5) : 0);
+            var cand = {hx:hx,hy:hy,hw:hw,hh:hh,r:{name:'connected-edge'},s:s,cx:cx,cy:cy,
+              camx:camx,camy:camy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,
+              lack:lack,side:side,gap:gap,off:off};
+            if (!best) { best = cand; return; }
+            var good = over < 25, bestGood = best.over < 25;
+            if (good !== bestGood) { if (good) best = cand; return; }
             if (!good) {
-              var bad=over*4+lack, bestBad=best.over*4+best.lack;
-              if (Math.abs(bad-bestBad)>25) { if (bad<bestBad) best=cand; return; }
+              var bad = over, bestBad = best.over;
+              if (Math.abs(bad-bestBad) > 25) { if (bad < bestBad) best = cand; return; }
             }
-            if (score>best.score) best=cand;
-          }); });
+            if (score > best.score) best = cand;
+          }); }); });
         });
       }); });
     });
     var hx=best.hx, hy=best.hy, hw=best.hw, hh=best.hh, r=best.r, s=best.s;
     x.camInfo = { normal: +normal.toFixed(3), photoCap: +photoCap().toFixed(3),
       s: +s.toFixed(3), cardVsNormal: +(s / normal).toFixed(3),
-      headerSide: (uy < -.35 ? 'top' : uy > .35 ? 'bottom' : 'middle') + '-' +
-                  (ux < -.35 ? 'left' : ux > .35 ? 'right' : 'center'),
+      headerSide: conn[0] + (best.side === conn[0] ? '' : ' via ' + best.side),
+      sideGap: best.gap, sideOff: best.off,
       cardRect: r.name, header: [Math.round(hw), Math.round(hh)],
       headerOverlap: Math.round(best.over),
       neighbours: best.nv.map(function(q){return q.id+':'+Math.round(q.w)+'x'+Math.round(q.h);}),
       direction: [+ux.toFixed(3), +uy.toFixed(3)] };
-    return {
+    var lay = {
       cam: { x: best.camx, y: best.camy, s: s },
       head: { cx: vr.left + hx + hw / 2, cy: vr.top + hy + hh / 2, w: hw, rot: head.pos.rot }
     };
+    layoutCache[cacheKey] = { lay: lay, info: x.camInfo };
+    return lay;
   }
   function animateScene(toCam, toHead, instant, done) {
     cancelAnimationFrame(sceneRaf);
