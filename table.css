@@ -984,3 +984,63 @@ body.ct .ct-item[data-id=show-history] .ct-case{right:40px;top:6px;transform:rot
   body.ct-zoomed .ct-item[data-id=show-history] .ct-case{right:18px;top:10px}
 }
 @media (max-width:640px){body.ct-zoomed .ct-item[data-id=show-history] .ct-case{top:1px}}
+
+/* AWARDS ON THE BOARD 2026-12-12 (B: "why are the awards in a
+   separate page?" -> "Bring Awards onto the board"). Same bargain
+   as Show History: the section in index.html is an exact copy of
+   awards.html, but it only exists on the chalkboard -- hidden here
+   by default, so Read it straight and no-JS keep the clean link to
+   awards.html (which stays alive for direct links and search).
+   table.js points the board's Awards tag and the Track Record and
+   Latest Honors links at this card. Latest Honors' own rust box
+   with mustard marks; the years stay folded and scroll INSIDE the
+   card, so the card never changes size and the camera, strings and
+   header never have to chase it. */
+.aw-board{display:none}
+body.ct .aw-board{display:block}
+body.ct .ct-item[data-id=awards]{--chalk:#d08a6d;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=awards] .ct-scale{padding:34px 40px 34px!important}
+body.ct #awards{margin:0!important;padding:0!important}
+body.ct .ct-item[data-id=awards] .kick{font-size:23px!important}
+body.ct .ct-item[data-id=awards] h2{font-size:40px!important;line-height:1.16!important;
+ margin-bottom:18px!important}
+body.ct #awards .sub{font-size:16.5px!important;line-height:1.45!important;
+ margin:4px 0 0!important;transform:none!important;
+ color:color-mix(in srgb,var(--chalk) 38%,#d8d5c9)!important}
+body.ct #awards .sub b{color:var(--chalk2)!important;font-size:21px;
+ font-weight:400;-webkit-text-stroke:.7px currentColor}
+body.ct .aw-scroll{scrollbar-color:rgba(208,138,109,.85) rgba(208,138,109,.14)}
+body.ct .aw-scroll::-webkit-scrollbar-track{background:repeating-linear-gradient(
+ rgba(208,138,109,.34) 0 7px,transparent 7px 15px) center/3px 100% no-repeat}
+body.ct .aw-scroll::-webkit-scrollbar-thumb{background:rgba(208,138,109,.88)}
+body.ct #awards details{margin:0 0 11px;padding:9px 15px 11px;
+ border:2.5px solid color-mix(in srgb,var(--chalk) 58%,transparent);
+ border-radius:255px 15px 225px 15px/15px 225px 15px 255px;filter:url(#wearsoft)}
+body.ct #awards details:nth-child(even){transform:rotate(.22deg);
+ border-radius:15px 225px 15px 255px/225px 15px 255px 15px}
+body.ct #awards details:nth-child(odd){transform:rotate(-.18deg)}
+body.ct #awards summary{display:flex;align-items:center;gap:16px;
+ padding:2px 4px 4px;list-style:none}
+body.ct #awards summary::-webkit-details-marker{display:none}
+body.ct #awards summary .y{color:var(--chalk2)!important;font-size:27px;
+ line-height:1.15;-webkit-text-stroke:.8px currentColor;
+ text-shadow:0 0 2px color-mix(in srgb,var(--chalk2) 45%,transparent)}
+body.ct #awards summary .n{color:color-mix(in srgb,var(--chalk) 45%,#c9c6ba)!important;font-size:17px}
+body.ct #awards summary::after{content:"\25B8";color:#ff9a86;margin-left:auto;font-size:19px}
+body.ct #awards details[open] summary::after{content:"\25BE"}
+body.ct #awards summary:hover .y{color:#f4f6ef!important}
+body.ct #awards ul{list-style:none;margin:4px 0 0;padding:0 4px 4px}
+body.ct #awards li{font-size:17.5px!important;line-height:1.5!important;
+ padding:7px 2px;border-top:2px dashed color-mix(in srgb,var(--chalk) 38%,transparent);
+ overflow-wrap:break-word;text-align:left}
+body.ct #awards li .w{color:color-mix(in srgb,var(--chalk) 42%,#c9c6ba)!important}
+body.ct #awards li .a{color:var(--chalk2)!important}
+body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2deg)}
+@media (hover:hover) and (pointer:fine){
+  body.ct #awards summary{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+}
+@media (max-width:640px){
+  body.ct-zoomed .ct-item[data-id=awards] .ct-scale{padding:30px 24px 32px!important}
+  body.ct-zoomed .ct-item[data-id=awards] h2{font-size:33px!important}
+  body.ct-zoomed .ct-item[data-id=awards] .ct-case{right:18px;top:1px}
+}

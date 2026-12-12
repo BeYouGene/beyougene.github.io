@@ -25,13 +25,16 @@
     img.style.filter = 'none';
   });
 
-  /* Show History lives on the board now (2026-12-12). Only the
-     chalkboard rewrites its links -- the header tag and Track
-     Record's "all 177 shows" -- to the card. Straight and no-JS
-     never reach here, so they keep linking to shows.html, and
-     Awards still goes to awards.html everywhere. */
+  /* Show History and Awards live on the board now (2026-12-12).
+     Only the chalkboard rewrites their links -- the header tags,
+     Track Record's full lists and Latest Honors' "all 50" -- to
+     the cards. Straight and no-JS never reach here, so they keep
+     linking to shows.html and awards.html. */
   document.querySelectorAll('a[href="shows.html"]').forEach(function (a) {
     a.href = '#show-history';
+  });
+  document.querySelectorAll('a[href="awards.html"]').forEach(function (a) {
+    a.href = '#awards';
   });
 
   var DEFS = [
@@ -44,11 +47,12 @@
     ['about', 'About', ['#about'], 620, .79, .16],
     ['track', 'Track record', ['#track'], 760, .94, .01],
     ['recent-awards', 'Recent awards', ['#recent-awards'], 700, .85, .04],
+    ['awards', 'Awards', ['#awards'], 680, .92, .03],
     ['contact', 'Contact', ['#contact'], 640, .81, .12],
     ['donate', 'Appreciation', ['section.donate'], 660, .86, .05],
     ['footer', 'Bitcoin + footer', ['footer.bygft'], 900, .97, .01]
   ];
-  var ROTS = [-2.4, 1.8, -1.1, 2.6, 1.3, -3.0, 1.2, -1.8, 2.2, -1.0, 2.8, -2.0];
+  var ROTS = [-2.4, 1.8, -1.1, 2.6, 1.3, -3.0, 1.2, -1.8, 2.2, 1.6, -1.0, 2.8, -2.0];
   var items = [], stage, bar, view, mode = 'overview', current = -1;
   var cam = { x: 0, y: 0, s: 1 }, overviewCam = { x: 0, y: 0, s: 1 }, overviewScroll = 0, camTimer = 0, pan = null, suppressClick = false, photoBoard = [];
   /* Live rendered photo boxes (1400px, measured on beyougene-github),
@@ -132,7 +136,7 @@
          footer and the header stay unlabeled. */
       var CASE = { work:'MEANS', notes:'MEANS', about:'MOTIVE',
         lead:'OPPORTUNITY', schedule:'OPPORTUNITY', contact:'OPPORTUNITY',
-        'show-history':'EVIDENCE', 'recent-awards':'EVIDENCE', track:'EVIDENCE' };
+        'show-history':'EVIDENCE', 'recent-awards':'EVIDENCE', awards:'EVIDENCE', track:'EVIDENCE' };
       if (CASE[d[0]]) scale.appendChild(el('div', 'ct-case', CASE[d[0]]));
       item.appendChild(chip); item.appendChild(scale); item.appendChild(pin); stage.appendChild(item);
       items.push({ pin: pin, id: d[0], label: d[1], item: item, scale: scale, rot: ROTS[i % ROTS.length], h: 0, bw0: d[3], fill: d[4], ind: d[5] });
@@ -417,19 +421,28 @@
      ring, between Appreciation and the footer, under Track Record.
      No card overlaps another and no red string has to cross a card
      to get home. */
-  var RING = { /* id: [x, y, width, rotation] — centers on a ring round 770,730 */
-    'header':        [510, 620, 520, -1.2],
-    'lead':          [205, 158, 320, -2.2],
-    'work':          [565,  40, 410,  1.0],
-    'schedule':      [1018,116, 315,  1.8],
-    'notes':         [120, 419, 330,  1.6],
-    'about':         [1108,420, 295, -1.4],
-    'recent-awards': [120, 718, 330, -1.8],
-    'track':         [1075,795, 340,  1.4],
-    'contact':       [140,1025, 295,  1.2],
-    'donate':        [460,1110, 310, -1.6],
-    'show-history':  [800,1065, 350,  1.3],
-    'footer':        [1195,1140,300, -1.0]
+  /* AWARDS CARD 2026-12-12: twelve cards round the header. Same
+     bargain again -- the board got wider, not more crowded,
+     1600x1460 in place of 1540x1460, same height, so a PC opening
+     is still height-fitted at the same scale and the room comes
+     from the empty side slate. Awards takes the bottom-right
+     under Track Record, beside Show History; the footer strip
+     drops below it. Only a square window, fitted by width, opens
+     a few percent smaller. */
+  var RING = { /* id: [x, y, width, rotation] — centers on a ring round 800,730 */
+    'header':        [540, 620, 520, -1.2],
+    'lead':          [210, 155, 320, -2.2],
+    'work':          [590,  40, 410,  1.0],
+    'schedule':      [1075,110, 315,  1.8],
+    'notes':         [110, 419, 330,  1.6],
+    'about':         [1165,414, 295, -1.4],
+    'recent-awards': [110, 718, 330, -1.8],
+    'track':         [1130,788, 340,  1.4],
+    'contact':       [130,1025, 295,  1.2],
+    'donate':        [470,1110, 310, -1.6],
+    'show-history':  [815,1065, 350,  1.3],
+    'awards':        [1210,1000,325, -1.5],
+    'footer':        [1220,1355,300, -1.0]
   };
 
   function layout() {
@@ -447,12 +460,12 @@
     var tw = innerWidth; /* no frame: slate edge to edge */
     if (!phone) {
       /* B: "it will open the entire board but the header is the
-         center" -- fit the whole 1540x1460 board into the viewport
+         center" -- fit the whole 1600x1460 board into the viewport
          below the top bar, no scrolling to see any container. The
          slate body background fills whatever is left at the sides.
          The camera then moves in from this fitted overview. */
-      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1540 / 1460);
-      var k = tw / 1540;
+      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1600 / 1460);
+      var k = tw / 1600;
       stage.style.width = tw + 'px'; stage.style.height = (1460 * k) + 'px';
       items.forEach(function (x) {
         var r = RING[x.id], w = r[2] * k, sc = w / x.bw0;
@@ -525,6 +538,7 @@
     'contact':       [1,   .06, .18, .92],
     'donate':        [.5,  0,   .5,  .99],
     'show-history':  [.25, 0,   .68, .96],
+    'awards':        [.08, 0,   .84, .94],
     'footer':        [0,   .15, .82, .92]
   };
   function anchor(x, fx, fy) {
@@ -960,7 +974,7 @@
     }, true);
     view.addEventListener('pointerdown', function (ev) {
       if (!isCamera() || drawMode || ev.button !== 0) return;
-      /* the Show History list scrolls inside its card: a drag or
+      /* the Show History and Awards lists scroll inside their cards: a drag or
          touch in there is reading, never a camera pan */
       if (ev.target.closest && ev.target.closest('a,button,input,textarea,select,label,summary,.sh-scroll')) return;
       pan = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y, moved: false };
@@ -1191,7 +1205,7 @@
       });
     }
     var best = null;
-    [1, .96, .92, .88].forEach(function (sizeF) {
+    [1, .96, .92, .88, .84].forEach(function (sizeF) {
       if (best && best.over < 25 && best.neighboursOk) return;
       var hw = desired * sizeF, hh = hw * head.h / head.bw0;
       var bx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
@@ -1278,7 +1292,7 @@
     if (!sideSvg) {
       sideSvg = document.createElementNS(NS, 'svg');
       sideSvg.id = 'ctSideStrings';
-      sideSvg.innerHTML = '<defs><clipPath id="ctUnderCard"><path clip-rule="evenodd" d=""/></clipPath></defs>';
+      sideSvg.innerHTML = '<defs><clipPath id="ctUnderCard"><rect/><rect/><rect/><rect/></clipPath></defs>';
       items.slice(1).forEach(function (x) {
         var g = document.createElementNS(NS, 'g'); g.dataset.string = x.id;
         [[5.2, 'rgba(196,52,42,.34)'], [3.1, 'rgba(224,74,58,.92)'],
@@ -1309,10 +1323,21 @@
     /* Other strings pass under the enlarged card, exactly as the
        board strings do, instead of vanishing or crossing writing.
        Paths are reused every frame; only their chalk moves. */
-    sideSvg.querySelector('#ctUnderCard path').setAttribute('d', f ?
-      'M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z M' + (f.left + 3) + ' ' + (f.top + 3) +
-      'H' + (f.right - 3) + 'V' + (f.bottom - 3) + 'H' + (f.left + 3) + 'Z' :
-      'M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z');
+    /* Four plain rectangles round the card, not an even-odd hole:
+       Chromium rendered the hole as no clip at all, which the
+       Awards card exposed when the footer string crossed its
+       writing. */
+    var clipRects = f ? [
+      [0, 0, innerWidth, f.top + 3],
+      [0, f.bottom - 3, innerWidth, innerHeight - f.bottom + 3],
+      [0, f.top + 3, f.left + 3, f.bottom - f.top - 6],
+      [f.right - 3, f.top + 3, innerWidth - f.right + 3, f.bottom - f.top - 6]
+    ] : [[0, 0, innerWidth, innerHeight], [0,0,0,0], [0,0,0,0], [0,0,0,0]];
+    sideSvg.querySelectorAll('#ctUnderCard rect').forEach(function (q, i) {
+      q.setAttribute('x', clipRects[i][0]); q.setAttribute('y', clipRects[i][1]);
+      q.setAttribute('width', Math.max(0, clipRects[i][2]));
+      q.setAttribute('height', Math.max(0, clipRects[i][3]));
+    });
     var hc = itemCenterScreen(items[0]);
     function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
     items.slice(1).forEach(function (x, k) {
@@ -1430,6 +1455,8 @@
          above win, phone keeps its header-first column. */
       if (innerWidth > 640 && !userMoved && !id) scrollTo({ top: 0, behavior: 'instant' });
     }
+    clearTimeout(window.__ctGate);
+    document.documentElement.classList.remove('ct-loading');
     document.body.dataset.ctReady = '1';
   });
 })();
