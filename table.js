@@ -358,23 +358,30 @@
      scroll, because fitting 11 sheets on a phone makes them stamps. */
   /* CENTER HUB 2026-12-12 (B: "Place the header at the center and
      surround it with all the other boxes"). Desktop is a hand-placed
-     ring in a 1380x1460 design space, scaled to the board: three
+     ring in a 1440x1160 design space, scaled to the board: three
      boxes on top, boxes down both sides level with the header, three
      below. The header is scaled bigger than everything else and sits
      at the board's center. Inner edges keep a gutter, so a straight
      red line from any box to the header crosses no other box. */
-  var RING = { /* id: [x, y, width, rotation] — centers on a ring round 690,730 */
-    'header':        [430, 663, 520, -1.2],
-    'lead':          [125, 158, 320, -2.2],
-    'work':          [485,  40, 410,  1.0],
-    'schedule':      [938, 116, 315,  1.8],
-    'notes':         [ 40, 419, 330,  1.6],
-    'about':         [1028,420, 295, -1.4],
-    'recent-awards': [ 40, 718, 330, -1.8],
-    'track':         [995, 795, 340,  1.4],
-    'contact':       [183,1000, 295,  1.2],
-    'donate':        [535,1107, 310, -1.6],
-    'footer':        [875,1093, 360, -1.0]
+  /* B 2026-12-12: "enlarge the center header so it's always
+     partically in view when you zoom in". The header oval went
+     520 -> 640 wide (text and all, ~23% bigger) and the ring was
+     pulled in tight round it in a 1440x1160 board, so no container
+     sits a long stretch of empty slate from the center. That is
+     what lets the camera keep a piece of the header in frame on
+     every zoom without shrinking the writing to stamps. */
+  var RING = { /* id: [x, y, width, rotation] — ring round 720,580 */
+    'header':        [400, 490, 640, -1.2],
+    'lead':          [110, 145, 320, -2.2],
+    'work':          [515, 155, 410,  1.0],
+    'schedule':      [1015,125, 320,  1.8],
+    'notes':         [ 35, 380, 310,  1.6],
+    'about':         [1075,440, 290, -1.4],
+    'recent-awards': [ 35, 560, 300, -1.8],
+    'track':         [1055,820, 340,  1.4],
+    'contact':       [250, 835, 275,  1.2],
+    'donate':        [575, 755, 290, -1.6],
+    'footer':        [895,1015, 340, -1.0]
   };
   function layout() {
     clearTimeout(camTimer);
@@ -390,13 +397,13 @@
     var tw = innerWidth; /* no frame: slate edge to edge */
     if (!phone) {
       /* B: "it will open the entire board but the header is the
-         center" -- fit the whole 1380x1460 board into the viewport
+         center" -- fit the whole 1440x1160 board into the viewport
          below the top bar, no scrolling to see any container. The
          slate body background fills whatever is left at the sides.
          The camera then moves in from this fitted overview. */
-      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1380 / 1460);
-      var k = tw / 1380;
-      stage.style.width = tw + 'px'; stage.style.height = (1460 * k) + 'px';
+      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1440 / 1160);
+      var k = tw / 1440;
+      stage.style.width = tw + 'px'; stage.style.height = (1160 * k) + 'px';
       items.forEach(function (x) {
         var r = RING[x.id], w = r[2] * k, sc = w / x.bw0;
         x.pos = { x: r[0] * k, y: r[1] * k, w: w, h: x.h * sc, rot: r[3] };
@@ -464,6 +471,20 @@
     return [p.x + lx * Math.cos(a) - ly * Math.sin(a),
             p.y + lx * Math.sin(a) + ly * Math.cos(a)];
   }
+  /* Point where a line from the header's center in direction
+     (dx,dy) crosses the header oval. The oval is drawn at
+     rx=W/2-17, ry=H/2-17 in the sheet's unscaled coordinates, so
+     scale that down, take the direction into the header's own
+     rotated frame, and solve for the intersection. The spokes use
+     it to stop at the border; the camera uses it to keep a piece
+     of the header in frame. */
+  function headerBorder(dx, dy) {
+    var head = items[0], p = head.pos, sc = p.w / head.bw0, a = p.rot * Math.PI / 180;
+    var rx = p.w / 2 - 17 * sc, ry = p.h / 2 - 17 * sc;
+    var lx = dx * Math.cos(a) + dy * Math.sin(a), ly = -dx * Math.sin(a) + dy * Math.cos(a);
+    var t = 1 / Math.sqrt(Math.pow(lx / rx, 2) + Math.pow(ly / ry, 2));
+    return anchor(head, .5 + lx * t / p.w, .5 + ly * t / p.h);
+  }
   function drawString(){
     var svg=document.getElementById('ctString'); if(!svg||mode!=='overview')return;
     svg.setAttribute('viewBox','0 0 '+stage.offsetWidth+' '+stage.offsetHeight); svg.innerHTML='';
@@ -497,13 +518,6 @@
        rx=W/2-17, ry=H/2-17 in the sheet's unscaled coordinates, so
        scale that down, take the line's direction into the header's
        own rotated frame, and solve for the oval intersection. */
-    function headerBorder(dx,dy){
-      var p=head.pos, sc=p.w/head.bw0, a=p.rot*Math.PI/180;
-      var rx=p.w/2-17*sc, ry=p.h/2-17*sc;
-      var lx=dx*Math.cos(a)+dy*Math.sin(a), ly=-dx*Math.sin(a)+dy*Math.cos(a);
-      var t=1/Math.sqrt(Math.pow(lx/rx,2)+Math.pow(ly/ry,2));
-      return anchor(head,.5+lx*t/p.w,.5+ly*t/p.h);
-    }
     function dot(a,k){ /* small red anchor circle on the oval */
       var c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
       c.setAttribute('cx',a[0]);c.setAttribute('cy',a[1]);
@@ -720,10 +734,63 @@
     var bh = x.pos.h * Math.cos(a) + x.pos.w * Math.sin(a);
     var normal = x.bw0 / x.pos.w;                    /* container at live size */
     var fit = Math.min((vw - 56) / bw, (vh - 44) / bh);
-    var s = Math.min(photoCap(), Math.max(1, Math.min(normal, fit)));
+    if (x.id === 'header') {
+      var sh = Math.min(photoCap(), Math.max(1, Math.min(normal, fit)));
+      x.camInfo = { normal: +normal.toFixed(3), fit: +fit.toFixed(3),
+                    photoCap: +photoCap().toFixed(3), s: +sh.toFixed(3) };
+      return { x: vw / 2 - c[0] * sh, y: vh / 2 - c[1] * sh, s: sh };
+    }
+    /* B 2026-12-12: the header is "always partically in view when
+       you zoom in". Frame the whole container PLUS a real piece of
+       the header oval: the point where this container's red spoke
+       meets the oval, carried CAP screen pixels further in toward
+       the header's center. Zoom stops at the largest scale that
+       still fits both (and never past live size or the photo cap),
+       and the container sits as close to centered as that allows,
+       pushed toward the far edge when the header needs the room.
+       Tradeoff, honestly: far containers read a little smaller
+       than a container-only zoom, because the frame is wider. */
+    var CAP = 44, M = 12;
+    var hc = anchor(items[0], .5, .5);
+    var p = headerBorder(c[0] - hc[0], c[1] - hc[1]);
+    var dl = Math.hypot(hc[0] - p[0], hc[1] - p[1]) || 1;
+    var u = [(hc[0] - p[0]) / dl, (hc[1] - p[1]) / dl];   /* into the oval */
+    var corners = [anchor(x, 0, 0), anchor(x, 1, 0), anchor(x, 1, 1), anchor(x, 0, 1)];
+    function span(s) {
+      var q = [p[0] + u[0] * CAP / s, p[1] + u[1] * CAP / s];
+      var pts = corners.concat([q]);
+      return { x0: Math.min.apply(null, pts.map(function (z) { return z[0]; })),
+               x1: Math.max.apply(null, pts.map(function (z) { return z[0]; })),
+               y0: Math.min.apply(null, pts.map(function (z) { return z[1]; })),
+               y1: Math.max.apply(null, pts.map(function (z) { return z[1]; })) };
+    }
+    function fits(s) {
+      var b = span(s);
+      return (b.x1 - b.x0) * s <= vw - 2 * M && (b.y1 - b.y0) * s <= vh - 2 * M;
+    }
+    var s = Math.min(photoCap(), normal);
+    if (!fits(s)) {
+      var lo = .05, hi = s;
+      for (var i = 0; i < 42; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      s = lo;
+    }
+    var b = span(s);
+    function place(want, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)); }
+    /* Then slide the frame as far toward the header as the whole
+       container allows, so the piece in view is as big as it can
+       be, not a chalk arc clipped in a corner. The container ends
+       up against the far edge, header and board filling the rest. */
+    function toward(center, box, want, lo, hi) {
+      if (lo > hi) return (lo + hi) / 2;
+      if (center < box - 20) return hi;
+      if (center > box + 20) return lo;
+      return place(want, lo, hi);
+    }
     x.camInfo = { normal: +normal.toFixed(3), fit: +fit.toFixed(3),
-                  photoCap: +photoCap().toFixed(3), s: +s.toFixed(3) };
-    return { x: vw / 2 - c[0] * s, y: vh / 2 - c[1] * s, s: s };
+                  photoCap: +photoCap().toFixed(3), s: +s.toFixed(3),
+                  headerCapPx: CAP };
+    return { x: toward(hc[0], c[0], vw / 2 - c[0] * s, M - b.x0 * s, vw - M - b.x1 * s),
+             y: toward(hc[1], c[1], vh / 2 - c[1] * s, M - b.y0 * s, vh - M - b.y1 * s), s: s };
   }
   function cameraZoom(i, instant) {
     var x = items[i]; if (!x) return;
