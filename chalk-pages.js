@@ -17,6 +17,15 @@
    lists would fight the scroll. */
 (function () {
   'use strict';
+
+  /* Chalkboard stars: well-formed hand-drawn gold chalk (not a font
+     glyph), three crooked variants.  */
+  var chalkBase = new URL('.', document.currentScript.src);
+  document.querySelectorAll('img.gstar').forEach(function (img, i) {
+    img.src = new URL('assets/gold-chalk-star-' + (i % 3 + 1) + '.png', chalkBase).href;
+    img.style.filter = 'none';
+  });
+
   var NS = 'http://www.w3.org/2000/svg';
   var RED = '#e05240';
 

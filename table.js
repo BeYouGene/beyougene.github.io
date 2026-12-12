@@ -17,6 +17,14 @@
     return;
   }
 
+  /* Chalkboard stars: well-formed hand-drawn gold chalk (not a font
+     glyph), three crooked variants. Straight/workbench keeps foil. */
+  var chalkBase = new URL('.', document.currentScript.src);
+  document.querySelectorAll('img.gstar').forEach(function (img, i) {
+    img.src = new URL('assets/gold-chalk-star-' + (i % 3 + 1) + '.png', chalkBase).href;
+    img.style.filter = 'none';
+  });
+
   var DEFS = [
     ['header', 'BeYouGene', ['header.site', 'nav.main'], 860, .92, .02],
     ['lead', '2027 season', ['#lead'], 720, .84, .13],
