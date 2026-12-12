@@ -490,10 +490,10 @@
     'about':         [1165,414, 295, -1.4],
     'recent-awards': [95,  630, 330, -1.8],
     'track':         [1130,804, 340,  1.4],
-    'contact':       [85,  935, 295,  1.2],
+    'contact':       [85,  949, 295,  1.2],
     'donate':        [500,1125, 310, -1.6],
     'show-history':  [835,1065, 350,  1.3],
-    'awards':        [1210,1000,325, -1.5],
+    'awards':        [1210,1032,325, -1.5],
     'footer':        [150,1292, 340, -1.0]
   };
 
@@ -968,10 +968,11 @@
      the camera's idea of a card includes its label: [above, below]
      in the sheet's own coordinates. Prime Suspect gets the most
      room -- two chalked lines in the gap between the 2027 and Work
-     lines, clear of both. */
-  var LABEL_PADS = { header:[112,0], lead:[70,0], work:[70,0], schedule:[70,0],
-    notes:[70,0], about:[70,0], track:[70,0], 'recent-awards':[70,0],
-    'show-history':[70,0], contact:[0,68], awards:[0,68] };
+     lines, clear of both. All labels on top of their container,
+     underlined, none circled (B, same day). */
+  var LABEL_PADS = { header:[112,0], lead:[76,0], work:[76,0], schedule:[76,0],
+    notes:[76,0], about:[76,0], track:[76,0], 'recent-awards':[76,0],
+    'show-history':[76,0], contact:[76,0], awards:[76,0] };
   function labelPads(x) {
     var q = LABEL_PADS[x.id] || [0,0], k = x.pos.w / x.bw0;
     return [q[0] * k, q[1] * k];

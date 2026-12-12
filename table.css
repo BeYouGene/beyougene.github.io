@@ -1105,3 +1105,46 @@ body.ct .ct-scale label.sr{filter:none!important}
   body.ct-zoomed .ct-item[data-id=about] .ct-case{right:14px}
   body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px;font-size:19px}
 }
+
+/* LABELS ON TOP, UNDERLINED 2026-12-12 (B: "remove the circle from
+   the evidence, motive ect... and Underline them"; "all the lables
+   should be at the top of the container"). No case word is circled
+   any more: each gets a red chalk underline gone over twice -- a
+   full first pass overshooting both ends, a shorter, fainter second
+   pass under it -- worn by the same #chalkWord filter as the word.
+   Contact and Awards come up from underneath their cards to join
+   the rest on top (table.js nudges those two cards down a touch so
+   their words clear Latest Honors and Track Record). The Prime
+   Suspect word is underlined like the rest; the multiple red loops
+   round the center itself stay. */
+body.ct .ct-case::after{content:"";position:absolute;left:-8px;right:-14px;
+  top:auto;bottom:-6px;height:5px;border:0;
+  border-radius:46% 54% 62% 38%/100% 100% 100% 100%;
+  background:rgba(224,82,64,.92);
+  box-shadow:0 0 3px rgba(224,82,64,.5);
+  transform:rotate(-1.2deg)}
+body.ct .ct-case::before{content:"";position:absolute;left:9px;right:16%;
+  top:auto;bottom:-13px;height:3px;border:0;
+  border-radius:54% 46% 40% 60%/100% 100% 100% 100%;
+  background:rgba(224,82,64,.55);
+  transform:rotate(.7deg)}
+body.ct .ct-item[data-id=lead] .ct-case,
+body.ct .ct-item[data-id=work] .ct-case,
+body.ct .ct-item[data-id=schedule] .ct-case,
+body.ct .ct-item[data-id=notes] .ct-case,
+body.ct .ct-item[data-id=about] .ct-case,
+body.ct .ct-item[data-id=track] .ct-case,
+body.ct .ct-item[data-id=recent-awards] .ct-case,
+body.ct .ct-item[data-id=show-history] .ct-case,
+body.ct .ct-item[data-id=contact] .ct-case,
+body.ct .ct-item[data-id=awards] .ct-case{top:-62px}
+@media (max-width:640px){
+  body.ct-zoomed .ct-case,
+  body.ct-zoomed .ct-item[data-id=contact] .ct-case,
+  body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:-42px}
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px}
+}
+@media (max-width:640px){
+  /* keep the phone word clear of the red string up the middle */
+  body.ct-zoomed .ct-item:not([data-id=header]) .ct-case{left:14px;right:auto}
+}
