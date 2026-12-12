@@ -133,8 +133,9 @@
          camera, pan and phone column with its card and no geometry,
          motion or string code has to know it exists. Chalkboard only:
          this code never runs on Read it straight. Appreciation, the
-         footer and the header stay unlabeled. */
-      var CASE = { work:'MEANS', notes:'MEANS', about:'MOTIVE',
+         footer stays unlabeled; the center is the Prime Suspect
+         (B, same day: "Center should be labeled Prime Suspect"). */
+      var CASE = { header:'PRIME SUSPECT', work:'MEANS', notes:'MEANS', about:'MOTIVE',
         lead:'OPPORTUNITY', schedule:'OPPORTUNITY', contact:'OPPORTUNITY',
         'show-history':'EVIDENCE', 'recent-awards':'EVIDENCE', awards:'EVIDENCE', track:'EVIDENCE' };
       if (CASE[d[0]]) scale.appendChild(el('div', 'ct-case', CASE[d[0]]));
@@ -429,20 +430,28 @@
      under Track Record, beside Show History; the footer strip
      drops below it. Only a square window, fitted by width, opens
      a few percent smaller. */
+  /* FOOTER LEFT 2026-12-12 (B: "move: latest honors and contact
+     up then place the footer underneath"). Field Notes, Latest
+     Honors and Contact all shift up the left side and the footer
+     takes the bottom-left at near its old full width, instead of
+     the tiny strip under Awards. Appreciation and Show History
+     nudge right a touch so the footer's straight string threads
+     the gap between Contact and Appreciation instead of crossing
+     either card's writing. Board size unchanged. */
   var RING = { /* id: [x, y, width, rotation] — centers on a ring round 800,730 */
-    'header':        [540, 620, 520, -1.2],
+    'header':        [540, 606, 520, -1.2],
     'lead':          [210, 155, 320, -2.2],
     'work':          [590,  40, 410,  1.0],
     'schedule':      [1075,110, 315,  1.8],
-    'notes':         [110, 419, 330,  1.6],
+    'notes':         [110, 405, 330,  1.6],
     'about':         [1165,414, 295, -1.4],
-    'recent-awards': [110, 718, 330, -1.8],
+    'recent-awards': [95,  630, 330, -1.8],
     'track':         [1130,788, 340,  1.4],
-    'contact':       [130,1025, 295,  1.2],
-    'donate':        [470,1110, 310, -1.6],
-    'show-history':  [815,1065, 350,  1.3],
+    'contact':       [85,  935, 295,  1.2],
+    'donate':        [500,1125, 310, -1.6],
+    'show-history':  [835,1065, 350,  1.3],
     'awards':        [1210,1000,325, -1.5],
-    'footer':        [1220,1355,300, -1.0]
+    'footer':        [150,1292, 340, -1.0]
   };
 
   function layout() {
@@ -634,6 +643,37 @@
     cand.sort(function (a, b) { return b.proj - a.proj; });
     return cand[0].p;
   }
+  /* ARROWS AT THE PRIME SUSPECT 2026-12-12: B picked arrows
+     pointing at the center instead of dots. A hand-chalked
+     arrowhead, never clip art: two unequal wings with a wobble in
+     each and one wing retraced the way chalk gets gone over, tip
+     exactly on the actual border. B, same day: "arows could be
+     going both ways" -- so every line carries one at each end,
+     Prime Suspect and card, the card one a touch smaller so it
+     stays off the writing. Deterministic
+     per string, so an arrow keeps its own crookedness through the
+     camera instead of shimmering. */
+  function arrowD(tip, from, len, k) {
+    function rr(n) { var v = Math.sin(k * 91.7 + n * 271.3) * 43758.5453; return v - Math.floor(v); }
+    var dx = from[0] - tip[0], dy = from[1] - tip[1], dist = Math.hypot(dx, dy) || 1;
+    var ux = dx / dist, uy = dy / dist, px = -uy, py = ux, d = '';
+    [1, -1].forEach(function (side, j) {
+      var L = len * (j ? .82 + rr(3) * .22 : 1 + rr(1) * .18);
+      var spread = .42 + rr(j + 5) * .14;
+      var end = [tip[0] + ux * L + px * side * L * spread,
+                 tip[1] + uy * L + py * side * L * spread];
+      var mid = [tip[0] + ux * L * .52 + px * (side * L * spread * .46 + (rr(j + 8) - .5) * 4),
+                 tip[1] + uy * L * .52 + py * (side * L * spread * .46 + (rr(j + 8) - .5) * 4)];
+      d += (d ? ' ' : '') + 'M ' + end[0].toFixed(1) + ' ' + end[1].toFixed(1) +
+           ' L ' + mid[0].toFixed(1) + ' ' + mid[1].toFixed(1) +
+           ' L ' + tip[0].toFixed(1) + ' ' + tip[1].toFixed(1);
+      if (!j) { /* one wing gone over again, a touch off */
+        d += ' M ' + (end[0] + px * 2.4 - ux * L * .12).toFixed(1) + ' ' + (end[1] + py * 2.4 - uy * L * .12).toFixed(1) +
+             ' L ' + (tip[0] + px * 1.6).toFixed(1) + ' ' + (tip[1] + py * 1.6).toFixed(1);
+      }
+    });
+    return d;
+  }
   function drawString(){
     var svg=document.getElementById('ctString'); if(!svg||mode!=='overview')return;
     svg.setAttribute('viewBox','0 0 '+stage.offsetWidth+' '+stage.offsetHeight); svg.innerHTML='';
@@ -652,14 +692,13 @@
         p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',st[1]);
         p.setAttribute('stroke-width',st[0]);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
         p.setAttribute('filter','url(#chalkLine)');p.dataset.link=link;svg.appendChild(p);});}
-    function circle(a,k){
-      for(var j=0;j<2;j++){
-        var c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-        c.setAttribute('cx',a[0]+(j?2:-1));c.setAttribute('cy',a[1]+(j?-1:2));
-        c.setAttribute('rx',j?8:10);c.setAttribute('ry',j?10:8);
-        c.setAttribute('transform','rotate('+((k*37)%50-25)+' '+a[0]+' '+a[1]+')');
-        c.setAttribute('fill','none');c.setAttribute('stroke','rgba(230,82,64,.95)');
-        c.setAttribute('stroke-width','3');c.setAttribute('filter','url(#chalkLine)');svg.appendChild(c);}}
+    function arrow(tip,from,k,id,scale){
+      var d=arrowD(tip,from,Math.max(14,stage.offsetWidth*.021*(scale||1)),k);
+      [[5.2,'rgba(196,52,42,.34)'],[3.4,'rgba(230,82,64,.95)'],[1.3,'rgba(255,150,128,.6)']].forEach(function(st){
+        var q=document.createElementNS('http://www.w3.org/2000/svg','path');
+        q.setAttribute('d',d);q.setAttribute('fill','none');q.setAttribute('stroke',st[1]);
+        q.setAttribute('stroke-width',st[0]);q.setAttribute('stroke-linecap','round');q.setAttribute('stroke-linejoin','round');
+        q.setAttribute('filter','url(#chalkLine)');q.dataset.arrow=id;svg.appendChild(q);});}
     var head=items[0], meta=[];
     /* B 2026-12-12: "the string lines should stop at the centers
        boarder". No central knot, nothing inside the header: each
@@ -667,14 +706,6 @@
        rx=W/2-17, ry=H/2-17 in the sheet's unscaled coordinates, so
        scale that down, take the line's direction into the header's
        own rotated frame, and solve for the oval intersection. */
-    function dot(a,k){ /* small red anchor circle on the oval */
-      var c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-      c.setAttribute('cx',a[0]);c.setAttribute('cy',a[1]);
-      c.setAttribute('rx',7);c.setAttribute('ry',6);
-      c.setAttribute('transform','rotate('+((k*41)%60-30)+' '+a[0]+' '+a[1]+')');
-      c.setAttribute('fill','none');c.setAttribute('stroke','rgba(230,82,64,.95)');
-      c.setAttribute('stroke-width','3');c.setAttribute('filter','url(#chalkLine)');
-      c.dataset.border='1';svg.appendChild(c);}
     var stringCtm=svg.getScreenCTM(), stringInv=stringCtm&&stringCtm.inverse();
     if(!stringInv)return;
     function boardPoint(q){return matrixPoint(stringInv,q[0],q[1]);}
@@ -689,7 +720,7 @@
         var aScreen=borderPointScreen(x,ctr);
         var hbScreen=borderPointScreen(head,aScreen);
         var a=boardPoint(aScreen), hb=boardPoint(hbScreen);
-        chalk([hb,a],k,x.id+'-header'); circle(a,k); dot(hb,k);
+        chalk([hb,a],k,x.id+'-header'); arrow(hb,a,k,x.id); arrow(a,hb,k+31,x.id+'-card',.86);
         meta.push({from:x.id,to:'header',a:a,b:hb,
           angle:Math.round(Math.atan2(c[1]-ctr[1],c[0]-ctr[0])*180/Math.PI),
           radius:Math.round(Math.hypot(c[0]-ctr[0],c[1]-ctr[1]))});});
@@ -704,11 +735,11 @@
         return boardPoint(borderPointScreen(x,[spineX,c[1]]));
       });
       var endY=ends[ends.length-1][1];
-      chalk([hb2,[sx,hb2[1]+26],[sx,endY]],40,'spine-header'); dot(hb2,40);
+      chalk([hb2,[sx,hb2[1]+26],[sx,endY]],40,'spine-header'); arrow(hb2,[sx,hb2[1]+26],40,'spine');
       meta.push({from:'spine',to:'header',a:[sx,endY],b:hb2});
       items.slice(1).forEach(function(x,k){
         var a=ends[k];
-        chalk([a,[sx,a[1]]],k,x.id+'-spine'); circle(a,k);
+        chalk([a,[sx,a[1]]],k,x.id+'-spine');
         meta.push({from:x.id,to:'spine',a:a,b:[sx,a[1]]});});
     }
     svg.dataset.links=JSON.stringify(meta);
@@ -1303,13 +1334,15 @@
           q.setAttribute('stroke-linejoin', 'round'); if (si === 1) q.setAttribute('filter', 'url(#chalkLine)');
           g.appendChild(q);
         });
-        for (var j = 0; j < 2; j++) {
-          var e = document.createElementNS(NS, 'ellipse');
-          e.setAttribute('rx', j ? 7 : 9); e.setAttribute('ry', j ? 6 : 8);
-          e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'rgba(230,82,64,.95)');
-          e.setAttribute('stroke-width', '3');
-          g.appendChild(e);
-        }
+        [[5.2, 'rgba(196,52,42,.34)'], [3.4, 'rgba(230,82,64,.95)'],
+         [1.3, 'rgba(255,150,128,.6)']].forEach(function (st, si) {
+          var q = document.createElementNS(NS, 'path');
+          q.dataset.arrow = x.id;
+          q.setAttribute('fill', 'none'); q.setAttribute('stroke', st[1]);
+          q.setAttribute('stroke-width', st[0]); q.setAttribute('stroke-linecap', 'round');
+          q.setAttribute('stroke-linejoin', 'round'); if (si === 1) q.setAttribute('filter', 'url(#chalkLine)');
+          g.appendChild(q);
+        });
         sideSvg.appendChild(g);
       });
       document.body.appendChild(sideSvg);
@@ -1361,12 +1394,9 @@
       g.dataset.hb = hb.map(function (v) { return +v.toFixed(1); }).join(',');
       if (isFocused) { g.dataset.focused = '1'; g.removeAttribute('clip-path'); }
       else { delete g.dataset.focused; if (f) g.setAttribute('clip-path', 'url(#ctUnderCard)'); else g.removeAttribute('clip-path'); }
-      g.querySelectorAll('path').forEach(function (q) { q.setAttribute('d', d); });
-      g.querySelectorAll('ellipse').forEach(function (e, j) {
-        var q = j ? hb : a;
-        e.style.display = (q[0] < -12 || q[0] > innerWidth + 12 || q[1] < -12 || q[1] > innerHeight + 12) ? 'none' : '';
-        e.setAttribute('cx', q[0]); e.setAttribute('cy', q[1]);
-        e.setAttribute('transform', 'rotate(' + ((k * 41 + j * 17) % 60 - 30) + ' ' + q[0] + ' ' + q[1] + ')');
+      var ad = arrowD(hb, a, 22, k) + ' ' + arrowD(a, hb, 19, k + 31);
+      g.querySelectorAll('path').forEach(function (q) {
+        q.setAttribute('d', q.dataset.arrow ? ad : d);
       });
     });
   }

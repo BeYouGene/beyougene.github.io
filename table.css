@@ -1044,3 +1044,16 @@ body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2
   body.ct-zoomed .ct-item[data-id=awards] h2{font-size:33px!important}
   body.ct-zoomed .ct-item[data-id=awards] .ct-case{right:18px;top:1px}
 }
+
+/* PRIME SUSPECT 2026-12-12 (B: "Center should be labeled Prime
+   Suspect"). Same red circled chalk, smaller because the header
+   sheet is 520 wide, inside the oval above the logo -- the oval
+   grows a touch taller for it, so it is clear of the centered
+   logo, subtitle and tags, and every string stops at the border
+   outside it. Inside the scaler, so it rides the header to the
+   connected side when zoomed and down the phone column. */
+body.ct .ct-item[data-id=header] .ct-scale{padding-top:66px!important}
+body.ct .ct-item[data-id=header] .ct-case{left:50%;top:24px;font-size:21px;transform:translateX(-50%) rotate(-3deg)}
+@media (max-width:640px){
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:20px;font-size:16px}
+}
