@@ -251,3 +251,11 @@ body.chalk-404 .lead .b{color:var(--chalk2);font-size:20px;padding:9px 26px 11px
   body.chalk-404 .lead .b{font-size:17.5px;padding:7px 16px 9px}
   body.chalk-404 .lead p{font-size:18px}
 }
+
+/* EVERYTHING IN CHALK 2026-12-12 (B): the homepage's chalk pass
+   -- displacement plus grain, one filter per block of writing.
+   QR codes, typed text and exact donation addresses stay clean. */
+body.chalk :is(h1,h2,h3,p,li,.kick,.sub,.logo,nav.main a,.crumb,.totop,
+  summary > span,button,.dnc-t,.dnc-cap,.dnc-gtitle,.dnc-pt,.acts),
+body.chalk .dnc-urow > span:first-child{filter:url(#chalkText)}
+

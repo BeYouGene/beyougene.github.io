@@ -1057,3 +1057,51 @@ body.ct .ct-item[data-id=header] .ct-case{left:50%;top:24px;font-size:21px;trans
 @media (max-width:640px){
   body.ct-zoomed .ct-item[data-id=header] .ct-case{top:20px;font-size:16px}
 }
+
+/* LABELS OUTSIDE + EVERYTHING IN CHALK 2026-12-12 (B: "Place the
+   Prime Suspect, Evidence, Motive ect... lables on the outside of
+   the container, and use chalk"; "everything is written in
+   chalk"). Every case word now sits wholly in the slate outside
+   its container -- above most, under Contact and Awards where
+   the board has the room, Track Record nudged down in table.js
+   so its word clears The Statement. The camera counts the label
+   as part of the card, so a zoom keeps it in frame. Prime Suspect
+   is two lines in the gap between the 2027 and Work arrows, and
+   the oval gives back the height the inside label had borrowed.
+   Writing gets a real chalk pass -- feTurbulence displacement
+   plus a grain mask (#chalkText, stronger #chalkWord for the
+   case words) -- one filter per block of writing, never nested.
+   Not chalked, on purpose: the prints and their captions, QR
+   codes, typed form text, and exact donation addresses/invoices. */
+body.ct .ct-item .ct-scale>.ct-case{filter:url(#chalkWord)!important}
+body.ct .ct-case::after,body.ct .ct-case::before{filter:none}
+body.ct .ct-item[data-id=lead] .ct-case{left:18px;top:-58px}
+body.ct .ct-item[data-id=work] .ct-case{right:54px;top:-58px}
+body.ct .ct-item[data-id=schedule] .ct-case{right:42px;top:-58px}
+body.ct .ct-item[data-id=notes] .ct-case{right:46px;top:-58px}
+body.ct .ct-item[data-id=about] .ct-case{right:-18px;top:-58px}
+body.ct .ct-item[data-id=track] .ct-case{right:34px;top:-58px}
+body.ct .ct-item[data-id=recent-awards] .ct-case{left:22px;top:-58px}
+body.ct .ct-item[data-id=show-history] .ct-case{right:40px;top:-58px}
+body.ct .ct-item[data-id=contact] .ct-case{left:24px;right:auto;top:calc(100% + 10px)}
+body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:calc(100% + 10px)}
+body.ct .ct-item[data-id=header] .ct-scale{padding-top:38px!important}
+body.ct .ct-item[data-id=header] .ct-case{left:122px;top:-102px;width:110px!important;
+  white-space:normal;text-align:center;font-size:19px;line-height:1.08;
+  transform:rotate(-3deg)}
+body.ct .ct-scale :is(h1,h2,h3,p,li,.kick,.sub,.logo,nav.main a,.facts,.b,.note,
+  .stats,.notes > div,summary,.sh-scrollhint,.formmsg,label,button,
+  .dnc-t,.dnc-cap,.dnc-gtitle,.dnc-pt),
+body.ct .ct-scale .dnc-urow > span:first-child,
+#ctBar :is(button,a,.ctSay){filter:url(#chalkText)!important}
+body.ct .ct-scale label.sr{filter:none!important}
+@media (max-width:640px){
+  /* phone zoom lays the card out at phone width: the word goes in
+     the slate gap the header leaves above it */
+  body.ct-zoomed .ct-item.ct-head-flow{margin:76px auto 88px!important}
+  body.ct-zoomed .ct-case{top:-40px}
+  body.ct-zoomed .ct-item[data-id=contact] .ct-case,
+  body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:calc(100% + 8px)}
+  body.ct-zoomed .ct-item[data-id=about] .ct-case{right:14px}
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px;font-size:19px}
+}

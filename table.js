@@ -7,9 +7,9 @@
   if (q.has('straight')) {
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
-    a.textContent = 'See the board';
+    a.textContent = 'Atypical view'; /* B: "Typical View, and Atypical View" */
     a.href = location.pathname;
-    a.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:90;font-size:17px;' +
+    a.style.cssText = 'position:fixed;right:14px;top:12px;z-index:90;font-size:17px;' +
       'color:#c99062;background:#33291f;border:2px solid rgba(201,144,98,.65);' +
       'padding:3px 14px 5px;text-decoration:none;transform:rotate(-1.6deg);' +
       'box-shadow:3px 4px 8px rgba(0,0,0,.65);-webkit-text-stroke:.7px currentColor';
@@ -99,7 +99,9 @@
       fsvg.setAttribute('width','0');fsvg.setAttribute('height','0');fsvg.style.position='absolute';
       fsvg.innerHTML='<filter id="chalkEdge" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.055 0.09" numOctaves="3" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="8" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.4 -0.38" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>'
       +[3,17,29].map(function(sd,i){return '<filter id="chalkHand'+i+'" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.075" numOctaves="3" seed="'+sd+'" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="'+(sd+5)+'" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 3.4 -0.22" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>';}).join('')
-      +'<filter id="chalkLine" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.07" numOctaves="3" seed="14" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.6 -0.42" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>';
+      +'<filter id="chalkLine" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.07" numOctaves="3" seed="14" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.6 -0.42" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>'
+      + '<filter id="chalkText" x="-3%" y="-14%" width="106%" height="128%"><feTurbulence type="fractalNoise" baseFrequency="0.18 0.24" numOctaves="3" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="37" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.0 -0.14" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>'
+      + '<filter id="chalkWord" x="-16%" y="-38%" width="132%" height="176%"><feTurbulence type="fractalNoise" baseFrequency="0.14 0.2" numOctaves="3" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.7" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="43" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.5 -0.3" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>';
       document.body.appendChild(fsvg);
     }
     bar = el('div'); bar.id = 'ctBar';
@@ -298,7 +300,7 @@
       }
     }
 
-    function chalkPath(path, color, w, op, isBorder) {
+    function chalkPath(path, color, w, op, isBorder, mark) {
       [[w * 2.1, op * .16], [w, op], [w * .42, op * .55]].forEach(function (st, j) {
         var q = document.createElementNS(NS, 'path');
         q.setAttribute('d', path); q.setAttribute('fill', 'none');
@@ -306,6 +308,7 @@
         q.setAttribute('stroke-opacity', st[1]);
         q.setAttribute('stroke-linecap', 'round'); q.setAttribute('stroke-linejoin', 'round');
         if (isBorder && j === 1) { q.dataset.borderPath = '1'; borderPaths.push(q); }
+        if (mark) q.dataset.suspectLoop = mark;
         g.appendChild(q);
       });
     }
@@ -315,7 +318,7 @@
        past where it started, then retraced in places. The cloud is
        the same hand on a squarer, scalloped path, so Field Notes can
        keep its three inner boxes. */
-    function round(color, w, heavy, cloud) {
+    function round(color, w, heavy, cloud, seedOnly) {
       var cx = W / 2 + rr(-5, 5), cy = H / 2 + rr(-5, 5);
       var rx = W / 2 - 17, ry = H / 2 - 17;
       var ph1 = rr(0, 6.28), ph2 = rr(0, 6.28), ph3 = rr(0, 6.28);
@@ -331,6 +334,7 @@
         return [cx + ex * (rx + wob), cy + ey * (ry + wob * .82)];
       }
       function arc(a0, a1, grow, width, op, isBorder) {
+        if (seedOnly) return; /* header: keep the seed, red loops are the border */
         var n = Math.max(12, Math.round(Math.abs(a1 - a0) / .07)), d = '';
         for (var i = 0; i <= n; i++) {
           var q = pt(a0 + (a1 - a0) * i / n, grow);
@@ -345,6 +349,45 @@
       if (heavy) arc(a0 + .2, a0 + Math.PI * 2 - .5, 5, w * .55, .62);
     }
 
+    /* PRIME SUSPECT CIRCLED, AND CIRCLED AGAIN 2026-12-12 (B:
+       "circle the center multiple times in red"). Obsessive
+       detective chalk round the copper oval: four full wobbly
+       loops, each a little off center, tilted its own way and
+       overshooting where it started, plus one more pass that
+       gives up partway. B, same day: "it can replace the orange
+       boarder" -- the copper oval is not drawn at all and these
+       loops ARE the border paths, so every red arrow ends on the
+       outermost loop in its direction. Fixed numbers, not the
+       sheet seed, so nothing else on the board redraws
+       differently; inside the header's own hand SVG, so the
+       circling rides the oval to the connected side when zoomed
+       and down the phone column, clear of logo, subtitle, tags. */
+    function suspectLoops() {
+      var specs = [
+        { grow: 3,  dx: -6, dy: 3,  tilt: -1.7, start: -2.55, sweep: 6.95, drift: 7,   w: 5.4, op: .92, ph: [.7, 2.9, 5.1] },
+        { grow: 10, dx: 5,  dy: -4, tilt: 1.3,  start: .65,   sweep: 6.72, drift: -9,  w: 4.6, op: .85, ph: [3.4, .4, 1.8] },
+        { grow: -3,  dx: 3,  dy: 6,  tilt: .6,   start: 2.35,  sweep: 7.08, drift: 10,  w: 4.2, op: .8,  ph: [5.6, 4.2, .9] },
+        { grow: 15, dx: -3, dy: -6, tilt: -2.4, start: -1.05, sweep: 6.62, drift: -6,  w: 5,   op: .88, ph: [1.9, 5.8, 3.3] },
+        { grow: 7, dx: 8,  dy: 5,  tilt: 2.1,  start: 3.7,   sweep: 4.65, drift: 8,   w: 3.8, op: .72, ph: [4.7, 1.2, 6] }
+      ];
+      specs.forEach(function (q, j) {
+        var cx = W / 2 + q.dx, cy = H / 2 + q.dy;
+        var tilt = q.tilt * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+        var n = Math.max(48, Math.round(q.sweep / .06)), d = '';
+        for (var i = 0; i <= n; i++) {
+          var u = i / n, t = q.start + q.sweep * u;
+          var grow = q.grow + (u - .5) * q.drift +
+            Math.sin(t * 3 + q.ph[0]) * 6 + Math.sin(t * 7 + q.ph[1]) * 3.5 +
+            Math.sin(t * 13 + q.ph[2]) * 1.8;
+          var x = Math.cos(t) * (W / 2 - 17 + grow);
+          var y = Math.sin(t) * (H / 2 - 17 + grow * .78);
+          d += (i ? ' L ' : 'M ') + (cx + x * ct - y * st).toFixed(1) + ' ' +
+               (cy + x * st + y * ct).toFixed(1);
+        }
+        chalkPath(d, '#dc4636', q.w, q.op, true, String(j + 1));
+      });
+    }
+
     var heavy = x.id === 'header';
     var shape = x.id === 'work' ? 'none' :
       (x.id === 'header' || x.id === 'lead' || x.id === 'track' || x.id === 'recent-awards') ? 'oval' : 'box';
@@ -353,7 +396,7 @@
     svg.dataset.shape = shape;
     /* B: "don't need chalk around the photos" — the taped prints sit
        straight on the slate, with only the small THE WORK label. */
-    if (shape === 'oval') round(chalk, heavy ? 8 : 9.5, heavy, false);
+    if (shape === 'oval') { round(chalk, heavy ? 8 : 9.5, heavy, false, heavy); if (heavy) suspectLoops(); }
     else if (shape === 'box') box(13, 13, W - 13, H - 13, chalk, 9.5, 1, false, true);
 
     var sr = x.scale.getBoundingClientRect();
@@ -446,7 +489,7 @@
     'notes':         [110, 405, 330,  1.6],
     'about':         [1165,414, 295, -1.4],
     'recent-awards': [95,  630, 330, -1.8],
-    'track':         [1130,788, 340,  1.4],
+    'track':         [1130,804, 340,  1.4],
     'contact':       [85,  935, 295,  1.2],
     'donate':        [500,1125, 310, -1.6],
     'show-history':  [835,1065, 350,  1.3],
@@ -498,7 +541,7 @@
        boxes one column down a tall scrolling board, with a margin
        kept at the left for the red chalk spine back to the header. */
     var frame = 0, pad = 14, spine = 22; /* frame removed */
-    var bx = frame + pad + spine, by = frame + pad + 18;
+    var bx = frame + pad + spine, by = frame + pad + 72; /* room for PRIME SUSPECT above */
     var bw = tw - 2 * (frame + pad) - spine;
     var y = 0, pos = [];
     items.forEach(function (x, i) {
@@ -647,10 +690,11 @@
      pointing at the center instead of dots. A hand-chalked
      arrowhead, never clip art: two unequal wings with a wobble in
      each and one wing retraced the way chalk gets gone over, tip
-     exactly on the actual border. B, same day: "arows could be
-     going both ways" -- so every line carries one at each end,
-     Prime Suspect and card, the card one a touch smaller so it
-     stays off the writing. Deterministic
+     exactly on the actual border. B tried both ways, then final
+     the same day: arrows pointing at the Prime Suspect only,
+     "still use the small circles" -- so the card end keeps its
+     small hand-chalked red circle on the actual border.
+     Deterministic
      per string, so an arrow keeps its own crookedness through the
      camera instead of shimmering. */
   function arrowD(tip, from, len, k) {
@@ -699,6 +743,15 @@
         q.setAttribute('d',d);q.setAttribute('fill','none');q.setAttribute('stroke',st[1]);
         q.setAttribute('stroke-width',st[0]);q.setAttribute('stroke-linecap','round');q.setAttribute('stroke-linejoin','round');
         q.setAttribute('filter','url(#chalkLine)');q.dataset.arrow=id;svg.appendChild(q);});}
+    function circle(a,k,id){ /* small red anchor circle, gone over twice */
+      for(var j=0;j<2;j++){
+        var c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+        c.setAttribute('cx',a[0]+(j?2:-1));c.setAttribute('cy',a[1]+(j?-1:2));
+        c.setAttribute('rx',j?8:10);c.setAttribute('ry',j?10:8);
+        c.setAttribute('transform','rotate('+((k*37)%50-25)+' '+a[0]+' '+a[1]+')');
+        c.setAttribute('fill','none');c.setAttribute('stroke','rgba(230,82,64,.95)');
+        c.setAttribute('stroke-width','3');c.setAttribute('filter','url(#chalkLine)');
+        c.dataset.circle=id;svg.appendChild(c);}}
     var head=items[0], meta=[];
     /* B 2026-12-12: "the string lines should stop at the centers
        boarder". No central knot, nothing inside the header: each
@@ -720,7 +773,7 @@
         var aScreen=borderPointScreen(x,ctr);
         var hbScreen=borderPointScreen(head,aScreen);
         var a=boardPoint(aScreen), hb=boardPoint(hbScreen);
-        chalk([hb,a],k,x.id+'-header'); arrow(hb,a,k,x.id); arrow(a,hb,k+31,x.id+'-card',.86);
+        chalk([hb,a],k,x.id+'-header'); arrow(hb,a,k,x.id); circle(a,k,x.id);
         meta.push({from:x.id,to:'header',a:a,b:hb,
           angle:Math.round(Math.atan2(c[1]-ctr[1],c[0]-ctr[0])*180/Math.PI),
           radius:Math.round(Math.hypot(c[0]-ctr[0],c[1]-ctr[1]))});});
@@ -739,7 +792,7 @@
       meta.push({from:'spine',to:'header',a:[sx,endY],b:hb2});
       items.slice(1).forEach(function(x,k){
         var a=ends[k];
-        chalk([a,[sx,a[1]]],k,x.id+'-spine');
+        chalk([a,[sx,a[1]]],k,x.id+'-spine'); circle(a,k,x.id);
         meta.push({from:x.id,to:'spine',a:a,b:[sx,a[1]]});});
     }
     svg.dataset.links=JSON.stringify(meta);
@@ -911,11 +964,25 @@
     });
     return cap * .999;
   }
+  /* Case labels live OUTSIDE the containers (B, 2026-12-12), so
+     the camera's idea of a card includes its label: [above, below]
+     in the sheet's own coordinates. Prime Suspect gets the most
+     room -- two chalked lines in the gap between the 2027 and Work
+     lines, clear of both. */
+  var LABEL_PADS = { header:[112,0], lead:[70,0], work:[70,0], schedule:[70,0],
+    notes:[70,0], about:[70,0], track:[70,0], 'recent-awards':[70,0],
+    'show-history':[70,0], contact:[0,68], awards:[0,68] };
+  function labelPads(x) {
+    var q = LABEL_PADS[x.id] || [0,0], k = x.pos.w / x.bw0;
+    return [q[0] * k, q[1] * k];
+  }
   function targetCam(x) {
     var vw = view.clientWidth, vh = view.clientHeight;
-    var c = anchor(x, .5, .5), a = Math.abs(x.pos.rot) * Math.PI / 180;
-    var bw = x.pos.w * Math.cos(a) + x.pos.h * Math.sin(a);
-    var bh = x.pos.h * Math.cos(a) + x.pos.w * Math.sin(a);
+    var pads = labelPads(x);
+    var c = anchor(x, .5, .5 + (pads[1] - pads[0]) / (2 * x.pos.h));
+    var a = Math.abs(x.pos.rot) * Math.PI / 180, eh = x.pos.h + pads[0] + pads[1];
+    var bw = x.pos.w * Math.cos(a) + eh * Math.sin(a);
+    var bh = eh * Math.cos(a) + x.pos.w * Math.sin(a);
     var normal = x.bw0 / x.pos.w;                    /* container at live size */
     var fit = Math.min((vw - 56) / bw, (vh - 44) / bh);
     var s = Math.min(photoCap(), Math.max(1, Math.min(normal, fit)));
@@ -1191,8 +1258,10 @@
     if (vh < 760) desired = Math.min(desired, 375);
     var m = 16, gap = 26;
     var a = Math.abs(x.pos.rot) * Math.PI / 180;
-    var bw = x.pos.w * Math.cos(a) + x.pos.h * Math.sin(a);
-    var bh = x.pos.h * Math.cos(a) + x.pos.w * Math.sin(a);
+    var pads = labelPads(x), eh = x.pos.h + pads[0] + pads[1];
+    var ec = anchor(x, .5, .5 + (pads[1] - pads[0]) / (2 * x.pos.h));
+    var bw = x.pos.w * Math.cos(a) + eh * Math.sin(a);
+    var bh = eh * Math.cos(a) + x.pos.w * Math.sin(a);
     var normal = x.bw0 / x.pos.w, cap = Math.min(normal, photoCap());
     function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
     function clamp01(v) { return clamp(v, 0, 1); }
@@ -1204,11 +1273,12 @@
        header has to earn a piece of empty slate. */
     var boardRects = items.slice(1).map(function (y) {
       var q = [anchor(y,0,0), anchor(y,1,0), anchor(y,1,1), anchor(y,0,1)];
+      var yp = labelPads(y);
       return { id:y.id,
         x:Math.min.apply(null,q.map(function(z){return z[0];})),
-        y:Math.min.apply(null,q.map(function(z){return z[1];})),
+        y:Math.min.apply(null,q.map(function(z){return z[1];})) - yp[0],
         r:Math.max.apply(null,q.map(function(z){return z[0];})),
-        b:Math.max.apply(null,q.map(function(z){return z[1];})) };
+        b:Math.max.apply(null,q.map(function(z){return z[1];})) + yp[1] };
     });
     function overlap(hx, hy, hw, hh, camx, camy, s) {
       var pad = 5, total = 0; /* rotation/chalk breathing room */
@@ -1239,12 +1309,13 @@
     [1, .96, .92, .88, .84].forEach(function (sizeF) {
       if (best && best.over < 25 && best.neighboursOk) return;
       var hw = desired * sizeF, hh = hw * head.h / head.bw0;
+      var hPad = 112 * hw / head.bw0; /* PRIME SUSPECT above the loops */
       var bx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
-      var by = uy < -.35 ? m : uy > .35 ? vh - m - hh : (vh - hh) / 2;
+      var by = uy < -.35 ? m + hPad : uy > .35 ? vh - m - hh : (vh - hh + hPad) / 2;
       var shifts = [-240,-160,-80,0,80,160,240], seen = {};
       var maxS = Math.min(cap, (vw-16)/bw, (vh-16)/bh);
       shifts.forEach(function (sx) { shifts.forEach(function (sy) {
-        var hx = clamp(bx + sx, m, vw - m - hw), hy = clamp(by + sy, m, vh - m - hh);
+        var hx = clamp(bx + sx, m, vw - m - hw), hy = clamp(by + sy, m + hPad, vh - m - hh);
         var key = Math.round(hx) + ',' + Math.round(hy);
         if (seen[key]) return; seen[key] = 1;
         var deviation = Math.hypot(hx-bx, hy-by);
@@ -1256,8 +1327,8 @@
             var cx=xlo+(xhi-xlo)*fx, cy=ylo+(yhi-ylo)*fy;
             var vx=hx+hw/2-cx, vy=hy+hh/2-cy, vd=Math.hypot(vx,vy)||1;
             if ((vx*ux+vy*uy)/vd < .42) return;
-            var camx=cx-c[0]*s, camy=cy-c[1]*s;
-            var over=overlap(hx,hy,hw,hh,camx,camy,s);
+            var camx=cx-ec[0]*s, camy=cy-ec[1]*s;
+            var over=overlap(hx,hy-hPad,hw,hh+hPad,camx,camy,s);
             var nv=neighbourView(camx,camy,s);
             var neighboursOk=nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
             var lack=nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);
@@ -1343,6 +1414,14 @@
           q.setAttribute('stroke-linejoin', 'round'); if (si === 1) q.setAttribute('filter', 'url(#chalkLine)');
           g.appendChild(q);
         });
+        for (var j = 0; j < 2; j++) { /* the card end's small red circle */
+          var e = document.createElementNS(NS, 'ellipse');
+          e.dataset.circle = x.id;
+          e.setAttribute('rx', j ? 7.5 : 9.5); e.setAttribute('ry', j ? 9.5 : 7.5);
+          e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'rgba(230,82,64,.95)');
+          e.setAttribute('stroke-width', '3');
+          g.appendChild(e);
+        }
         sideSvg.appendChild(g);
       });
       document.body.appendChild(sideSvg);
@@ -1394,9 +1473,14 @@
       g.dataset.hb = hb.map(function (v) { return +v.toFixed(1); }).join(',');
       if (isFocused) { g.dataset.focused = '1'; g.removeAttribute('clip-path'); }
       else { delete g.dataset.focused; if (f) g.setAttribute('clip-path', 'url(#ctUnderCard)'); else g.removeAttribute('clip-path'); }
-      var ad = arrowD(hb, a, 22, k) + ' ' + arrowD(a, hb, 19, k + 31);
+      var ad = arrowD(hb, a, 22, k);
       g.querySelectorAll('path').forEach(function (q) {
         q.setAttribute('d', q.dataset.arrow ? ad : d);
+      });
+      g.querySelectorAll('ellipse').forEach(function (e, j) {
+        e.style.display = (a[0] < -14 || a[0] > innerWidth + 14 || a[1] < -14 || a[1] > innerHeight + 14) ? 'none' : '';
+        e.setAttribute('cx', a[0] + (j ? 2 : -1)); e.setAttribute('cy', a[1] + (j ? -1 : 2));
+        e.setAttribute('transform', 'rotate(' + ((k * 37) % 50 - 25) + ' ' + a[0] + ' ' + a[1] + ')');
       });
     });
   }
@@ -1404,7 +1488,7 @@
   addEventListener('scroll', function () { if (headSide) sideStrings(); }, { passive: true });
   function drawBar() {
     bar.innerHTML = '';
-    var straight = el('a', 'ctBtn ctAlt', 'Read it straight');
+    var straight = el('a', 'ctBtn ctAlt', 'Typical view'); /* B: "Typical View, and Atypical View" */
     straight.href = location.pathname + '?straight';
     if (mode === 'overview' && drawMode) {
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));

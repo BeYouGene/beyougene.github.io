@@ -40,7 +40,7 @@
         '<feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="' + (sd + 5) + '" result="g"/>' +
         '<feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 3.4 -0.22" result="m"/>' +
         '<feComposite in="d" in2="m" operator="in"/></filter>';
-    }).join('');
+    }).join('') + '<filter id="chalkText" x="-3%" y="-14%" width="106%" height="128%"><feTurbulence type="fractalNoise" baseFrequency="0.18 0.24" numOctaves="3" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="37" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.0 -0.14" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>';
     document.body.appendChild(fsvg);
   }
   document.body.classList.add('chalk-js');
