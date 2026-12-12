@@ -856,3 +856,14 @@ body.ct-head-side #ctString{opacity:0}
    margin:8px auto 34px!important;z-index:6}
   body.ct-zoomed .ct-item.ct-head-flow .ct-scale{transform-origin:top left}
 }
+
+/* CENTERED LOGO 2026-12-12 (B: "Center: BeYouGene", "and,
+   Photograpic Studio by B. Eugene", "tags stay the same"). The
+   home link is a fit-content block in style.css, so the oval's
+   text-align:center never moved it -- logo and subtitle sat left
+   of center. Auto side margins center the link (and both lines,
+   already text-centered inside it) in the chalkboard oval only:
+   opening, zoomed shrunken header and phone all use this same
+   header. Tags, header size, motion and strings untouched; the
+   straight site keeps its left logo with the tags beside it. */
+body.ct .ct-item[data-id=header] a.homelink{margin-left:auto;margin-right:auto}
