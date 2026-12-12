@@ -391,3 +391,70 @@ li:nth-child(3n) img.gstar{transform:rotate(9deg)}
 li:nth-child(4n+1) img.gstar{transform:rotate(-13deg)}
 li:nth-child(5n+2) img.gstar{transform:rotate(4deg)}
 li:nth-child(7n+3) img.gstar{transform:rotate(14deg)}
+
+/* 2026-12-11: badge chalk colors, dialed back.
+   Charcoal sheets, bench, ruler, photos, body text unchanged.
+   Color goes to headings, tabs, small accents, footer plank. */
+h1{color:#79cbc7;text-decoration-color:#ef9fb4}
+h2{color:#a3c9e4}
+#work h2,#notes h2,#track h2,#contact h2{color:#79cbc7}
+.kick{color:#f0a3b6}
+#work .kick,#notes .kick,#track .kick{color:#a8cd84}
+.sub{color:#a3c9e4}
+a,.note,.more a{color:#a3c9e4}
+.lead .facts{color:#f2aabb;border-color:#ef9fb4}
+.b,.byg button{background:#a8cd84}
+.b:hover,.byg button:hover{background:#bddd9c}
+.legend,.byg .sign .motto{color:#f0a3b6}
+.byg .q{color:#e9c46f;border-left-color:#ef9fb4}
+ul.shows li{border-bottom-color:rgba(239,159,180,.32)}
+ul.awl li{border-bottom-color:rgba(121,203,199,.30)}
+.notes div{border-color:rgba(121,203,199,.38)}
+.notes div:nth-child(2){border-color:rgba(239,159,180,.38)}
+.notes div:nth-child(3){border-color:rgba(163,201,228,.38)}
+.dnc{border-color:rgba(239,159,180,.45)}
+.dnc-t{color:#e9c46f}
+.byg label{color:#a8cd84}
+/* tabs: the badge's ARTIST chalk, one color each */
+nav.main a:nth-child(1){color:#f2aabb;border-color:rgba(239,159,180,.55)}
+nav.main a:nth-child(2){color:#a8cd84;border-color:rgba(168,205,132,.50)}
+nav.main a:nth-child(3){color:#a3c9e4;border-color:rgba(163,201,228,.55)}
+nav.main a:nth-child(4){color:#eda96a;border-color:rgba(237,169,106,.50)}
+nav.main a:nth-child(5){color:#e9c46f;border-color:rgba(233,196,111,.55)}
+nav.main a:hover{color:#efe5d1}
+nav.main a[aria-current]{border-color:#ef9fb4}
+.lead{overflow:hidden}
+.lead p,.lead h1,.lead .kick{position:relative;z-index:1}
+/* footer: pink plank over a blue strip, dark navy chalk like the badge */
+footer.bygft{border:0;border-image:none;position:relative;overflow:hidden;
+ background:linear-gradient(rgba(238,168,186,.62),rgba(238,168,186,.62)),url(assets/badge-pink-plank.jpg) center/cover no-repeat;
+ color:#20344d;padding:24px 34px 52px;transform:rotate(-.3deg);
+ box-shadow:4px 6px 5px rgba(35,22,10,.42),7px 13px 22px rgba(0,0,0,.48)}
+footer.bygft::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;
+ background:#5f8fc0 url(assets/badge-blue-plank.jpg) center/100% 100% no-repeat}
+footer.bygft p{color:#20344d;-webkit-text-stroke:.45px currentColor}
+footer.bygft a{color:#173f5f;text-decoration:underline wavy rgba(23,63,95,.65) 2px;text-underline-offset:4px}
+@media (max-width:640px){
+ footer.bygft{padding:20px 18px 48px}
+}
+
+/* 2026-12-11b: header BeYouGene in B's own handwriting
+   ('Coming Soon' = B-Eugene-Hand), mixed case as written (logo is
+   already exempt from all-caps), letters in the badge ARTIST chalk
+   colors used on the tabs, crooked rotations kept from the HTML. */
+.logo{font-family:'Coming Soon',cursive;font-weight:400;font-size:72px;
+ letter-spacing:1px;line-height:.9;filter:url(#wear);opacity:1;
+ text-shadow:1.5px 1.5px 0 rgba(23,19,16,.85);-webkit-text-stroke:1.3px currentColor;
+ white-space:nowrap}
+.logo .lt:nth-child(1){color:#f2aabb!important}
+.logo .lt:nth-child(2){color:#a8cd84!important}
+.logo .lt:nth-child(3){color:#a3c9e4!important}
+.logo .lt:nth-child(4){color:#eda96a!important}
+.logo .lt:nth-child(5){color:#e9c46f!important}
+.logo .lt:nth-child(6){color:#79cbc7!important}
+.logo .lt:nth-child(7){color:#f2aabb!important}
+.logo .lt:nth-child(8){color:#a8cd84!important}
+.logo .lt:nth-child(9){color:#a3c9e4!important}
+@media (max-width:640px){
+ .logo{font-size:52px;-webkit-text-stroke:1px currentColor}
+}
