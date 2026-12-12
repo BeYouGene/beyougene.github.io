@@ -77,6 +77,9 @@
      section, not The Work, is the one being read. */
   var LIVE_PHOTOS = [[220,177],[146,183],[214,170],[219,176],[217,174],[218,175],[214,170],[216,173]];
   var marksCanvas, drawMode = false, drawTool = 'white', drawSize = 'regular', liveStroke = null;
+  var inv = null, invOverlay = null, invStage = null, invSpacer = null, invExit = null, invClosed = null;
+  var lens = null, lensScene = null, lensSig = null, lensTimer = 0, lensRaf = 0,
+      lensMouse = null, lensPhotos = [], lensClones = 0, lensCloneMs = 0;
   var CHALK = [
     ['white', 'White', '#f2eee2'], ['red', 'Red', '#e05240'],
     ['mustard', 'Mustard', '#dbc06d'], ['blue', 'Blue', '#93b4c2'],
@@ -133,6 +136,34 @@
     marksCanvas.setAttribute('aria-label', 'Chalk drawing layer');
     stage.appendChild(marksCanvas); setupMarks();
 
+    /* LOOK CLOSER 2026-12-12 (B picked "Look closer"): one slate
+       overlay reused by every container. The actual container is
+       moved into it, never cloned, so folded years, list scroll,
+       typed form text and the donation state are the real thing. */
+    invOverlay = el('div'); invOverlay.id = 'ctInvestigate'; invOverlay.hidden = true;
+    invOverlay.setAttribute('role', 'dialog');
+    invOverlay.setAttribute('aria-modal', 'true');
+    invOverlay.setAttribute('aria-label', 'Look closer'); invOverlay.tabIndex = -1;
+    var invBar = el('div', 'ctInvBar');
+    invBar.appendChild(el('span', 'ctInvSay', 'Look closer'));
+    invExit = el('button', 'ctInvExit', '\u00d7 Back to the board');
+    invExit.type = 'button';
+    invExit.addEventListener('click', function () { closeInvestigate(); });
+    invBar.appendChild(invExit);
+    invStage = el('div'); invStage.id = 'ctInvStage';
+    invSpacer = el('div'); invSpacer.id = 'ctInvSpacer';
+    invStage.appendChild(invSpacer);
+    invOverlay.appendChild(invBar); invOverlay.appendChild(invStage);
+    document.body.appendChild(invOverlay);
+    document.addEventListener('fullscreenchange', function () {
+      if (inv && document.fullscreenElement === invOverlay) {
+        inv.native = true; sizeInvestigate();
+      } else if (inv && inv.native && !document.fullscreenElement) {
+        /* the browser's own Esc: put the container back exactly */
+        closeInvestigate();
+      }
+    });
+
     DEFS.forEach(function (d, i) {
       var nodes = d[2].map(function (s) { return document.querySelector(s); }).filter(Boolean);
       if (!nodes.length) return;
@@ -159,6 +190,18 @@
       if (CASE[d[0]]) scale.appendChild(el('div', 'ct-case', CASE[d[0]]));
       item.appendChild(chip); item.appendChild(scale); item.appendChild(pin); stage.appendChild(item);
       items.push({ pin: pin, id: d[0], label: d[1], item: item, scale: scale, rot: ROTS[i % ROTS.length], h: 0, bw0: d[3], fill: d[4], ind: d[5] });
+      /* A little red chalk in the slate over the container, opposite
+         its case word. CSS shows it only on the container being
+         read, so the opening board stays uncluttered and no board
+         geometry or click target changes there. */
+      var look = el('button', 'ct-look', 'Look closer');
+      look.type = 'button';
+      look.setAttribute('aria-label', 'Look closer at ' + d[1] + ', full screen');
+      scale.appendChild(look);
+      look.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        openInvestigate(items[+item.dataset.i]);
+      });
 
       item.addEventListener('click', function (ev) {
         if (drawMode || item.classList.contains('ct-head-side') || item.classList.contains('ct-head-flow')) return;
@@ -184,26 +227,43 @@
 
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a.homelink');
-      if (a && headSide) { ev.preventDefault(); overview(); }
+      if (a && inv) { ev.preventDefault(); closeInvestigate(); overview(); }
+      else if (a && headSide) { ev.preventDefault(); overview(); }
     });
     // in-page links (nav tabs, facts pill, see last season) pick sheets
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a[href^="#"]');
       if (!a || mode === 'overview') return;
       var id = a.getAttribute('href').slice(1);
-      if (id === 'top') { ev.preventDefault(); overview(); return; }
+      if (id === 'top') {
+        ev.preventDefault(); if (inv) closeInvestigate(); overview(); return;
+      }
       var i = items.findIndex(function (x) { return x.id === id; });
-      if (i >= 0) { ev.preventDefault(); zoom(i); }
+      if (i >= 0) {
+        ev.preventDefault();
+        /* a board link read full screen still travels the board:
+           put this container back first, then let the camera go */
+        if (inv) closeInvestigate();
+        zoom(i);
+      }
     });
     stage.addEventListener('click', function (ev) {
       if (mode === 'zoomed' && ev.target === stage) overview(); // tap the bench
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && drawMode) setDrawMode(false);
+      if (ev.key === 'Escape' && inv) closeInvestigate();
+      else if (ev.key === 'Escape' && drawMode) setDrawMode(false);
       else if (ev.key === 'Escape' && mode === 'zoomed') overview();
     });
     var rt;
+    setupLens();
     addEventListener('resize', function () {
+      /* Full screen is a resize too. Never let it relayout the board
+         underneath: refit the one container, and ignore the resize
+         that simply returns the window to its old size on exit. */
+      if (inv) { sizeInvestigate(); return; }
+      if (invClosed && Date.now() - invClosed.at < 700 &&
+          innerWidth === invClosed.w && innerHeight === invClosed.h) return;
       clearTimeout(rt);
       rt = setTimeout(function () {
         var i = mode === 'zoomed' ? current : -1;
@@ -586,7 +646,7 @@
   function capturePhotos() {
     /* measured with the board at scale 1, so the camera cap never
        depends on where an animation happens to be */
-    photoBoard = [].map.call(document.querySelectorAll('#work figure img'), function (img) {
+    photoBoard = [].map.call(stage.querySelectorAll('#work figure img'), function (img) {
       var r = img.getBoundingClientRect(); return [r.width, r.height];
     });
   }
@@ -989,7 +1049,8 @@
      zoomed in, so the camera reserves no room for it at all. */
   var LABEL_PADS = { header:[0,0], lead:[70,0], work:[70,0], schedule:[70,0],
     notes:[70,0], about:[70,0], track:[70,0], 'recent-awards':[70,0],
-    'show-history':[70,0], contact:[70,0], awards:[70,0] };
+    'show-history':[70,0], contact:[70,0], awards:[70,0],
+    }; /* donate/footer/header chalk it inside: no zoom given up */
   function labelPads(x) {
     var q = LABEL_PADS[x.id] || [0,0], k = x.pos.w / x.bw0;
     return [q[0] * k, q[1] * k];
@@ -1676,6 +1737,288 @@
   }
 
   addEventListener('scroll', function () { if (headSide) sideStrings(); }, { passive: true });
+
+  /* LOOK CLOSER, FULL SCREEN 2026-12-12 (B: "add a little:
+     Investigate more to all the containers to full screen the
+     container", then picked the wording "Look closer").
+     The actual container alone on slate, as large as fits, still
+     the real DOM: years fold, lists scroll inside it, the contact
+     form and donation controls work, board links travel the board.
+     Fullscreen API where the browser allows it, the same overlay
+     filling the window where it does not. Exit or Esc puts the
+     container back into the exact camera / phone state it left --
+     same parent and place, styles, classes, scroll and hash; the
+     camera itself is never touched while it is away.
+     Standing guardrail: The Work is capped photograph by
+     photograph, so no artwork is ever shown larger than its
+     previous live normal size, full screen included. A phone
+     keeps its readable phone layout and scrolls, rather than
+     shrinking a tall container to a stamp. */
+  function sizeInvestigate() {
+    if (!inv || !invStage) return;
+    var x = inv.x, W = invStage.clientWidth, H = invStage.clientHeight;
+    if (!W || !H) return;
+    var label = x.id === 'header' ? 0 : (inv.phone ? 50 : 76);
+    var h = x.scale.offsetHeight;
+    var availW = Math.max(200, W - (inv.phone ? 20 : 40));
+    var availH = Math.max(200, H - 28);
+    var k = inv.phone ? availW / inv.layoutW
+      : Math.min(availW / inv.layoutW, availH / (h + label));
+    k = Math.min(k, inv.cap);
+    x.item.style.width = inv.layoutW + 'px';
+    x.item.style.height = h + 'px';
+    x.item.style.left = ((W - inv.layoutW * k) / 2) + 'px';
+    var top = (inv.phone ? 10 : 14) +
+      Math.max(0, (availH - (h + label) * k) / 2) + label * k;
+    x.item.style.top = top + 'px';
+    x.item.style.transform = 'scale(' + k + ')';
+    invSpacer.style.height = (top + h * k + (inv.phone ? 24 : 14)) + 'px';
+    invOverlay.dataset.look = JSON.stringify({ id: x.id,
+      scale: +k.toFixed(4), layoutW: inv.layoutW, h: h, label: label,
+      cap: inv.cap > 90 ? null : +inv.cap.toFixed(4),
+      native: document.fullscreenElement === invOverlay });
+  }
+  function openInvestigate(x) {
+    if (inv || !x || drawMode || !invOverlay) return;
+    clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
+    var phone = innerWidth <= 640, scrolls = [];
+    var layoutW = phone ? x.scale.offsetWidth : x.bw0;
+    if (!layoutW) return; /* a hidden phone card has no layout to show */
+    x.item.querySelectorAll('.sh-scroll').forEach(function (n) {
+      scrolls.push([n, n.scrollTop, n.scrollLeft]);
+    });
+    inv = { x: x, parent: x.item.parentNode, next: x.item.nextSibling,
+      itemStyle: x.item.getAttribute('style'),
+      scaleStyle: x.scale.getAttribute('style'),
+      itemClass: x.item.className, tabIndex: x.item.tabIndex,
+      scrolls: scrolls, scrollX: scrollX, scrollY: scrollY,
+      w: innerWidth, h: innerHeight, phone: phone,
+      layoutW: layoutW,
+      cap: 99, native: false, closing: false };
+    invOverlay.hidden = false;
+    /* inside the overlay, or native full screen would leave it out */
+    if (lens) invOverlay.appendChild(lens);
+    document.body.classList.add('ct-investigating');
+    invStage.appendChild(x.item);
+    x.item.classList.add('ct-inv-item');
+    x.item.classList.remove('ct-head-side', 'ct-head-flow');
+    x.item.tabIndex = -1;
+    x.item.style.position = 'absolute'; x.item.style.display = 'block';
+    x.item.style.margin = '0'; x.item.style.transform = 'none';
+    x.scale.style.width = inv.layoutW + 'px';
+    x.scale.style.transform = 'none';
+    drawHand(x, items.indexOf(x));
+    if (x.id === 'work') {
+      /* measured unscaled, capped print by print against live */
+      x.scale.querySelectorAll('#work figure img').forEach(function (img, i) {
+        var live = LIVE_PHOTOS[i], r = img.getBoundingClientRect();
+        /* bounding box, not offset: the prints sit crooked, and the
+           camera cap was measured the same way */
+        if (live && r.width && r.height)
+          inv.cap = Math.min(inv.cap, live[0] / r.width, live[1] / r.height);
+      });
+      inv.cap *= .999;
+    }
+    sizeInvestigate();
+    scrolls.forEach(function (q) { q[0].scrollTop = q[1]; q[0].scrollLeft = q[2]; });
+    invStage.scrollTop = 0; invStage.scrollLeft = 0;
+    try { invOverlay.focus({ preventScroll: true }); } catch (e) { invOverlay.focus(); }
+    try {
+      var req = invOverlay.requestFullscreen && invOverlay.requestFullscreen();
+      if (req && req.catch) req.catch(function () { sizeInvestigate(); });
+    } catch (e) { sizeInvestigate(); }
+  }
+  function closeInvestigate() {
+    if (!inv || inv.closing) return;
+    inv.closing = true;
+    var s = inv, x = s.x;
+    /* reading done full screen carries back: keep the list scroll
+       as it is now, not as it was when the container left */
+    var scrolls = [];
+    x.item.querySelectorAll('.sh-scroll').forEach(function (n) {
+      scrolls.push([n, n.scrollTop, n.scrollLeft]);
+    });
+    inv = null;
+    s.parent.insertBefore(x.item, s.next);
+    x.item.className = s.itemClass;
+    if (s.itemStyle == null) x.item.removeAttribute('style');
+    else x.item.setAttribute('style', s.itemStyle);
+    if (s.scaleStyle == null) x.scale.removeAttribute('style');
+    else x.scale.setAttribute('style', s.scaleStyle);
+    x.item.tabIndex = s.tabIndex;
+    scrolls.forEach(function (q) { q[0].scrollTop = q[1]; q[0].scrollLeft = q[2]; });
+    document.body.classList.remove('ct-investigating');
+    invOverlay.hidden = true;
+    if (lens) document.body.appendChild(lens);
+    invClosed = { at: Date.now(), w: s.w, h: s.h };
+    scrollTo({ left: s.scrollX, top: s.scrollY, behavior: 'instant' });
+    if (headSide) sideStrings();
+    var look = x.item.querySelector('.ct-look');
+    if (look) { try { look.focus({ preventScroll: true }); } catch (e) {} }
+    if (document.fullscreenElement === invOverlay && document.exitFullscreen) {
+      var out = document.exitFullscreen();
+      if (out && out.catch) out.catch(function () {});
+    }
+  }
+
+
+  /* REAL LENS 2026-12-12 (B: tiny real magnification through the
+     cursor lens only). The brass glass is the same 64px cursor,
+     its 28px glass filled with a clipped clone of the board as it
+     actually sits -- containers, red lines, header, chalk marks,
+     or the Look closer slate. No big lens and no screenshot
+     service. The clone is made lazily, once the board has settled
+     after a zoom, pan or edit; a mouse move after that changes
+     two transforms and nothing else, and the glass clips the
+     painting to a 28px circle, so it stays smooth.
+     Pointer-events are none throughout, so clicks, links, forms
+     and panning are untouched. Draw mode keeps chalk and eraser
+     with the lens off, text fields keep the text cursor, and
+     touch never gets it. Magnification is 1.8x, reduced or
+     switched off near a photograph whenever that would show the
+     artwork past its previous live normal size. */
+  function lensSignature() {
+    var head = items[0];
+    return [document.body.className.split(' ').filter(function(c){return c&&c!=='ct-lens-on';}).join(' '), mode, current, innerWidth, innerHeight,
+      Math.round(scrollX), Math.round(scrollY), stage.style.transform,
+      head ? head.item.style.transform + '|' + head.item.parentNode : '',
+      sideSvg ? sideSvg.style.display : '',
+      inv ? inv.x.id + '|' + invOverlay.dataset.look + '|' + invStage.scrollTop : '',
+      bar.offsetHeight, view.clientHeight].join('~');
+  }
+  function hideLens() {
+    if (lens) lens.hidden = true;
+    document.body.classList.remove('ct-lens-on');
+  }
+  function syncLensClone() {
+    var t0 = performance.now();
+    lensScene.innerHTML = '';
+    lensScene.style.width = innerWidth + 'px';
+    lensScene.style.height = innerHeight + 'px';
+    var roots = inv ? [invOverlay] : [bar, view];
+    if (!inv && sideSvg && sideSvg.style.display !== 'none') roots.push(sideSvg);
+    if (!inv && items[0] && items[0].item.parentNode === document.body) roots.push(items[0].item);
+    roots.forEach(function (node) {
+      if (!node) return;
+      var r = node.getBoundingClientRect(), c = node.cloneNode(true);
+      c.style.position = 'absolute'; c.style.margin = '0';
+      if (node === items[0].item && node.parentNode === document.body) {
+        /* its inline transform already places the oval in the window */
+        c.style.left = '0'; c.style.top = '0';
+      } else if (node === sideSvg || node === invOverlay) {
+        c.style.left = '0'; c.style.top = '0';
+        c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+      } else {
+        c.style.left = r.left + 'px'; c.style.top = r.top + 'px';
+        c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+      }
+      c.setAttribute('aria-hidden', 'true');
+      var nested = c.querySelector('#ctLens'); if (nested) nested.remove();
+      lensScene.appendChild(c);
+      /* the real thing, not last visit's: typed text, choices,
+         list scroll and the visitor's own chalk marks */
+      var from = node.querySelectorAll('input,textarea,select');
+      var to = c.querySelectorAll('input,textarea,select');
+      from.forEach(function (n, i) { if (to[i]) to[i].value = n.value; });
+      var fs = node.querySelectorAll('.sh-scroll,#ctInvStage');
+      var ts = c.querySelectorAll('.sh-scroll,#ctInvStage');
+      fs.forEach(function (n, i) {
+        if (ts[i]) { ts[i].scrollTop = n.scrollTop; ts[i].scrollLeft = n.scrollLeft; }
+      });
+      var fc = node.querySelectorAll('canvas'), tc = c.querySelectorAll('canvas');
+      fc.forEach(function (n, i) {
+        if (tc[i] && n.width && n.height) {
+          tc[i].width = n.width; tc[i].height = n.height;
+          try { tc[i].getContext('2d').drawImage(n, 0, 0); } catch (e) {}
+        }
+      });
+    });
+    var work = items.find(function (x) { return x.id === 'work'; });
+    lensPhotos = work ? [].map.call(
+      work.scale.querySelectorAll('#work figure img'), function (img, i) {
+        var r = img.getBoundingClientRect(), live = LIVE_PHOTOS[i];
+        return { x: r.left, y: r.top, r: r.right, b: r.bottom,
+          ratio: live ? Math.max(r.width / live[0], r.height / live[1]) : 1 };
+      }) : [];
+    lensSig = lensSignature();
+    lensClones++;
+    lensCloneMs = Math.round(performance.now() - t0);
+  }
+  function showLens() {
+    if (!lensMouse || drawMode) { hideLens(); return; }
+    var x = lensMouse[0], y = lensMouse[1], m = 1.8;
+    lensPhotos.forEach(function (q) {
+      /* 20px of warning round a print: the glass only ever reads
+         14px of board each way, so no artwork can slip in larger */
+      if (x > q.x - 20 && x < q.r + 20 && y > q.y - 20 && y < q.b + 20 && q.ratio)
+        m = Math.min(m, .999 / q.ratio);
+    });
+    if (m < 1.06) { hideLens(); return; } /* at the cap: plain glass cursor */
+    lens.hidden = false;
+    document.body.classList.add('ct-lens-on');
+    lens.style.transform = 'translate(' + (x - 24) + 'px,' + (y - 24) + 'px)';
+    lensScene.style.transform = 'translate(' + (14 - x * m) + 'px,' +
+      (14 - y * m) + 'px) scale(' + m + ')';
+    lens.dataset.lens = JSON.stringify({ x: Math.round(x), y: Math.round(y),
+      m: +m.toFixed(3), clones: lensClones, cloneMs: lensCloneMs });
+  }
+  function queueLens() {
+    if (!lensMouse) return;
+    if (lensSig === lensSignature()) { showLens(); return; }
+    hideLens();
+    clearTimeout(lensTimer);
+    var sig = lensSignature();
+    lensTimer = setTimeout(function () {
+      /* only clone a settled board: mid-zoom and mid-pan the plain
+         magnifier cursor rides along, then the glass fills again */
+      if (lensSignature() !== sig) { queueLens(); return; }
+      syncLensClone(); showLens();
+    }, 140);
+  }
+  function setupLens() {
+    lens = el('div'); lens.id = 'ctLens'; lens.hidden = true;
+    lens.setAttribute('aria-hidden', 'true');
+    var glass = el('div', 'ctLensGlass');
+    lensScene = el('div', 'ctLensScene');
+    glass.appendChild(lensScene);
+    var img = el('img', 'ctLensBrass');
+    img.src = new URL('assets/magnifier-cursor.png', chalkBase).href;
+    img.alt = '';
+    lens.appendChild(glass); lens.appendChild(img);
+    document.body.appendChild(lens);
+    var fine = matchMedia('(hover:hover) and (pointer:fine)');
+    document.addEventListener('pointermove', function (ev) {
+      if (!fine.matches || ev.pointerType !== 'mouse' || drawMode ||
+          (ev.target.closest &&
+           ev.target.closest('input,textarea,select,#ctLens'))) {
+        lensMouse = null; hideLens(); return;
+      }
+      lensMouse = [ev.clientX, ev.clientY];
+      if (!lensRaf) lensRaf = requestAnimationFrame(function () {
+        lensRaf = 0; queueLens();
+      });
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () {
+      lensMouse = null; hideLens();
+    });
+    addEventListener('blur', hideLens);
+    /* folds, donation choices, typed text and list scroll change
+       the board without moving the camera */
+    ['click', 'input', 'change', 'toggle'].forEach(function (name) {
+      document.addEventListener(name, function () {
+        lensSig = null;
+        if (lensMouse) { clearTimeout(lensTimer); lensTimer = setTimeout(queueLens, 160); }
+      }, true);
+    });
+    document.addEventListener('scroll', function (ev) {
+      if (ev.target && ev.target.classList &&
+          (ev.target.classList.contains('sh-scroll') || ev.target.id === 'ctInvStage')) {
+        lensSig = null;
+        if (lensMouse) { clearTimeout(lensTimer); lensTimer = setTimeout(queueLens, 160); }
+      }
+    }, true);
+  }
+
   function drawBar() {
     bar.innerHTML = '';
     var straight = el('a', 'ctBtn ctAlt', 'Cutting table view'); /* B final: Chalkboard / Cutting Table */
