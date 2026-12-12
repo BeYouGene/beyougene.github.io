@@ -986,7 +986,7 @@
      room -- two chalked lines in the gap between the 2027 and Work
      lines, clear of both. All labels on top of their container,
      underlined, none circled (B, same day). */
-  var LABEL_PADS = { header:[258,0], lead:[76,0], work:[76,0], schedule:[76,0],
+  var LABEL_PADS = { header:[132,0], lead:[76,0], work:[76,0], schedule:[76,0],
     notes:[76,0], about:[76,0], track:[76,0], 'recent-awards':[76,0],
     'show-history':[76,0], contact:[76,0], awards:[76,0] };
   function labelPads(x) {
@@ -1295,7 +1295,12 @@
         x:Math.min.apply(null,q.map(function(z){return z[0];})),
         y:Math.min.apply(null,q.map(function(z){return z[1];})) - yp[0],
         r:Math.max.apply(null,q.map(function(z){return z[0];})),
-        b:Math.max.apply(null,q.map(function(z){return z[1];})) + yp[1] };
+        b:Math.max.apply(null,q.map(function(z){return z[1];})) + yp[1],
+        /* the card itself, no label slate: a neighbour's "start"
+           has to be card a visitor can see and click, not the
+           empty gap its case word sits in */
+        cy:Math.min.apply(null,q.map(function(z){return z[1];})),
+        cb:Math.max.apply(null,q.map(function(z){return z[1];})) };
     });
     function overlap(hx, hy, hw, hh, camx, camy, s) {
       var pad = 5, total = 0; /* rotation/chalk breathing room */
@@ -1318,18 +1323,25 @@
     function neighbourView(camx,camy,s) {
       return neighbours.map(function (q) {
         var w=Math.max(0,Math.min(vw,camx+q.r*s)-Math.max(0,camx+q.x*s));
-        var h=Math.max(0,Math.min(vh,camy+q.b*s)-Math.max(0,camy+q.y*s));
+        var h=Math.max(0,Math.min(vh,camy+q.cb*s)-Math.max(0,camy+q.cy*s));
         return { id:q.id, w:w, h:h, area:w*h };
       });
     }
     var best = null;
-    [1, .96, .92, .88, .84].forEach(function (sizeF) {
-      if (best && best.over < 25 && best.neighboursOk) return;
+    /* Try the header a touch smaller too, and let it land anywhere
+       on the connected side -- not only near a screen corner. The
+       old search stopped at the first size that fit and rewarded
+       staying in the corner, so cards shrank to make room for a
+       header parked far away (B, 2026-12-12: "the zoom in and the
+       placement of the header need to be fixed"). Now the card's
+       size leads, then a header close to its card. */
+    [1, .94, .88, .82].forEach(function (sizeF) {
+      if (best && best.over < 25 && best.neighboursOk && best.s >= Math.min(cap, (vw-16)/bw, (vh-16)/bh) * .985) return;
       var hw = desired * sizeF, hh = hw * head.h / head.bw0;
-      var hPad = 258 * hw / head.bw0; /* PRIME SUSPECT above the loops */
+      var hPad = 132 * hw / head.bw0; /* ARTIST OF INTEREST, just over the loops */
       var bx = ux < -.35 ? m : ux > .35 ? vw - m - hw : (vw - hw) / 2;
       var by = uy < -.35 ? m + hPad : uy > .35 ? vh - m - hh : (vh - hh + hPad) / 2;
-      var shifts = [-240,-160,-80,0,80,160,240], seen = {};
+      var shifts = [-560,-480,-400,-320,-240,-170,-100,-40,0,40,100,170,240,320,400,480,560], seen = {};
       var maxS = Math.min(cap, (vw-16)/bw, (vh-16)/bh);
       shifts.forEach(function (sx) { shifts.forEach(function (sy) {
         var hx = clamp(bx + sx, m, vw - m - hw), hy = clamp(by + sy, m + hPad, vh - m - hh);
@@ -1343,14 +1355,21 @@
           [0,.2,.35,.5,.65,.8,1].forEach(function (fy) {
             var cx=xlo+(xhi-xlo)*fx, cy=ylo+(yhi-ylo)*fy;
             var vx=hx+hw/2-cx, vy=hy+hh/2-cy, vd=Math.hypot(vx,vy)||1;
-            if ((vx*ux+vy*uy)/vd < .42) return;
+            if ((vx*ux+vy*uy)/vd < .46) return;
             var camx=cx-ec[0]*s, camy=cy-ec[1]*s;
             var over=overlap(hx,hy,hw,hh,camx,camy,s)+overlap(hx,hy-hPad,338*hw/head.bw0,hPad,camx,camy,s); /* oval + actual PRIME SUSPECT word, not a full-width ghost */
             var nv=neighbourView(camx,camy,s);
             var neighboursOk=nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
             var lack=nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);
             var prefX=vw/2-ux*70, prefY=vh/2-uy*50;
-            var score=s-deviation*.00015-Math.hypot(cx-prefX,cy-prefY)*.00008;
+            /* slate gap between the focused card (label included)
+               and the header bubble: close reads connected, a
+               screen corner does not */
+            var gx=Math.max(0,Math.max(cx-bw*s/2-(hx+hw),hx-(cx+bw*s/2)));
+            var gy=Math.max(0,Math.max(cy-bh*s/2-(hy+hh),(hy-hPad)-(cy+bh*s/2)));
+            var gap=Math.hypot(gx,gy);
+            var score=s-Math.max(0,gap-55)*.00055-(desired-hw)*.0011
+              -Math.hypot(cx-prefX,cy-prefY)*.00008;
             var cand={hx:hx,hy:hy,hw:hw,hh:hh,r:{name:'searched'},s:s,cx:cx,cy:cy,
               camx:camx,camy:camy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,lack:lack};
             if (!best) { best=cand; return; }

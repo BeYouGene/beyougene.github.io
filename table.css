@@ -1173,3 +1173,14 @@ body.ct .ct-item[data-id=header] .ct-case{left:0;top:-228px;width:338px!importan
 @media (max-width:640px){
   body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px;font-size:39px}
 }
+
+/* ARTIST OF INTEREST DOWN TO THE BUBBLE 2026-12-12 (B: "bring down
+   Artist of Interest closer to the bubble"). It was chalked far up
+   in the slate gap, and the camera reserved that whole empty gap
+   above the header in every zoom. Now the word sits just over the
+   red loops, still bigger and double-underlined. */
+body.ct .ct-item[data-id=header] .ct-case{top:-120px}
+@media (max-width:640px){
+  body.ct-zoomed .ct-item.ct-head-flow{margin:104px auto 88px!important}
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-120px}
+}
