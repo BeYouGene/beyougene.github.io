@@ -1,0 +1,712 @@
+/* SAMPLE ONLY 2026-12-11: the craft table.
+   Opens zoomed out — every sheet crooked on B's bench at once.
+   Tap a sheet and it comes up to NORMAL reading size only, never
+   bigger than the live site shows it (photos are never enlarged).
+   ?straight skips all of this and reads as the plain scrolling site. */
+
+body.ct{overflow-x:hidden}
+body.ct .totopwrap{display:none}
+body.ct main.wrap{display:none} /* its sheets have been moved onto the table */
+
+/* controls, in B's hand, like chalk tags pinned under the ruler */
+#ctBar{position:sticky;top:0;z-index:80;display:flex;flex-wrap:wrap;gap:10px;
+ align-items:center;justify-content:center;padding:12px 14px 6px}
+#ctBar .ctSay{font-size:22px;color:#1d140c;-webkit-text-stroke:1px currentColor;
+ transform:rotate(-1.2deg);text-shadow:0 1px 0 rgba(243,236,219,.35)}
+#ctBar button,#ctBar a.ctBtn{font-family:inherit;font-size:18px;cursor:pointer;
+ text-decoration:none;color:#f2aabb;background-color:#3f3832;
+ background-image:linear-gradient(rgba(12,9,7,.58),rgba(12,9,7,.58)),url(assets/charcoal.jpg);
+ background-size:850px 650px;border:2.5px solid rgba(239,159,180,.55);
+ padding:3px 16px 5px;line-height:1.35;-webkit-text-stroke:.7px currentColor;
+ box-shadow:3px 4px 8px rgba(0,0,0,.65);transform:rotate(-1.6deg)}
+#ctBar .ctAlt{color:#a3c9e4;border-color:rgba(163,201,228,.55);transform:rotate(1.4deg)}
+#ctBar .ctStep{color:#a8cd84;border-color:rgba(168,205,132,.5)}
+#ctBar button:hover,#ctBar a.ctBtn:hover{color:#efe5d1}
+
+#ctStage{position:relative;margin:6px auto 40px}
+.ct-item{position:absolute;transform-origin:top left}
+.ct-scale{transform-origin:top left;position:relative}
+
+/* the sheets themselves, at their normal live width inside the scaler */
+.ct-scale>*{margin:0!important;width:100%!important;max-width:none!important}
+.ct-scale header.site{margin-top:0!important;padding-top:14px}
+.ct-scale nav.main{position:static!important;transform:none!important;width:auto!important;
+ max-width:none!important;height:auto!important;margin:14px 0 0!important;
+ padding:0 6px!important;justify-content:center;flex-wrap:wrap;pointer-events:auto!important}
+.ct-scale nav.main a{pointer-events:auto}
+
+/* chalk label on each sheet so the table can be read at a glance */
+.ct-chip{position:absolute;left:10px;top:-15px;z-index:5;pointer-events:none;
+ font-size:19px;line-height:1.25;padding:1px 13px 3px;color:#efe5d1;
+ background-color:#33291f;border:2px solid rgba(233,196,111,.65);
+ border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+ -webkit-text-stroke:.7px currentColor;transform:rotate(-2.4deg);
+ box-shadow:2px 3px 6px rgba(0,0,0,.6);white-space:nowrap}
+.ct-item:nth-child(3n) .ct-chip{color:#f2aabb;border-color:rgba(239,159,180,.65);transform:rotate(1.8deg)}
+.ct-item:nth-child(3n+1) .ct-chip{color:#79cbc7;border-color:rgba(121,203,199,.65)}
+.ct-item:nth-child(4n+2) .ct-chip{color:#a8cd84;border-color:rgba(168,205,132,.6)}
+
+/* zoomed out: sheets are for picking, not for using */
+body.ct-overview .ct-item{cursor:pointer}
+body.ct-overview .ct-scale{pointer-events:none}
+body.ct-overview .ct-item:hover .ct-chip,
+body.ct-overview .ct-item:focus-visible .ct-chip{background-color:#efe5d1;color:#2b2015}
+body.ct-overview .ct-item:focus-visible{outline:3px dashed #e9c46f;outline-offset:6px}
+
+/* zoomed in: one sheet, normal size, everything in it live */
+body.ct-zoomed .ct-chip{display:none}
+body.ct-zoomed .ct-item{display:none}
+body.ct-zoomed .ct-item.ct-on{display:block;position:relative;margin:14px auto 30px}
+
+@media (max-width:640px){
+ #ctBar .ctSay{font-size:18px;width:100%;text-align:center}
+ #ctBar button,#ctBar a.ctBtn{font-size:16px;padding:2px 12px 4px}
+ .ct-chip{font-size:16px;top:-13px}
+}
+@media (prefers-reduced-motion:reduce){
+ .ct-item{transition:none!important}
+}
+
+/* real cutter table cutout */
+body.ct{background:#211a13 radial-gradient(ellipse at 50% 30%,#3a2f22,#17120d 75%)!important}
+body.ct .ruler{display:none}
+#ctBar .ctSay{color:#efe5d1}
+#ctTable{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
+ filter:drop-shadow(0 18px 28px rgba(0,0,0,.75))}
+body.ct-zoomed #ctTable{display:none}
+.ct-item{z-index:2}
+
+@media (max-width:640px){.ct-chip{font-size:12.5px;padding:0 7px 2px;top:-10px}}
+
+#ctTop,#ctBoard{display:none}
+body.ct-zoomed #ctTop,body.ct-zoomed #ctBoard{display:none!important}
+#ctBot{display:none}
+body.ct-zoomed #ctBot{display:none!important}
+
+/* enlarged table: compact bar, minimal margin */
+#ctBar{padding:4px 10px 2px;gap:8px}
+#ctBar .ctSay{font-size:19px}
+#ctStage{margin:2px auto 4px}
+@media (max-width:640px){#ctBar .ctSay{font-size:16px}}
+
+/* CONSTRUCTION PAPER SAMPLE 2026-12-12: one charcoal paper for every
+   sheet, fibrous matte stock, hand-cut edges, different sizes/shapes. */
+#ctBar button,#ctBar a.ctBtn{color:#c99062;border-color:rgba(201,144,98,.6);
+ background-image:url(assets/construction-charcoal.jpg);background-size:420px}
+#ctBar .ctAlt,#ctBar .ctStep{color:#c9ab7d;border-color:rgba(201,171,125,.55)}
+body.ct header.site,body.ct .lead,body.ct #schedule,body.ct #work,body.ct #notes,
+body.ct #about,body.ct #track,body.ct #recent-awards,body.ct #contact,
+body.ct section.donate,body.ct footer.bygft{
+ border:0!important;border-image:none!important;background-color:#3a352f;
+ background-image:radial-gradient(ellipse at 18% 8%,rgba(239,229,209,.10),transparent 42%),
+  radial-gradient(ellipse at 92% 96%,rgba(0,0,0,.38),transparent 38%),
+  linear-gradient(112deg,rgba(255,255,255,.045),transparent 28%,transparent 76%,rgba(0,0,0,.16)),
+  url(assets/construction-charcoal.jpg);
+ background-size:auto,auto,auto,900px 900px;box-shadow:none;
+ filter:drop-shadow(5px 8px 6px rgba(0,0,0,.55)) drop-shadow(1px 2px 1px rgba(0,0,0,.7));
+ padding:28px 36px 34px}
+body.ct header.site{padding:24px 36px 20px}
+body.ct footer.bygft{padding:22px 36px 18px}
+body.ct #notes{padding:30px 34px 38px}
+body.ct #about,body.ct #contact{padding:34px 40px 40px}
+.ct-chip{color:#c99062!important;border:0;border-radius:0;background-color:#3a352f;
+ background-image:url(assets/construction-charcoal.jpg);background-size:300px;
+ clip-path:polygon(2px 3px,18% 0,42% 3px,68% 1px,88% 4px,calc(100% - 2px) 2px,100% 55%,calc(100% - 4px) calc(100% - 2px),72% calc(100% - 4px),45% 100%,20% calc(100% - 3px),3px calc(100% - 1px),0 48%);
+ filter:drop-shadow(2px 3px 3px rgba(0,0,0,.65));padding:5px 18px 7px}
+body.ct-overview .ct-item:hover .ct-chip,body.ct-overview .ct-item:focus-visible .ct-chip{background-color:#3a352f;color:#efe5d1!important}
+body.ct nav.main a{background-image:url(assets/construction-charcoal.jpg);background-size:300px}
+body.ct header.site{clip-path:polygon(3px 10px,9% 0px,21% 5px,34% 0px,48% 8px,61% 8px,74% 8px,87% 13px,calc(100% - 8px) 3px,calc(100% - 0px) 16%,calc(100% - 8px) 34%,calc(100% - 0px) 52%,calc(100% - 8px) 70%,calc(100% - 8px) 86%,calc(100% - 10px) calc(100% - 0px),87% calc(100% - 13px),74% calc(100% - 8px),61% calc(100% - 5px),48% calc(100% - 13px),34% calc(100% - 3px),21% calc(100% - 10px),9% calc(100% - 0px),5px calc(100% - 0px),0px 84%,0px 66%,13px 48%,10px 30%,0px 14%)}
+body.ct .lead{clip-path:polygon(0px 3px,9% 3px,21% 13px,34% 5px,48% 10px,61% 10px,74% 8px,87% 0px,calc(100% - 5px) 16px,calc(100% - 16px) 16%,calc(100% - 13px) 34%,calc(100% - 18px) 52%,calc(100% - 10px) 70%,calc(100% - 0px) 86%,calc(100% - 0px) calc(100% - 13px),87% calc(100% - 18px),74% calc(100% - 13px),61% calc(100% - 16px),48% calc(100% - 16px),34% calc(100% - 5px),21% calc(100% - 5px),9% calc(100% - 8px),8px calc(100% - 0px),5px 84%,13px 66%,5px 48%,5px 30%,13px 14%)}
+body.ct #work{clip-path:polygon(3px 10px,9% 10px,21% 3px,34% 5px,48% 10px,61% 8px,74% 13px,87% 10px,calc(100% - 0px) 10px,calc(100% - 0px) 16%,calc(100% - 8px) 34%,calc(100% - 5px) 52%,calc(100% - 10px) 70%,calc(100% - 3px) 86%,calc(100% - 3px) calc(100% - 13px),87% calc(100% - 8px),74% calc(100% - 10px),61% calc(100% - 10px),48% calc(100% - 8px),34% calc(100% - 8px),21% calc(100% - 13px),9% calc(100% - 3px),3px calc(100% - 13px),3px 84%,10px 66%,8px 48%,13px 30%,0px 14%)}
+body.ct #schedule{clip-path:polygon(3px 5px,9% 0px,21% 13px,34% 8px,48% 8px,61% 3px,74% 0px,87% 0px,calc(100% - 0px) 8px,calc(100% - 10px) 16%,calc(100% - 5px) 34%,calc(100% - 16px) 52%,calc(100% - 16px) 70%,calc(100% - 0px) 86%,calc(100% - 3px) calc(100% - 10px),87% calc(100% - 10px),74% calc(100% - 5px),61% calc(100% - 5px),48% calc(100% - 16px),34% calc(100% - 3px),21% calc(100% - 16px),9% calc(100% - 0px),5px calc(100% - 3px),0px 84%,16px 66%,13px 48%,16px 30%,5px 14%)}
+body.ct #notes{clip-path:polygon(20px 10px,9% 13px,21% 20px,34% 0px,48% 18px,61% 8px,74% 0px,87% 5px,calc(100% - 3px) 13px,calc(100% - 18px) 16%,calc(100% - 8px) 34%,calc(100% - 16px) 52%,calc(100% - 20px) 70%,calc(100% - 3px) 86%,calc(100% - 20px) calc(100% - 8px),87% calc(100% - 0px),74% calc(100% - 8px),61% calc(100% - 16px),48% calc(100% - 10px),34% calc(100% - 5px),21% calc(100% - 16px),9% calc(100% - 5px),3px calc(100% - 5px),20px 84%,20px 66%,18px 48%,5px 30%,5px 14%)}
+body.ct #about{clip-path:polygon(3px 18px,9% 10px,21% 0px,34% 0px,48% 5px,61% 18px,74% 13px,87% 13px,calc(100% - 0px) 10px,calc(100% - 18px) 16%,calc(100% - 8px) 34%,calc(100% - 16px) 52%,calc(100% - 3px) 70%,calc(100% - 8px) 86%,calc(100% - 10px) calc(100% - 3px),87% calc(100% - 16px),74% calc(100% - 13px),61% calc(100% - 3px),48% calc(100% - 13px),34% calc(100% - 16px),21% calc(100% - 10px),9% calc(100% - 18px),3px calc(100% - 8px),10px 84%,3px 66%,0px 48%,8px 30%,13px 14%)}
+body.ct #track{clip-path:polygon(5px 3px,9% 8px,21% 13px,34% 0px,48% 0px,61% 16px,74% 10px,87% 0px,calc(100% - 5px) 10px,calc(100% - 0px) 16%,calc(100% - 10px) 34%,calc(100% - 3px) 52%,calc(100% - 0px) 70%,calc(100% - 0px) 86%,calc(100% - 8px) calc(100% - 8px),87% calc(100% - 0px),74% calc(100% - 3px),61% calc(100% - 0px),48% calc(100% - 10px),34% calc(100% - 8px),21% calc(100% - 0px),9% calc(100% - 16px),10px calc(100% - 0px),3px 84%,13px 66%,13px 48%,10px 30%,0px 14%)}
+body.ct #recent-awards{clip-path:polygon(8px 13px,9% 16px,21% 5px,34% 8px,48% 0px,61% 3px,74% 5px,87% 8px,calc(100% - 20px) 8px,calc(100% - 16px) 16%,calc(100% - 0px) 34%,calc(100% - 18px) 52%,calc(100% - 18px) 70%,calc(100% - 18px) 86%,calc(100% - 16px) calc(100% - 18px),87% calc(100% - 8px),74% calc(100% - 16px),61% calc(100% - 3px),48% calc(100% - 18px),34% calc(100% - 8px),21% calc(100% - 0px),9% calc(100% - 10px),20px calc(100% - 16px),18px 84%,16px 66%,3px 48%,10px 30%,3px 14%)}
+body.ct #contact{clip-path:polygon(18px 13px,9% 10px,21% 5px,34% 5px,48% 0px,61% 13px,74% 18px,87% 3px,calc(100% - 13px) 0px,calc(100% - 16px) 16%,calc(100% - 5px) 34%,calc(100% - 18px) 52%,calc(100% - 16px) 70%,calc(100% - 5px) 86%,calc(100% - 5px) calc(100% - 8px),87% calc(100% - 0px),74% calc(100% - 3px),61% calc(100% - 5px),48% calc(100% - 3px),34% calc(100% - 16px),21% calc(100% - 3px),9% calc(100% - 10px),8px calc(100% - 8px),16px 84%,3px 66%,10px 48%,8px 30%,16px 14%)}
+body.ct section.donate{clip-path:polygon(0px 16px,9% 18px,21% 0px,34% 8px,48% 18px,61% 18px,74% 10px,87% 5px,calc(100% - 0px) 20px,calc(100% - 18px) 16%,calc(100% - 13px) 34%,calc(100% - 3px) 52%,calc(100% - 8px) 70%,calc(100% - 13px) 86%,calc(100% - 0px) calc(100% - 16px),87% calc(100% - 5px),74% calc(100% - 13px),61% calc(100% - 16px),48% calc(100% - 16px),34% calc(100% - 10px),21% calc(100% - 10px),9% calc(100% - 18px),5px calc(100% - 10px),13px 84%,5px 66%,18px 48%,8px 30%,18px 14%)}
+body.ct footer.bygft{clip-path:polygon(8px 10px,9% 8px,21% 8px,34% 10px,48% 10px,61% 3px,74% 3px,87% 10px,calc(100% - 8px) 13px,calc(100% - 10px) 16%,calc(100% - 3px) 34%,calc(100% - 0px) 52%,calc(100% - 8px) 70%,calc(100% - 5px) 86%,calc(100% - 3px) calc(100% - 0px),87% calc(100% - 10px),74% calc(100% - 13px),61% calc(100% - 13px),48% calc(100% - 0px),34% calc(100% - 10px),21% calc(100% - 8px),9% calc(100% - 8px),13px calc(100% - 13px),10px 84%,13px 66%,3px 48%,10px 30%,0px 14%)}
+.ct-chip{top:-22px}
+
+@media (max-width:640px){.ct-chip{font-size:11px;top:-15px;padding:3px 10px 4px}}
+
+/* DETECTIVE EVIDENCE BOARD SAMPLE 2026-12-12 */
+body.ct{background:#17120e radial-gradient(ellipse at 50% 18%,#3d2c1e,#120d09 78%)!important}
+#ctTable{position:absolute;inset:0;border-radius:5px;pointer-events:none;
+ background:linear-gradient(rgba(20,10,4,.34),rgba(20,10,4,.08) 70px,rgba(20,10,4,.08) calc(100% - 70px),rgba(20,10,4,.38)),url(assets/cork.jpg);
+ background-size:auto,512px 512px;border:34px solid transparent;border-image:url(assets/frame-wood.jpg) 42 round;
+ box-shadow:inset 0 0 0 3px rgba(35,20,10,.9),inset 0 8px 30px rgba(0,0,0,.65),0 24px 46px rgba(0,0,0,.85);
+ filter:saturate(.82) brightness(.82);box-sizing:border-box}
+#ctString{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;overflow:visible}
+body.ct-zoomed #ctTable,body.ct-zoomed #ctString{display:none}
+.ct-item{z-index:3}
+.ct-pin{position:absolute;left:86%;top:-11px;width:22px;height:22px;margin-left:-11px;border-radius:50%;z-index:12;pointer-events:none;
+ background:radial-gradient(circle at 34% 28%,#ffd7d0 0 8%,#f04a38 28%,#b81218 62%,#5f0508 100%);
+ box-shadow:3px 5px 6px rgba(0,0,0,.65),inset 0 -3px 4px rgba(0,0,0,.4)}
+body.ct-zoomed .ct-pin{display:none}
+.ct-chip{left:14px;top:-24px;color:#2a1d12!important;background:#e8dcc0;
+ background-image:linear-gradient(#b81218 0 2px,transparent 2px),repeating-linear-gradient(transparent 0 17px,rgba(90,110,130,.22) 17px 18px);
+ clip-path:none;transform:rotate(-2deg);padding:5px 14px 5px;border:1px solid #b8a67f;
+ box-shadow:2px 3px 5px rgba(0,0,0,.55);letter-spacing:.02em}
+body.ct-overview .ct-item:hover .ct-chip,body.ct-overview .ct-item:focus-visible .ct-chip{background-color:#f4ead2;color:#7d0d10!important}
+body.ct #work figure{position:relative;background:#e8dcc0;padding:7px 7px 4px;box-shadow:3px 5px 8px rgba(0,0,0,.55)}
+body.ct #work figure::before{content:"";position:absolute;left:50%;top:-8px;width:17px;height:17px;margin-left:-8px;border-radius:50%;z-index:4;
+ background:radial-gradient(circle at 34% 28%,#ffd7d0 0 8%,#f04a38 30%,#b81218 65%,#5f0508);
+ box-shadow:2px 3px 4px rgba(0,0,0,.6)}
+body.ct #work figcaption{color:#2a1d12!important}
+#ctBar .ctSay{color:#e8dcc0}
+#ctBar button,#ctBar a.ctBtn{color:#e8dcc0;border-color:rgba(200,30,30,.75)}
+@media(max-width:640px){#ctTable{border-width:18px}.ct-pin{width:15px;height:15px;margin-left:-7px;top:-8px}.ct-chip{top:-18px;left:6px}}
+
+/* EVIDENCE MATERIALS 2026-12-12: every container is a physical object —
+   sheet of paper, posted note, newspaper article, or photograph.
+   No numbered UI chips; the sections' own headings name them. */
+.ct-chip{display:none!important}
+body.ct .ct-item .ct-scale>*{background:transparent!important;background-image:none!important;
+ border:0!important;clip-path:none!important;filter:none!important;box-shadow:none!important;color:#2b2118}
+body.ct .ct-scale{color:#2b2118;box-sizing:border-box}
+body.ct .ct-scale h1,body.ct .ct-scale h2{color:#241a12;text-shadow:none}
+body.ct .ct-scale .kick{color:#8a542f}
+body.ct .ct-scale a{color:#7d3b16}
+body.ct .ct-scale .sub,body.ct .ct-scale .stats .l,body.ct .ct-scale .byg .sign .name{color:#5c4a36}
+
+/* --- sheets of paper --- */
+body.ct .ct-item[data-id=header] .ct-scale,
+body.ct .ct-item[data-id=about] .ct-scale,
+body.ct .ct-item[data-id=track] .ct-scale,
+body.ct .ct-item[data-id=contact] .ct-scale,
+body.ct .ct-item[data-id=donate] .ct-scale{
+ background-color:#e8dcc2;background-image:linear-gradient(104deg,rgba(255,252,240,.5),transparent 34%,transparent 78%,rgba(90,65,35,.14)),url(assets/ev-cream-paper.jpg);
+ background-size:auto,900px 900px;padding:34px 42px 40px;
+ box-shadow:2px 3px 2px rgba(0,0,0,.35),7px 12px 14px rgba(0,0,0,.5);
+ clip-path:polygon(1px 2px,24% 0,55% 2px,82% 0,calc(100% - 1px) 3px,100% 30%,calc(100% - 2px) 68%,100% calc(100% - 2px),74% 100%,42% calc(100% - 2px),15% 100%,2px calc(100% - 1px),0 62%,2px 28%)}
+body.ct .ct-item[data-id=header] .ct-scale{padding:26px 40px 30px}
+body.ct header.site{padding:6px 0 0!important}
+body.ct .logo .lt:nth-child(odd){color:#2b2118!important}
+body.ct .logo .lt:nth-child(even){color:#9a5c2e!important}
+body.ct .logo{text-shadow:none}
+body.ct nav.main a{background:#ded0b2 url(assets/ev-cream-paper.jpg)!important;background-size:400px!important;
+ color:#3a2a1a!important;border:1.5px solid #a98f68!important;border-radius:2px;
+ box-shadow:2px 3px 4px rgba(0,0,0,.35)}
+body.ct nav.main a[aria-current]{border-color:#a31616!important;color:#7d0d10!important}
+/* statement: lined notebook sheet, red margin */
+body.ct .ct-item[data-id=about] .ct-scale{padding:38px 40px 44px 86px;
+ background-image:linear-gradient(90deg,transparent 62px,rgba(163,22,22,.55) 62px,rgba(163,22,22,.55) 64px,transparent 64px),
+  repeating-linear-gradient(transparent 0 30px,rgba(85,105,125,.35) 30px 31px),url(assets/ev-cream-paper.jpg);
+ background-size:auto,auto,900px 900px}
+body.ct #about{padding:0!important}
+body.ct .byg .q{color:#7d3b16;border-left-color:#a31616}
+body.ct .byg .sign .motto{color:#7d0d10}
+/* track record: graph / ledger paper */
+body.ct .ct-item[data-id=track] .ct-scale{
+ background-image:repeating-linear-gradient(transparent 0 25px,rgba(85,105,125,.28) 25px 26px),
+  repeating-linear-gradient(90deg,transparent 0 25px,rgba(85,105,125,.28) 25px 26px),url(assets/ev-cream-paper.jpg);
+ background-size:auto,auto,900px 900px}
+body.ct #track,body.ct #contact,body.ct section.donate{padding:0!important}
+body.ct .stats .n{color:#7d0d10!important}
+body.ct .more a{color:#7d3b16;text-decoration:underline}
+/* contact: form sheet, write on the lines */
+body.ct .byg label{color:#5c4a36}
+body.ct .byg input,body.ct .byg textarea{background:rgba(255,252,240,.35);color:#2b2118;
+ border:0;border-bottom:2px solid rgba(70,55,38,.65);border-radius:0}
+body.ct .byg textarea{background:repeating-linear-gradient(transparent 0 30px,rgba(85,105,125,.35) 30px 31px);border-bottom:0;line-height:31px}
+body.ct .byg button,body.ct .b{background:#8a542f;color:#f3e8d2}
+body.ct .byg button:hover,body.ct .b:hover{background:#74431f;color:#f3e8d2}
+/* appreciation: cream slip of paper */
+body.ct .dnc{background:transparent;border:0;color:#2b2118;transform:none;padding:4px 6px}
+body.ct .dnc-t,body.ct .dnc-pt{color:#7d3b16}
+body.ct .dnc-ab,body.ct .dnc-ub,body.ct .dnc-cbtn,body.ct .dnc-back{background:rgba(255,252,240,.5);
+ color:#2b2118;border:1.5px solid #a98f68}
+body.ct .dnc-ab.on,body.ct .dnc-ub.on{background:#8a542f;color:#f3e8d2;border-color:#8a542f}
+body.ct .dnc-custom,body.ct .dnc-ctext{background:rgba(255,252,240,.5);color:#2b2118;border-color:#a98f68}
+body.ct .dnc-urow,body.ct .dnc-cap{color:#5c4a36}
+body.ct .dnc-addr{color:#7d3b16}
+body.ct .dnc-qr{background:#fff;box-shadow:1px 2px 5px rgba(0,0,0,.3)}
+
+/* --- posted notes --- */
+body.ct .ct-item[data-id=lead] .ct-scale{
+ background-color:#d8bc69;background-image:linear-gradient(rgba(120,92,35,.28) 0 58px,rgba(120,92,35,.06) 58px 66px,transparent 66px),
+  linear-gradient(112deg,transparent 72%,rgba(90,65,20,.18)),url(assets/ev-yellow-note.jpg);
+ background-size:auto,auto,900px 900px;padding:44px 42px 52px;
+ box-shadow:2px 3px 2px rgba(0,0,0,.3),8px 16px 16px rgba(0,0,0,.5)}
+body.ct .lead{padding:0!important;overflow:visible}
+body.ct .lead h1{text-decoration-color:#a31616}
+body.ct .lead .kick{color:#7d0d10}
+body.ct .lead .facts{color:#7d0d10;border-color:#a31616}
+body.ct .lead .facts:hover{color:#2b2118;border-color:#2b2118}
+body.ct .note{color:#7d0d10}
+/* field notes: three posted notes straight on the cork */
+body.ct .ct-item[data-id=notes] .ct-scale{background:transparent;padding:6px 4px 14px}
+body.ct #notes{padding:0!important}
+body.ct #notes .kick,body.ct #notes h2{background:#d8bc69 url(assets/ev-yellow-note.jpg);background-size:500px;
+ width:fit-content;padding:4px 22px 0 16px;transform:rotate(-2deg);color:#7d0d10;
+ box-shadow:4px 6px 8px rgba(0,0,0,.45)}
+body.ct #notes h2{padding:0 22px 8px 16px;color:#241a12;margin-bottom:20px}
+body.ct .notes{gap:24px}
+body.ct .notes div{border:0;color:#2b2118!important;padding:42px 20px 30px;min-height:190px;
+ background-color:#d8bc69;background-image:linear-gradient(rgba(120,92,35,.30) 0 34px,transparent 40px),url(assets/ev-yellow-note.jpg);
+ background-size:auto,600px;box-shadow:2px 3px 2px rgba(0,0,0,.3),7px 13px 13px rgba(0,0,0,.5);font-size:18.5px}
+body.ct .notes div:nth-child(2){background-color:#cdb276;transform:rotate(2.2deg) translateY(10px)}
+body.ct .notes div:nth-child(3){background-color:#e0c47c;transform:rotate(-1.6deg)}
+
+/* --- newspaper articles --- */
+body.ct .ct-item[data-id=schedule] .ct-scale,
+body.ct .ct-item[data-id=recent-awards] .ct-scale,
+body.ct .ct-item[data-id=footer] .ct-scale{
+ background-color:#cdc6b6;background-image:linear-gradient(100deg,rgba(255,255,248,.35),transparent 40%,rgba(80,65,45,.16)),url(assets/ev-newsprint.jpg);
+ background-size:auto,900px 900px;padding:36px 40px 42px;
+ font-family:Georgia,'Times New Roman',serif;text-transform:none;-webkit-text-stroke:0;
+ box-shadow:2px 3px 2px rgba(0,0,0,.35),7px 12px 14px rgba(0,0,0,.5);
+ clip-path:polygon(6px 8px,10% 2px,19% 9px,29% 1px,39% 7px,50% 2px,60% 10px,71% 3px,81% 8px,91% 1px,calc(100% - 5px) 9px,calc(100% - 1px) 14%,calc(100% - 9px) 27%,100% 41%,calc(100% - 6px) 56%,calc(100% - 1px) 71%,calc(100% - 10px) 85%,calc(100% - 4px) calc(100% - 7px),89% calc(100% - 1px),79% calc(100% - 9px),68% 100%,57% calc(100% - 6px),46% calc(100% - 1px),35% calc(100% - 10px),24% calc(100% - 2px),14% calc(100% - 8px),5px 100%,1px 84%,9px 69%,0 54%,7px 39%,2px 24%)}
+body.ct #schedule,body.ct #recent-awards{padding:0!important}
+body.ct .ct-item[data-id=schedule] .kick,body.ct .ct-item[data-id=recent-awards] .kick{
+ font-family:Georgia,serif;color:#3d362c;font-size:15px;letter-spacing:.34em;text-transform:uppercase;
+ -webkit-text-stroke:0;transform:none;text-align:center;border-top:3px double #3d362c;
+ border-bottom:1px solid #3d362c;padding:5px 0 4px;margin-bottom:12px;filter:none}
+body.ct .ct-item[data-id=schedule] h2,body.ct .ct-item[data-id=recent-awards] h2{
+ font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#1e1a15;text-align:center;
+ text-transform:uppercase;-webkit-text-stroke:0;filter:none;font-size:36px;letter-spacing:.01em;
+ border-bottom:3px double #3d362c;padding-bottom:10px;margin-bottom:12px}
+body.ct #schedule p,body.ct #recent-awards p{font-size:16.5px;line-height:1.5;color:#2e2921}
+body.ct ul.shows{gap:0 40px}
+body.ct ul.shows li{transform:none!important;border-bottom:1px solid rgba(61,54,44,.4);padding:7px 0}
+body.ct ul.shows .d{color:#1e1a15!important;font-weight:700;font-size:14.5px;text-transform:uppercase;-webkit-text-stroke:0;flex-basis:82px}
+body.ct ul.shows .v b{font-size:16px;font-weight:700;color:#1e1a15;-webkit-text-stroke:0}
+body.ct ul.shows .v span{font-size:14.5px;color:#4a4236;font-style:italic}
+body.ct .legend{color:#4a4236;-webkit-text-stroke:0;font-size:14.5px;font-style:italic;filter:none}
+body.ct ul.awl{font-size:16.5px;line-height:1.5}
+body.ct ul.awl li{border-bottom:1px solid rgba(61,54,44,.4)}
+body.ct ul.awl b{color:#1e1a15;font-weight:700;-webkit-text-stroke:0}
+body.ct #recent-awards .more a{color:#3d362c;font-style:italic}
+/* footer: torn newsprint strip */
+body.ct .ct-item[data-id=footer] .ct-scale{padding:30px 44px 34px}
+body.ct footer.bygft{padding:0!important;filter:none}
+body.ct footer.bygft p{font-size:15.5px;line-height:1.55;color:#2e2921;-webkit-text-stroke:0}
+body.ct footer.bygft a{color:#1e1a15;font-weight:700}
+
+/* --- photographs: prints pinned straight to the cork, no card --- */
+body.ct .ct-item[data-id=work] .ct-scale{background:transparent;padding:4px 6px 16px}
+body.ct #work{padding:0!important}
+body.ct #work .kick{background:#e8dcc2 url(assets/ev-cream-paper.jpg);background-size:400px;width:fit-content;
+ padding:5px 24px 7px 16px;color:#2b2118;transform:rotate(-2.4deg);font-size:23px;
+ box-shadow:3px 5px 7px rgba(0,0,0,.5);margin:0 0 8px 14px}
+body.ct .work{gap:26px 22px;margin-top:22px}
+body.ct #work figure{background:linear-gradient(105deg,#fbf7ec,#e9e1cf 82%);padding:11px 11px 6px;
+ box-shadow:2px 3px 2px rgba(0,0,0,.35),7px 12px 14px rgba(0,0,0,.55)}
+body.ct #work figure img{border:1px solid rgba(40,30,20,.35);box-shadow:none}
+body.ct #work figcaption{color:#3a2a1a!important;padding:8px 0 10px;font-size:18px}
+
+/* pins sit on the objects themselves */
+body.ct .ct-item[data-id=work] .ct-pin{left:15%;top:2px}
+body.ct .ct-item[data-id=notes] .ct-pin{left:24%;top:0}
+body.ct .ct-item[data-id=lead] .ct-pin{left:50%}
+body.ct .ct-item[data-id=about] .ct-pin{left:50%}
+body.ct .ct-item[data-id=footer] .ct-pin{left:8%}
+
+/* ink on paper: beat the live ID rules that set cream-on-charcoal */
+body.ct #lead,body.ct #work,body.ct #schedule,body.ct #notes,body.ct #about,
+body.ct #track,body.ct #recent-awards,body.ct #contact,body.ct section.donate,
+body.ct footer.bygft,body.ct header.site{color:#2b2118}
+body.ct #work h2,body.ct #notes h2,body.ct #track h2,body.ct #contact h2{color:#241a12}
+body.ct #work .kick{color:#2b2118;position:relative;z-index:5}
+body.ct #notes .kick{color:#7d0d10}
+body.ct #track .kick{color:#8a542f}
+body.ct .ct-scale a.b{color:#f3e8d2}
+body.ct .work{margin-top:30px}
+body.ct .ct-item[data-id=work] .ct-pin{left:34%;top:0}
+body.ct .ct-item[data-id=notes] .ct-pin{left:5%;top:-4px}
+body.ct ul.awl li{color:#2e2921}
+body.ct .more{color:#2b2118}
+body.ct .ct-item[data-id=work] .ct-pin{left:20%;top:2px}
+
+/* CHALKBOARD SAMPLE 2026-12-12: slate board, containers drawn in white
+   chalk, red chalk lines instead of string/pins, photos taped on. */
+body.ct{background:#191411 url(assets/chalkboard-slate.jpg)!important;background-size:900px!important}
+#ctTable{background:linear-gradient(rgba(8,14,13,.34),transparent 90px,transparent calc(100% - 90px),rgba(8,14,13,.4)),
+ radial-gradient(ellipse at 50% 42%,rgba(220,235,225,.07),transparent 65%),url(assets/chalkboard-slate.jpg);
+ background-size:auto,auto,980px 735px;border:34px solid transparent;border-bottom-width:48px;
+ border-image:url(assets/frame-wood.jpg) 42 round;filter:none;
+ box-shadow:inset 0 0 0 3px rgba(20,14,8,.95),inset 0 10px 42px rgba(0,0,0,.72),0 24px 46px rgba(0,0,0,.85)}
+#ctTable::after{content:"";position:absolute;left:4%;right:4%;bottom:-39px;height:13px;
+ background:linear-gradient(#6d5136,#3c2a1a 55%,#241710);box-shadow:0 7px 10px rgba(0,0,0,.7),inset 0 2px 2px rgba(240,220,190,.35)}
+#ctString{z-index:7}
+.ct-pin{width:12px;height:12px;margin:-6px 0 0 -6px;background:transparent!important;box-shadow:none!important;top:4px}
+#ctBar .ctSay{color:#eef0e8;text-shadow:0 0 3px rgba(255,255,255,.35)}
+#ctBar button,#ctBar a.ctBtn{color:#eef0e8!important;background:transparent!important;background-image:none!important;
+ border:2.5px solid rgba(238,240,232,.8)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px;box-shadow:none}
+#ctBar .ctAlt{color:#ff9a86!important;border-color:rgba(224,82,64,.85)!important}
+
+/* every text container: nothing but chalk on slate */
+body.ct .ct-item .ct-scale{background:transparent!important;background-image:none!important;background-color:transparent!important;
+ clip-path:none!important;box-shadow:none!important;filter:none!important;color:#e8ebe2!important;
+ font-family:'Coming Soon',cursive!important;text-transform:uppercase;padding:40px 44px 46px!important;position:relative}
+body.ct .ct-item[data-id=header] .ct-scale{padding:32px 42px 38px!important}
+body.ct .ct-item[data-id=about] .ct-scale{padding:42px 44px 48px!important}
+body.ct .ct-item[data-id=work] .ct-scale{padding:36px 38px 44px!important}
+body.ct .ct-item[data-id=footer] .ct-scale{padding:36px 44px 40px!important}
+body.ct .ct-scale::before,body.ct .ct-scale::after{content:"";position:absolute;pointer-events:none;z-index:1;
+ border:5px solid rgba(240,243,236,.92);filter:url(#chalkEdge);
+ border-radius:18px 4px 22px 5px/5px 24px 4px 18px}
+body.ct .ct-scale::before{inset:4px 6px 8px 3px;transform:rotate(.18deg)}
+body.ct .ct-scale::after{inset:9px 2px 3px 9px;border-width:2.5px;border-color:rgba(240,243,236,.38);transform:rotate(-.22deg)}
+body.ct .ct-item[data-id=lead] .ct-scale::before{border-radius:5px 26px 6px 20px/22px 5px 18px 6px;transform:rotate(-.3deg)}
+body.ct .ct-item[data-id=schedule] .ct-scale::before{border-radius:24px 5px 8px 26px/6px 20px 24px 5px}
+body.ct .ct-item[data-id=about] .ct-scale::before{border-radius:8px 20px 28px 6px/24px 7px 6px 26px;transform:rotate(.28deg)}
+body.ct .ct-item[data-id=track] .ct-scale::before{border-style:solid;border-width:6px 4px 5px 7px}
+body.ct .ct-item[data-id=contact] .ct-scale::before{border-radius:28px 7px 20px 5px/6px 26px 7px 22px}
+body.ct .ct-item[data-id=donate] .ct-scale::before{border-radius:6px 24px 7px 28px/26px 6px 22px 8px}
+body.ct .ct-item[data-id=notes] .ct-scale::after,body.ct .ct-item[data-id=footer] .ct-scale::after{display:none}
+
+/* white chalk writing */
+body.ct .ct-scale,body.ct .ct-scale h1,body.ct .ct-scale h2,body.ct #lead,body.ct #work,body.ct #schedule,
+body.ct #notes,body.ct #about,body.ct #track,body.ct #recent-awards,body.ct #contact,body.ct section.donate,
+body.ct footer.bygft,body.ct header.site{color:#e8ebe2!important;font-family:'Coming Soon',cursive!important}
+body.ct .ct-scale h1,body.ct .ct-scale h2{color:#f4f6ef!important;text-shadow:0 0 2px rgba(255,255,255,.45),1px 1px 0 rgba(255,255,255,.18)!important;
+ font-family:'Coming Soon',cursive!important;font-weight:400!important;text-align:left!important;letter-spacing:0!important;
+ border:0!important;filter:url(#wear)}
+body.ct .ct-scale h1{text-decoration:underline wavy rgba(240,243,236,.75) 3px!important}
+body.ct .ct-item[data-id=schedule] h2,body.ct .ct-item[data-id=recent-awards] h2{font-size:38px!important;padding-bottom:0!important;margin-bottom:4px!important}
+body.ct .ct-scale .kick{color:rgba(238,240,232,.78)!important;background:transparent!important;background-image:none!important;
+ box-shadow:none!important;font-family:'Coming Soon',cursive!important;font-size:20px!important;letter-spacing:0!important;
+ text-align:left!important;border:0!important;padding:0!important;margin:0 0 5px!important;transform:rotate(-1.2deg)!important;width:auto!important}
+body.ct .ct-scale a{color:#f0f2ea!important}
+body.ct .ct-scale p,body.ct .ct-scale li,body.ct .ct-scale .sub,body.ct .ct-scale .stats .l,
+body.ct .ct-scale .byg .sign .name,body.ct .legend,body.ct .more,body.ct footer.bygft p{color:rgba(232,235,226,.92)!important;
+ font-family:'Coming Soon',cursive!important}
+body.ct #schedule p,body.ct #recent-awards p{font-size:17.5px!important;line-height:1.6!important}
+body.ct footer.bygft p{font-size:17.5px!important}
+body.ct .logo .lt{color:#f4f6ef!important}
+body.ct .logo{text-shadow:0 0 3px rgba(255,255,255,.4)}
+body.ct nav.main a{background:transparent!important;background-image:none!important;color:#eef0e8!important;
+ border:2.5px solid rgba(238,240,232,.72)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px;box-shadow:none!important}
+body.ct nav.main a[aria-current]{border-color:#fff!important;color:#fff!important}
+body.ct .lead .facts{color:#eef0e8!important;border-color:rgba(238,240,232,.8)!important;background:transparent}
+body.ct .b,body.ct .byg button{background:transparent!important;color:#f4f6ef!important;
+ border:3px solid rgba(240,243,236,.85)!important;box-shadow:none!important}
+body.ct .note{color:rgba(238,240,232,.85)!important}
+body.ct ul.shows li,body.ct ul.awl li{border-bottom:2px dashed rgba(238,240,232,.38)!important}
+body.ct ul.shows .d{color:#f0f2ea!important;font-family:'Coming Soon',cursive!important;font-size:17px!important;font-weight:400!important;flex-basis:92px!important}
+body.ct ul.shows .v b,body.ct ul.awl b{color:#f4f6ef!important;font-family:'Coming Soon',cursive!important;font-weight:400!important;font-size:17px!important}
+body.ct ul.shows .v span{color:rgba(232,235,226,.72)!important;font-family:'Coming Soon',cursive!important;font-style:normal!important;font-size:16px!important}
+body.ct ul.awl{font-size:17px!important}
+body.ct .legend{font-style:normal!important;font-size:17px!important}
+body.ct #notes h2{background:transparent!important;box-shadow:none!important;padding:0!important;width:auto!important;transform:none!important}
+body.ct .notes div{background:transparent!important;background-image:none!important;color:#e8ebe2!important;
+ border:3px solid rgba(238,240,232,.68)!important;border-radius:16px 4px 20px 5px/5px 18px 4px 16px;
+ box-shadow:none!important;padding:20px 18px!important;min-height:0!important;filter:url(#wearsoft)}
+body.ct .byg .q{color:#f4f6ef!important;border-left:4px solid rgba(240,243,236,.75)!important}
+body.ct .byg .sign .motto{color:#f0f2ea!important}
+body.ct .stats .n{color:#f4f6ef!important;text-shadow:0 0 3px rgba(255,255,255,.4)}
+body.ct .more a{color:#f0f2ea!important;text-decoration:underline wavy rgba(240,243,236,.6) 2px}
+body.ct .byg label{color:rgba(238,240,232,.85)!important}
+body.ct .byg input,body.ct .byg textarea{background:rgba(255,255,255,.035)!important;color:#f4f6ef!important;
+ border:0!important;border-bottom:3px solid rgba(238,240,232,.65)!important;border-radius:0!important}
+body.ct .byg textarea{background:repeating-linear-gradient(transparent 0 30px,rgba(238,240,232,.28) 30px 32px)!important}
+
+/* appreciation in chalk; QR stays a white slip so it scans */
+body.ct .dnc{color:#e8ebe2!important;background:transparent!important;border:0!important}
+body.ct .dnc-t,body.ct .dnc-pt,body.ct .dnc-addr{color:#f0f2ea!important}
+body.ct .dnc-ab,body.ct .dnc-ub,body.ct .dnc-cbtn,body.ct .dnc-back,body.ct .dnc-custom,body.ct .dnc-ctext{
+ background:transparent!important;color:#eef0e8!important;border:2.5px solid rgba(238,240,232,.65)!important}
+body.ct .dnc-ab.on,body.ct .dnc-ub.on{background:rgba(238,240,232,.9)!important;color:#26302c!important}
+body.ct .dnc-urow,body.ct .dnc-cap{color:rgba(232,235,226,.78)!important}
+body.ct .dnc-qr{background:#fff!important;padding:12px;box-shadow:4px 7px 12px rgba(0,0,0,.55);position:relative}
+
+/* photographs: real prints, aged translucent tape, no pins */
+body.ct #work .kick{font-size:23px!important;margin:0 0 6px 8px!important}
+body.ct #work figure{background:linear-gradient(105deg,#fbf7ec,#e7dfcc 84%)!important;padding:11px 11px 6px;
+ box-shadow:3px 4px 3px rgba(0,0,0,.4),9px 15px 17px rgba(0,0,0,.58)!important;overflow:visible}
+body.ct #work figure::before{content:"";position:absolute;left:50%;top:-17px;width:104px;height:32px;margin-left:-52px;z-index:6;
+ border-radius:1px;transform:rotate(-4deg);opacity:.9;
+ background:linear-gradient(96deg,rgba(214,190,145,.52),rgba(232,214,172,.78) 28%,rgba(205,178,128,.58) 62%,rgba(226,204,160,.72)),
+  repeating-linear-gradient(90deg,rgba(255,250,230,.16) 0 3px,transparent 3px 7px);
+ box-shadow:0 2px 4px rgba(0,0,0,.28),inset 0 0 8px rgba(120,92,50,.28);
+ clip-path:polygon(2% 12%,7% 0,94% 5%,100% 18%,97% 88%,92% 100%,5% 95%,0 82%)}
+body.ct #work figure:nth-child(even)::before{transform:rotate(5deg);width:88px;margin-left:-44px}
+body.ct #work figure:nth-child(3n)::after{content:"";position:absolute;right:-24px;bottom:-10px;width:82px;height:27px;z-index:6;
+ transform:rotate(-38deg);opacity:.85;
+ background:linear-gradient(96deg,rgba(210,185,140,.5),rgba(230,212,170,.75) 45%,rgba(202,174,124,.58));
+ box-shadow:0 2px 4px rgba(0,0,0,.28);clip-path:polygon(3% 10%,96% 0,100% 85%,6% 100%,0 80%)}
+body.ct #work figcaption{color:#3a2f22!important}
+
+/* red chalk anchors sit on container corners/edges */
+body.ct .ct-item .ct-pin{left:97%;top:6px}
+body.ct .ct-item[data-id=lead] .ct-pin{left:3%;top:6px}
+body.ct .ct-item[data-id=work] .ct-pin{left:97%;top:8px}
+body.ct .ct-item[data-id=schedule] .ct-pin{left:97%;top:10px}
+body.ct .ct-item[data-id=notes] .ct-pin{left:4%;top:6px}
+body.ct .ct-item[data-id=about] .ct-pin{left:96%;top:8px}
+body.ct .ct-item[data-id=track] .ct-pin{left:4%;top:8px}
+body.ct .ct-item[data-id=recent-awards] .ct-pin{left:97%;top:8px}
+body.ct .ct-item[data-id=contact] .ct-pin{left:4%;top:8px}
+body.ct .ct-item[data-id=donate] .ct-pin{left:96%;top:8px}
+body.ct .ct-item[data-id=footer] .ct-pin{left:4%;top:8px}
+body.ct-zoomed .ct-scale{margin-top:10px}
+@media(max-width:640px){#ctTable{border-width:18px;border-bottom-width:28px}#ctTable::after{bottom:-24px;height:9px}}
+body.ct .logo .lt:nth-child(n){color:#f4f6ef!important}
+body.ct .logo{opacity:1;filter:url(#wearsoft)}
+body.ct .ct-item .ct-scale,body.ct .ct-item .ct-scale *{text-transform:uppercase!important}
+body.ct .ct-scale .logo,body.ct .ct-scale .logo *,body.ct .ct-scale input,body.ct .ct-scale textarea,
+body.ct .ct-scale .dnc-addr,body.ct .ct-scale .dnc-ctext{text-transform:none!important}
+body.ct .dnc-qr{width:204px;height:204px;box-sizing:border-box}
+
+/* B's own handwriting for all chalk writing. Live style.css defines
+   'Coming Soon' from assets/B-Eugene-Hand.woff2 (his font, old family name). */
+body.ct,body.ct #ctBar,body.ct #ctBar *,body.ct .ct-scale,body.ct .ct-scale *,
+body.ct button,body.ct input,body.ct textarea,body.ct select{
+ font-family:'Coming Soon',cursive!important}
+
+/* COLORED CHALK 2026-12-12 (B: "use different color chalk, doesn't need
+   to be all white"). One dusty stick per container, a second stick for
+   its small marks. Toned-down classroom chalk only -- copper, mustard,
+   cream, dusty blue, sage, rust; no pink, no pastel, no neon. Body
+   writing stays warm white with a little of the section's chalk rubbed
+   in, so it reads. Red connection lines stay red (table.js). */
+body.ct .ct-item{--chalk:#e6d9bd;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=header]{--chalk:#da9664;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=lead]{--chalk:#dbc06d;--chalk2:#da9664}
+body.ct .ct-item[data-id=work]{--chalk:#e6d9bd;--chalk2:#a3b78e}
+body.ct .ct-item[data-id=schedule]{--chalk:#93b4c2;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=notes]{--chalk:#a3b78e;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=about]{--chalk:#8fb0a4;--chalk2:#da9664}
+body.ct .ct-item[data-id=track]{--chalk:#93b4c2;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=recent-awards]{--chalk:#d08a6d;--chalk2:#dbc06d}
+body.ct .ct-item[data-id=contact]{--chalk:#da9664;--chalk2:#93b4c2}
+body.ct .ct-item[data-id=donate]{--chalk:#d8b364;--chalk2:#a3b78e}
+body.ct .ct-item[data-id=footer]{--chalk:#a9b18f;--chalk2:#dbc06d}
+
+/* outlines drawn with the section's stick */
+body.ct .ct-item .ct-scale::before{border-color:color-mix(in srgb,var(--chalk) 92%,transparent)}
+body.ct .ct-item .ct-scale::after{border-color:color-mix(in srgb,var(--chalk) 40%,transparent)}
+
+/* headings in the stick, kickers in the second stick */
+body.ct .ct-item .ct-scale h1,body.ct .ct-item .ct-scale h2{color:var(--chalk)!important;
+ text-shadow:0 0 2px color-mix(in srgb,var(--chalk) 50%,transparent),1px 1px 0 color-mix(in srgb,var(--chalk) 20%,transparent)!important}
+body.ct .ct-item .ct-scale h1{text-decoration:underline wavy color-mix(in srgb,var(--chalk2) 85%,transparent) 3px!important}
+body.ct .ct-item .ct-scale .kick{color:var(--chalk2)!important}
+
+/* body writing: warm white, lightly tinted by the section's chalk */
+body.ct .ct-item .ct-scale,body.ct .ct-item .ct-scale p,body.ct .ct-item .ct-scale li,
+body.ct .ct-item .ct-scale .sub,body.ct .ct-item .ct-scale .stats .l,
+body.ct .ct-item .ct-scale .byg .sign .name,body.ct .ct-item .legend,body.ct .ct-item .more,
+body.ct .ct-item footer.bygft p,body.ct .ct-item .notes div,body.ct .ct-item .dnc,
+body.ct .ct-item ul.shows .v b,body.ct .ct-item ul.awl li{
+ color:color-mix(in srgb,var(--chalk) 34%,#ece9df)!important}
+body.ct .ct-item ul.shows .v span,body.ct .ct-item .dnc-urow,body.ct .ct-item .dnc-cap{
+ color:color-mix(in srgb,var(--chalk) 42%,#c9c6ba)!important}
+body.ct .ct-item .ct-scale a{color:var(--chalk)!important}
+body.ct .ct-item .more a{color:var(--chalk2)!important;
+ text-decoration:underline wavy color-mix(in srgb,var(--chalk2) 65%,transparent) 2px}
+
+/* logo letters: the whole box, one dusty stick at a time */
+body.ct .logo .lt:nth-child(1){color:#da9664!important}
+body.ct .logo .lt:nth-child(2){color:#dbc06d!important}
+body.ct .logo .lt:nth-child(3){color:#a3b78e!important}
+body.ct .logo .lt:nth-child(4){color:#93b4c2!important}
+body.ct .logo .lt:nth-child(5){color:#e6d9bd!important}
+body.ct .logo .lt:nth-child(6){color:#d08a6d!important}
+body.ct .logo .lt:nth-child(7){color:#8fb0a4!important}
+body.ct .logo .lt:nth-child(8){color:#dbc06d!important}
+body.ct .logo .lt:nth-child(9){color:#da9664!important}
+body.ct .logo{text-shadow:0 0 3px rgba(230,217,189,.28)}
+
+/* nav tags, each circled in its own chalk */
+body.ct nav.main a:nth-child(1){color:#e6d9bd!important;border-color:rgba(230,217,189,.8)!important}
+body.ct nav.main a:nth-child(2){color:#93b4c2!important;border-color:rgba(147,180,194,.8)!important}
+body.ct nav.main a:nth-child(3){color:#8fb0a4!important;border-color:rgba(143,176,164,.8)!important}
+body.ct nav.main a:nth-child(4){color:#da9664!important;border-color:rgba(218,150,100,.85)!important}
+body.ct nav.main a:nth-child(5){color:#dbc06d!important;border-color:rgba(219,192,109,.85)!important}
+
+/* small marks */
+body.ct .ct-item .lead .facts{color:var(--chalk2)!important;
+ border-color:color-mix(in srgb,var(--chalk2) 85%,transparent)!important}
+body.ct .ct-item .b,body.ct .ct-item .byg button{color:var(--chalk)!important;
+ border-color:color-mix(in srgb,var(--chalk) 88%,transparent)!important}
+body.ct .ct-item .note{color:var(--chalk2)!important}
+body.ct .ct-item ul.shows li,body.ct .ct-item ul.awl li{
+ border-bottom:2px dashed color-mix(in srgb,var(--chalk) 42%,transparent)!important}
+body.ct .ct-item ul.shows .d,body.ct .ct-item ul.awl b{color:var(--chalk2)!important}
+body.ct .ct-item .byg .q{color:var(--chalk)!important;
+ border-left:4px solid color-mix(in srgb,var(--chalk2) 85%,transparent)!important}
+body.ct .ct-item .byg .sign .motto{color:var(--chalk2)!important}
+body.ct .ct-item .byg label{color:var(--chalk)!important}
+body.ct .ct-item .byg input,body.ct .ct-item .byg textarea{color:#f0ecdf!important;
+ border-bottom:3px solid color-mix(in srgb,var(--chalk) 70%,transparent)!important}
+body.ct .ct-item .byg textarea{
+ background:repeating-linear-gradient(transparent 0 30px,color-mix(in srgb,var(--chalk) 32%,transparent) 30px 32px)!important}
+
+/* field notes: three boxes, three sticks */
+body.ct .ct-item .notes div{border-color:color-mix(in srgb,var(--chalk) 75%,transparent)!important}
+body.ct .ct-item .notes div:nth-child(2){border-color:rgba(219,192,109,.78)!important;
+ color:color-mix(in srgb,#dbc06d 24%,#ece9df)!important}
+body.ct .ct-item .notes div:nth-child(3){border-color:rgba(147,180,194,.78)!important;
+ color:color-mix(in srgb,#93b4c2 24%,#ece9df)!important}
+
+/* track record numbers, one stick each */
+body.ct .ct-item .stats .n{color:#dbc06d!important;text-shadow:0 0 3px rgba(219,192,109,.4)}
+body.ct .ct-item .stats>div:nth-child(2) .n{color:#da9664!important;text-shadow:0 0 3px rgba(218,150,100,.4)}
+body.ct .ct-item .stats>div:nth-child(3) .n{color:#a3b78e!important;text-shadow:0 0 3px rgba(163,183,142,.4)}
+
+/* appreciation in gold chalk; QR slip stays white */
+body.ct .ct-item .dnc-t{color:var(--chalk)!important}
+body.ct .ct-item .dnc-pt,body.ct .ct-item .dnc-addr{color:var(--chalk2)!important}
+body.ct .ct-item .dnc-ab,body.ct .ct-item .dnc-ub,body.ct .ct-item .dnc-cbtn,
+body.ct .ct-item .dnc-back,body.ct .ct-item .dnc-custom,body.ct .ct-item .dnc-ctext{
+ color:color-mix(in srgb,var(--chalk) 30%,#ece9df)!important;
+ border-color:color-mix(in srgb,var(--chalk) 72%,transparent)!important}
+body.ct .ct-item .dnc-ab.on,body.ct .ct-item .dnc-ub.on{
+ background:color-mix(in srgb,var(--chalk) 92%,transparent)!important;color:#26302c!important}
+
+/* bar in cream chalk; the straight tag keeps its red */
+#ctBar .ctSay{color:#e6d9bd}
+#ctBar button,#ctBar a.ctBtn{color:#93b4c2!important;border-color:rgba(147,180,194,.8)!important}
+#ctBar a.ctAlt,#ctBar button.ctAlt{color:#ff9a86!important;border-color:rgba(224,82,64,.85)!important}
+
+/* CENTER HUB 2026-12-12: the header is the middle of the board and
+   every red line ends on it, so its chalk is struck heavier than the
+   rest, over a rubbed-in smudge. Layout itself is in table.js. */
+body.ct .ct-item[data-id=header] .ct-scale{
+ background-image:radial-gradient(ellipse at 50% 50%,rgba(230,217,189,.10),rgba(230,217,189,.035) 62%,transparent 78%)!important}
+body.ct .ct-item[data-id=header] .ct-scale::before{border-width:8px}
+body.ct .ct-item[data-id=header] .ct-scale::after{border-width:3.5px;
+ border-color:color-mix(in srgb,var(--chalk) 62%,transparent)}
+
+/* HAND-DRAWN CONTAINERS 2026-12-12: the CSS rectangle borders are gone.
+   Every container outline is SVG chalk strokes drawn in table.js
+   (drawHand) — bowed, tilted, overshot or stopped short, retraced. */
+body.ct .ct-scale::before,body.ct .ct-scale::after{display:none!important}
+body.ct .ct-hand{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
+body.ct .notes div,body.ct nav.main a,body.ct .lead .facts{border-color:transparent!important}
+/* room for the hand underline under each heading */
+body.ct .ct-scale h2{margin-bottom:24px!important}
+body.ct .ct-scale .dnc-t{margin-bottom:20px!important}
+body.ct .ct-item[data-id=schedule] h2,body.ct .ct-item[data-id=recent-awards] h2{margin-bottom:26px!important}
+
+/* ROUND CONTAINERS 2026-12-12 (B: "don't need chalk around the
+   photos, some of the containers can be round as well"). The ovals
+   and cloud are drawn in table.js; these paddings keep the writing
+   inside the curve. Overview sheets are at their full base width, so
+   fixed padding there; tapped-up sheets change width, so percentages. */
+body.ct-overview .ct-item[data-id=header] .ct-scale{padding:20px 128px 72px!important}
+body.ct-overview .ct-item[data-id=lead] .ct-scale{padding:76px 100px 82px!important}
+body.ct-overview .ct-item[data-id=notes] .ct-scale{padding:58px 62px 64px!important}
+body.ct-overview .ct-item[data-id=track] .ct-scale{padding:72px 100px 78px!important}
+body.ct-zoomed .ct-item[data-id=header] .ct-scale{padding:9% 15% 10%!important}
+body.ct-zoomed .ct-item[data-id=lead] .ct-scale{padding:10% 15% 11%!important}
+body.ct-zoomed .ct-item[data-id=notes] .ct-scale{padding:7.5% 8% 8%!important}
+body.ct-zoomed .ct-item[data-id=track] .ct-scale{padding:9.5% 14.5% 10%!important}
+/* writing sits in the middle of a round container */
+body.ct .ct-item[data-id=header] header.site{text-align:center}
+body.ct .ct-item[data-id=lead] .lead,
+body.ct .ct-item[data-id=track] #track,
+body.ct .ct-item[data-id=notes] #notes{text-align:center}
+body.ct .ct-item[data-id=lead] .kick,
+body.ct .ct-item[data-id=track] .kick,
+body.ct .ct-item[data-id=notes] .kick{text-align:center!important}
+body.ct .ct-item[data-id=notes] .notes div{text-align:left}
+body.ct .ct-item[data-id=track] h2,body.ct .ct-item[data-id=notes] h2{text-align:center!important}
+body.ct .ct-item[data-id=track] .stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:16px!important}
+
+/* RADIAL HUB: spokes over the slate; a gap between subtitle and nav for the knot */
+body.ct #ctString{z-index:7!important}
+body.ct .ct-item{z-index:3}
+body.ct-overview .ct-item[data-id=header] nav.main{margin-top:90px!important}
+
+/* FIELD NOTES BOX + LINES STOP AT THE BORDER 2026-12-12 (B: "i don't
+   like how the field notes container is drawn, the string lines
+   should stop at the centers boarder"). Cloud gone: normal hand box,
+   normal padding and left-aligned writing like the other boxes. The
+   gap left inside the header for the old central knot goes too. */
+body.ct .ct-item[data-id=notes] .ct-scale{padding:40px 44px 46px!important}
+body.ct .ct-item[data-id=notes] #notes{text-align:left}
+body.ct .ct-item[data-id=notes] .kick{text-align:left!important}
+body.ct .ct-item[data-id=notes] h2{text-align:left!important}
+body.ct-overview .ct-item[data-id=header] nav.main{margin-top:14px!important}
+
+/* LATEST HONORS OVAL 2026-12-12 (B: "turn latest honors into a
+   oval"). Padding keeps the award lines inside the curve. */
+body.ct-overview .ct-item[data-id=recent-awards] .ct-scale{padding:84px 96px 90px!important}
+body.ct-zoomed .ct-item[data-id=recent-awards] .ct-scale{padding:11% 14% 12%!important}
+body.ct .ct-item[data-id=recent-awards] #recent-awards{text-align:center}
+body.ct .ct-item[data-id=recent-awards] .kick{text-align:center!important}
+body.ct .ct-item[data-id=recent-awards] h2{text-align:center!important}
+body.ct .ct-item[data-id=recent-awards] ul.awl{text-align:left}
+
+/* NO FRAME 2026-12-12 (B: "remove the chalkboard frame"): no wood
+   frame, no chalk tray — slate runs edge to edge. */
+body.ct{margin:0}
+#ctStage{margin:0 auto}
+#ctTable{border:0;border-image:none;border-radius:0;box-shadow:none}
+#ctTable::after{content:none;display:none}
+@media(max-width:640px){#ctTable{border:0}#ctTable::after{content:none;display:none}}
+html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background-size:900px}
+
+
+/* CHALK CURSOR + VISITOR MARKUP 2026-12-12 (B: "can we turn the
+   cursur into a peice of chalk?" / "could they mark up the site
+   with it"). White chalk generally, red chalk over anything that
+   can be tapped. The worn tip is the hotspot (6 58 in a 64px PNG).
+   Fine pointers only, so touch is untouched; text fields keep the
+   normal text cursor. */
+@media (hover:hover) and (pointer:fine){
+  body.ct{cursor:url(assets/chalk-cursor.png) 6 58,auto}
+  body.ct-overview .ct-item,body.ct a,body.ct button,body.ct #ctBar button,body.ct #ctBar a.ctBtn,body.ct label,
+  body.ct [role="button"]{cursor:url(assets/chalk-cursor-red.png) 6 58,pointer}
+  body.ct input,body.ct textarea{cursor:text}
+  body.ct-drawing #ctMarks{cursor:url(assets/chalk-cursor.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="red"] #ctMarks{cursor:url(assets/chalk-cursor-red.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="mustard"] #ctMarks{cursor:url(assets/chalk-cursor-mustard.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="blue"] #ctMarks{cursor:url(assets/chalk-cursor-blue.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="sage"] #ctMarks{cursor:url(assets/chalk-cursor-sage.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="white"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="red"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-red-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="mustard"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-mustard-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="blue"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-blue-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="sage"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-sage-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="white"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="red"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-red-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="mustard"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-mustard-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="blue"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-blue-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="sage"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-sage-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="eraser"] #ctMarks{cursor:cell}
+}
+/* visitor chalk sits over the whole board, but only catches the
+   pointer in draw mode; the control bar is outside the stage */
+#ctMarks{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
+body.ct-drawing #ctMarks{pointer-events:auto;touch-action:none}
+body.ct-zoomed #ctMarks{display:none}
+#ctBar .ctDraw{color:#dbc06d!important;border-color:rgba(219,192,109,.85)!important}
+#ctBar .ctStick{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 5px!important}
+#ctBar .ctStick i{display:inline-block;width:24px;height:8px;border-radius:5px 2px 2px 5px;
+  background:var(--stick);transform:rotate(-24deg);box-shadow:inset 0 -3px 3px rgba(0,0,0,.32),
+  inset 0 2px 2px rgba(255,255,255,.45),1px 2px 3px rgba(0,0,0,.55)}
+#ctBar .ctStick[aria-pressed="true"],#ctBar .ctTool[aria-pressed="true"]{
+  color:#fff!important;border-color:#f2eee2!important;box-shadow:0 0 0 1px rgba(242,238,226,.55),0 0 9px rgba(242,238,226,.28)}
+#ctBar .ctTool{color:#e6d9bd!important;border-color:rgba(230,217,189,.7)!important}
+#ctBar .ctDone{color:#a3b78e!important;border-color:rgba(163,183,142,.9)!important}
+
+#ctBar .ctSize{color:#e6d9bd!important;border-color:rgba(230,217,189,.7)!important}
+#ctBar .ctSize[aria-pressed="true"]{color:#fff!important;border-color:#f2eee2!important;
+  box-shadow:0 0 0 1px rgba(242,238,226,.55),0 0 9px rgba(242,238,226,.28)}
+
+/* CAMERA ZOOM 2026-12-12: the whole board is one stage inside a
+   viewport. Overview, the viewport is just the scrolling board.
+   Clicked in, it becomes one screen with the board transformed
+   under it -- slate, containers, red lines and chalk marks together.
+   The overview class stays on, so no container reflows. */
+#ctView{position:relative}
+body.ct-camera{overflow:hidden}
+body.ct-camera #ctView{overflow:hidden}
+body.ct-camera #ctStage{position:absolute;left:0;top:0;margin:0;
+ transform-origin:0 0;will-change:transform}
+body.ct-camera .ct-scale{pointer-events:auto}
+body.ct-camera .ct-item.ct-on{z-index:4}
+body.ct-camera .ct-item:focus-visible{outline:3px dashed #e9c46f;outline-offset:6px}
+@media (prefers-reduced-motion:reduce){
+ body.ct-camera #ctStage{transition:none!important}
+}
+
+/* ENTIRE BOARD ON OPEN 2026-12-12 (B): PC overview fits below the
+   bar with the header at center; chalk strokes that overshoot the
+   stage must not create a scrollbar. Phone keeps its column. */
+@media (min-width:641px){html:has(body.ct),body.ct{overflow:hidden}}
