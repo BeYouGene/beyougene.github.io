@@ -1165,3 +1165,11 @@ body.ct .ct-item[data-id=header] .ct-case::before{height:4px;bottom:-17px}
   body.ct-zoomed .ct-item.ct-head-flow{margin:190px auto 88px!important}
   body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-246px;font-size:48px}
 }
+
+/* ARTIST OF INTEREST (B correction, 2026-12-12): same bigger red
+   underlined center label, set on two lines to fit the slate gap. */
+body.ct .ct-item[data-id=header] .ct-case{left:0;top:-228px;width:338px!important;
+  font-size:39px;line-height:1.06;text-align:left}
+@media (max-width:640px){
+  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px;font-size:39px}
+}

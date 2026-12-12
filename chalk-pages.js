@@ -18,6 +18,30 @@
 (function () {
   'use strict';
 
+  function keepCuttingTableLinks() {
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var raw = a.getAttribute('href');
+      if (!raw || raw.charAt(0) === '#') return;
+      var u;
+      try { u = new URL(raw, location.href); } catch (e) { return; }
+      var internal = u.origin === location.origin ||
+        u.hostname === 'beyougene.com' || u.hostname === 'www.beyougene.com';
+      if (!internal || !/^https?:$/.test(u.protocol) ||
+          !(u.pathname.endsWith('/') || u.pathname.endsWith('.html'))) return;
+      u.searchParams.delete('straight');
+      var rest = u.searchParams.toString();
+      a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
+    });
+  }
+
+  /* Cutting Table subpage: chalk CSS was never loaded (see each
+     page head); keep every internal page link in that view and do
+     none of the chalk drawing/star replacement below. */
+  if (new URLSearchParams(location.search).has('straight')) {
+    keepCuttingTableLinks();
+    return;
+  }
+
   /* Chalkboard stars: well-formed hand-drawn gold chalk (not a font
      glyph), three crooked variants.  */
   var chalkBase = new URL('.', document.currentScript.src);

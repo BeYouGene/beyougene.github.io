@@ -259,3 +259,6 @@ body.chalk :is(h1,h2,h3,p,li,.kick,.sub,.logo,nav.main a,.crumb,.totop,
   summary > span,button,.dnc-t,.dnc-cap,.dnc-gtitle,.dnc-pt,.acts),
 body.chalk .dnc-urow > span:first-child{filter:url(#chalkText)}
 
+
+/* reveal only with chalk layer applied */
+html.cp-loading body{visibility:visible}

@@ -4,7 +4,23 @@
    bigger than the live site shows it. */
 (function () {
   var q = new URLSearchParams(location.search);
+  function keepCuttingTableLinks() {
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var raw = a.getAttribute('href');
+      if (!raw || raw.charAt(0) === '#') return;
+      var u;
+      try { u = new URL(raw, location.href); } catch (e) { return; }
+      var internal = u.origin === location.origin ||
+        u.hostname === 'beyougene.com' || u.hostname === 'www.beyougene.com';
+      if (!internal || !/^https?:$/.test(u.protocol) ||
+          !(u.pathname.endsWith('/') || u.pathname.endsWith('.html'))) return;
+      u.searchParams.delete('straight');
+      var rest = u.searchParams.toString();
+      a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
+    });
+  }
   if (q.has('straight')) {
+    keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
     a.textContent = 'Chalkboard view'; /* B final: Chalkboard / Cutting Table */
@@ -137,7 +153,7 @@
          this code never runs on Read it straight. Appreciation, the
          footer stays unlabeled; the center is the Prime Suspect
          (B, same day: "Center should be labeled Prime Suspect"). */
-      var CASE = { header:'PRIME SUSPECT', work:'MEANS', notes:'MEANS', about:'MOTIVE',
+      var CASE = { header:'ARTIST OF INTEREST', work:'MEANS', notes:'MEANS', about:'MOTIVE',
         lead:'OPPORTUNITY', schedule:'OPPORTUNITY', contact:'OPPORTUNITY',
         'show-history':'EVIDENCE', 'recent-awards':'EVIDENCE', awards:'EVIDENCE', track:'EVIDENCE' };
       if (CASE[d[0]]) scale.appendChild(el('div', 'ct-case', CASE[d[0]]));
@@ -1329,7 +1345,7 @@
             var vx=hx+hw/2-cx, vy=hy+hh/2-cy, vd=Math.hypot(vx,vy)||1;
             if ((vx*ux+vy*uy)/vd < .42) return;
             var camx=cx-ec[0]*s, camy=cy-ec[1]*s;
-            var over=overlap(hx,hy,hw,hh,camx,camy,s)+overlap(hx+40*hw/head.bw0,hy-hPad,212*hw/head.bw0,hPad,camx,camy,s); /* oval + actual PRIME SUSPECT word, not a full-width ghost */
+            var over=overlap(hx,hy,hw,hh,camx,camy,s)+overlap(hx,hy-hPad,338*hw/head.bw0,hPad,camx,camy,s); /* oval + actual PRIME SUSPECT word, not a full-width ghost */
             var nv=neighbourView(camx,camy,s);
             var neighboursOk=nv.every(function(q){return q.w>=38&&q.h>=38&&q.area>=6000;});
             var lack=nv.reduce(function(t,q){return t+Math.max(0,38-q.w)*80+Math.max(0,38-q.h)*80+Math.max(0,6000-q.area);},0);
