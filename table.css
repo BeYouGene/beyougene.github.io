@@ -1205,23 +1205,27 @@ body.ct-zoomed .ct-item[data-id=header] .ct-case{opacity:0!important}
   body.ct .ct-item[data-id=header] .ct-case{transition:none}
 }
 
-/* MAGNIFYING GLASS IN THE CORNER 2026-12-12. B: "instead of the
-   text closer look, can you add a Magnified Glass symbol in the
-   corner of each container - also return the cursor back to a
-   normal pointer". The brass glass straddles the top corner
-   opposite the case word on every container on the opening board;
-   in a zoom only the container being read keeps its glass, so the
-   neighbours stay clean beginnings to click. table.js counter-
-   scales it, so it is a readable symbol at every camera distance
-   without ballooning. "Look closer" is tooltip/accessible label
-   only. Full screen is still the actual container alone on slate. */
-body.ct .ct-look{display:block;position:absolute;z-index:9;left:0;right:auto;top:0;
+/* MAGNIFYING GLASS INSIDE THE BORDER 2026-12-12. B first asked
+   for the glass inside the border, then corrected the corner:
+   always the top corner closest to the main header, so left-side
+   containers carry it top right and right-side containers top
+   left (table.js works the side out from the board ring; the
+   header itself keeps top right). No straddling the chalk: boxes
+   sit just inside their hand-drawn strokes, The Work just inside
+   its borderless container area, and table.js tucks the ovals'
+   glasses inside the near top arc itself, since a rectangle's
+   corner is empty slate on a curve. In a zoom only the container
+   being read keeps its glass, so the neighbours stay clean
+   beginnings to click. table.js counter-scales it, so it is a
+   readable symbol at every camera distance without ballooning.
+   "Look closer" is tooltip/accessible label only. Full screen is
+   still the actual container alone on slate. */
+body.ct .ct-look{display:block;position:absolute;z-index:9;left:auto;right:28px;top:28px;
   width:var(--ct-look-size,64px)!important;
   height:var(--ct-look-size,64px)!important;
   max-width:none!important;padding:0;margin:0;border:0;border-radius:50%;
   background:transparent;box-shadow:none;line-height:0;cursor:pointer;
-  pointer-events:auto;filter:none!important;
-  transform:translate(-22%,-22%)}
+  pointer-events:auto;filter:none!important;transform:none}
 body.ct .ct-look-glass{display:block;width:100%;height:100%;max-width:none;
   pointer-events:none;user-select:none;
   filter:drop-shadow(2px 3px 3px rgba(0,0,0,.65));
@@ -1229,17 +1233,26 @@ body.ct .ct-look-glass{display:block;width:100%;height:100%;max-width:none;
 body.ct .ct-look:hover .ct-look-glass,
 body.ct .ct-look:focus-visible .ct-look-glass{transform:scale(1.09) rotate(-3deg)}
 body.ct .ct-look:focus-visible{outline:3px dashed #e9c46f;outline-offset:3px}
-body.ct .ct-item[data-id=lead] .ct-look,
-body.ct .ct-item[data-id=recent-awards] .ct-look,
-body.ct .ct-item[data-id=contact] .ct-look,
-body.ct .ct-item[data-id=donate] .ct-look,
-body.ct .ct-item[data-id=footer] .ct-look,
-body.ct .ct-item[data-id=header] .ct-look{left:auto;right:0;
-  transform:translate(22%,-22%)}
 body.ct-camera .ct-item:not(.ct-on) .ct-look,
 body.ct-zoomed .ct-item:not(.ct-on) .ct-look{display:none}
 @media (prefers-reduced-motion:reduce){
   body.ct .ct-look-glass{transition:none}
+}
+/* The four right-side boxes have left-aligned headings where
+   their glass now sits, so the kicker and heading step in beside
+   it; the writing below keeps the full width. Full screen hides
+   the glass, so the step comes back off there. */
+body.ct .ct-item[data-id=schedule] .kick,body.ct .ct-item[data-id=schedule] h2,
+body.ct .ct-item[data-id=about] .kick,body.ct .ct-item[data-id=about] h2,
+body.ct .ct-item[data-id=show-history] .kick,body.ct .ct-item[data-id=show-history] h2,
+body.ct .ct-item[data-id=awards] .kick,body.ct .ct-item[data-id=awards] h2{padding-left:92px!important}
+#ctInvestigate .kick,#ctInvestigate h2{padding-left:0!important}
+@media(max-width:640px){
+  /* a tapped-up phone sheet is real width, not counter-scaled */
+  body.ct-zoomed .ct-item[data-id=schedule] .kick,body.ct-zoomed .ct-item[data-id=schedule] h2,
+  body.ct-zoomed .ct-item[data-id=about] .kick,body.ct-zoomed .ct-item[data-id=about] h2,
+  body.ct-zoomed .ct-item[data-id=show-history] .kick,body.ct-zoomed .ct-item[data-id=show-history] h2,
+  body.ct-zoomed .ct-item[data-id=awards] .kick,body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:38px!important}
 }
 
 #ctInvestigate{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
@@ -1267,9 +1280,7 @@ body.ct-investigating{overflow:hidden!important}
 #ctInvestigate .ct-scale{margin:0!important;pointer-events:auto!important}
 #ctInvestigate .ct-look,#ctInvestigate .ct-pin,#ctInvestigate .ct-chip{display:none!important}
 @media (max-width:640px){
-  /* phone case words sit left, so the glass takes the right corner */
-  body.ct-zoomed .ct-item .ct-look{left:auto;right:0;top:0;
-    transform:translate(18%,-22%)}
+  /* phone keeps the same top-right-inside glass; table.js places it */
   body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:60px}
   .ctInvBar{flex-basis:54px;height:54px;padding:5px 12px}
   .ctInvGlass{width:40px;height:40px}

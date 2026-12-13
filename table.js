@@ -112,17 +112,59 @@
   /* The brass glass is a corner control, not writing on the board,
      so it does not shrink to a stamp on the opening or balloon in
      a camera zoom. Each sheet has its own board scale; this keeps
-     the symbol about 30px on a PC opening, growing gently to at
-     most 56px as the camera comes in (36/52px on a phone). */
+     the symbol about 28px on a PC opening, growing gently to at
+     most 50px as the camera comes in (34/44px on a phone) -- a
+     touch smaller since it moved inside the borders, so it stays
+     off the writing as far as a corner symbol can. */
   function sizeLookIcons() {
     items.forEach(function (x) {
       if (!x.look) return;
       var phone = innerWidth <= 640;
-      var desired = phone ? (mode === 'zoomed' ? 52 : 36)
-        : Math.min(56, 30 * Math.pow(Math.max(1, cam.s), .65));
+      var desired = phone ? (mode === 'zoomed' ? 44 : 34)
+        : Math.min(50, 28 * Math.pow(Math.max(1, cam.s), .65));
       var effective = (x.lookScale || 1) * (phone ? 1 : cam.s);
-      x.look.style.setProperty('--ct-look-size',
-        (desired / Math.max(.01, effective)) + 'px');
+      var size = desired / Math.max(.01, effective);
+      x.look.style.setProperty('--ct-look-size', size + 'px');
+      /* B: glass inside the border, always in the top corner
+         closest to the main header -- so containers on the left
+         of the board carry it top right and containers on the
+         right carry it top left, worked out from the ring itself
+         rather than a list that could go stale. The header keeps
+         its own top right. Boxes are chalked 13px in from the
+         sheet edge, wobble and retracing included, so 28px is
+         just inside both strokes. The Work has no chalk at all,
+         so its glass hugs the top corner of the container area
+         itself, over the slate above the prints. An oval's
+         rectangle corner is outside the curve, so those four
+         glasses are tucked in from the near top arc along its
+         inward normal instead -- worked out from the sheet's
+         real size and the glass's current counter-scaled size,
+         so opening, camera zoom and the phone's narrower sheets
+         all land inside the chalk. The phone keeps each
+         container's board corner, so the glasses never swap
+         sides between views. */
+      var ring = RING[x.id], headerCx = RING.header[0] + RING.header[2] / 2;
+      var rightSide = x.id === 'header' || !ring ||
+        Math.abs(ring[0] + ring[2] - headerCx) <= Math.abs(ring[0] - headerCx);
+      var top = 28, insetX = 28;
+      if (x.id === 'work') { top = 12; insetX = 12; }
+      else if (x.id === 'header' || x.id === 'lead' ||
+               x.id === 'track' || x.id === 'recent-awards') {
+        var W = x.scale.offsetWidth, H = x.scale.offsetHeight;
+        if (W && H) {
+          var rx = W / 2 - 20, ry = H / 2 - 20;
+          var a = (rightSide ? -46 : -134) * Math.PI / 180;
+          var ax = W / 2 + rx * Math.cos(a), ay = H / 2 + ry * Math.sin(a);
+          var gx = (ax - W / 2) / (rx * rx), gy = (ay - H / 2) / (ry * ry);
+          var gd = Math.hypot(gx, gy) || 1, inset = size * .50 + 6;
+          var cx = ax - gx / gd * inset, cy = ay - gy / gd * inset;
+          top = cy - size / 2;
+          insetX = rightSide ? W - (cx + size / 2) : cx - size / 2;
+        }
+      }
+      x.look.style.top = top + 'px';
+      x.look.style.left = rightSide ? 'auto' : insetX + 'px';
+      x.look.style.right = rightSide ? insetX + 'px' : 'auto';
     });
   }
 
@@ -216,8 +258,8 @@
       item.appendChild(chip); item.appendChild(scale); item.appendChild(pin); stage.appendChild(item);
       items.push({ pin: pin, id: d[0], label: d[1], item: item, scale: scale, rot: ROTS[i % ROTS.length], h: 0, bw0: d[3], fill: d[4], ind: d[5] });
       /* B, later the same day: no "Look closer" writing -- the
-         brass magnifying glass itself in a corner of every
-         container, opposite its case word where it has one. The
+         brass magnifying glass itself in the top right corner
+         inside every container's border (sizeLookIcons). The
          words stay only as the tooltip and accessible label. */
       var look = el('button', 'ct-look');
       look.type = 'button';
