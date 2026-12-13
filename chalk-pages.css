@@ -115,12 +115,12 @@ body.chalk .arch li .d{color:var(--chalk2);white-space:nowrap}
 body.chalk .totopwrap{text-align:center;padding:38px 0 6px}
 
 /* ---------- bitcoin ---------- */
-body.chalk-bitcoin header.site{--chalk:#da9664;--chalk2:#dbc06d;
+body.chalk header.site{
   width:min(740px,calc(100% - 52px));max-width:740px;margin:38px auto 0;
   padding:58px 80px 64px;text-align:center;border-radius:50%;
   background-image:radial-gradient(ellipse at 50% 50%,rgba(230,217,189,.10),
     rgba(230,217,189,.035) 62%,transparent 78%)!important}
-body.chalk-bitcoin a.homelink{margin:0 auto}
+body.chalk a.homelink{margin:0 auto}
 body.chalk .logo{text-shadow:0 0 3px rgba(230,217,189,.28)}
 body.chalk .logo .lt:nth-child(1){color:#da9664!important}
 body.chalk .logo .lt:nth-child(2){color:#dbc06d!important}
@@ -148,6 +148,8 @@ body.chalk nav.main a:nth-child(2){color:#93b4c2;transform:rotate(1.5deg)}
 body.chalk nav.main a:nth-child(3){color:#8fb0a4;transform:rotate(-1deg)}
 body.chalk nav.main a:nth-child(4){color:#da9664;transform:rotate(2.2deg)}
 body.chalk nav.main a:nth-child(5){color:#dbc06d;transform:rotate(-1.6deg)}
+body.chalk nav.main a:nth-child(6){color:#da9664;transform:rotate(1.6deg)}
+body.chalk nav.main a:nth-child(7){color:#dbc06d;transform:rotate(-2.2deg)}
 body.chalk nav.main a:hover{color:#f4f6ef}
 /* the page you are on is circled again in red chalk (chalk-pages.js) */
 body.chalk nav.main a[aria-current]{color:#dbc06d}
@@ -233,7 +235,7 @@ body.chalk-404 .lead .b{color:var(--chalk2);font-size:20px;padding:9px 26px 11px
   body.chalk .arch summary .n{font-size:16.5px}
   body.chalk .arch ul{padding:0 2px 6px}
   body.chalk .arch li{font-size:17px;line-height:1.58}
-  body.chalk-bitcoin header.site{width:calc(100% - 36px);margin-top:28px;
+  body.chalk header.site{width:calc(100% - 36px);margin-top:28px;
     padding:50px 34px 56px}
   body.chalk .logo{font-size:50px}
   body.chalk nav.main{gap:13px 12px;padding:6px 14px;margin-top:26px!important}

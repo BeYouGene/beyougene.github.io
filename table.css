@@ -1609,3 +1609,23 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
 :where(html.ct-desk) .ct-map-label.compact .ct-map-name{font-size:13px}
 :where(html.ct-desk) .ct-map-label{padding:1px 6px 2px}
 :where(html.ct-desk) .ct-map-label.stacked .ct-map-name{max-width:88px}
+
+/* ALL HEADER LINKS SHOW 2026-12-13 (B: "I need all the links in
+   the header to show" -- zoomed phone tags slid sideways, Contact
+   cut off, Bitcoin hidden). The zoomed phone oval wraps its seven
+   tags instead of scrolling: no sideways row anywhere. */
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:32px 18px 36px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main{flex-wrap:wrap!important;
+   justify-content:center!important;overflow:visible!important;
+   margin-top:10px!important;padding:2px 0 2px!important;gap:7px 4px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main a{flex:0 0 auto;
+   font-size:13px!important;min-height:40px;padding:5px 7px 6px!important}
+}
+@media (min-width:641px) and (max-width:980px) and (pointer:coarse){
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main a{font-size:16px!important;padding:6px 10px 7px!important}
+}
+@media (max-width:380px){
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:30px 13px 34px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main{gap:6px 3px!important}
+}
