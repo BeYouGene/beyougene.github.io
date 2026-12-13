@@ -390,7 +390,7 @@
     g.setAttribute('filter', 'url(#chalkHand' + (idx % 3) + ')');
     svg.appendChild(g);
     var borderPaths = [];
-    x.borderPaths = borderPaths; x.borderLocal = null;
+    x.borderPaths = borderPaths; x.borderLocal = null; x.underLocal = null;
 
     function stroke(a, b, color, w, op, bow, wob, gapAt, isBorder) {
       var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
@@ -1735,6 +1735,58 @@
     }
     sceneRaf = requestAnimationFrame(frame);
   }
+
+  /* The focused container's real silhouette, in its sheet's own
+     coordinates: the chalk oval itself, the four hand-box sides
+     trimmed to their corners, or The Work's individual prints.
+     Never its bounding rectangle -- that cut red lines off in
+     empty slate short of an oval (B's screenshot 2026-12-12). */
+  function underLocalShapes(x) {
+    if (x.underLocal) return x.underLocal;
+    var svg = handSvg(x); if (!svg) return [];
+    var W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, shapes = [];
+    if (x.id === 'work') {
+      x.scale.querySelectorAll('figure').forEach(function (fig) {
+        var ox = 0, oy = 0, el = fig;
+        while (el && el !== x.scale) { ox += el.offsetLeft || 0; oy += el.offsetTop || 0; el = el.offsetParent; }
+        var cs = getComputedStyle(fig);
+        var m = cs.transform && cs.transform !== 'none'
+          ? new DOMMatrixReadOnly(cs.transform) : new DOMMatrixReadOnly();
+        var org = (cs.transformOrigin || '0 0').split(/\s+/).map(parseFloat);
+        shapes.push([[0,0],[fig.offsetWidth,0],[fig.offsetWidth,fig.offsetHeight],[0,fig.offsetHeight]]
+          .map(function (q) {
+            var r = matrixPoint(m, q[0] - (org[0]||0), q[1] - (org[1]||0));
+            return [ox + (org[0]||0) + r[0], oy + (org[1]||0) + r[1]];
+          }));
+      });
+    } else if (svg.dataset.shape === 'oval' && x.borderPaths && x.borderPaths[0]) {
+      var p = x.borderPaths[0], len = p.getTotalLength(), pts = [];
+      for (var d = 0; d <= len; d += 6) { var q = p.getPointAtLength(d); pts.push([q.x, q.y]); }
+      shapes.push(pts);
+    } else if (x.borderPaths && x.borderPaths.length >= 4) {
+      var lim = [[0,13,W-13,1],[1,13,H-13,1],[0,13,W-13,-1],[1,13,H-13,-1]], poly = [];
+      x.borderPaths.slice(0,4).forEach(function (p, j) {
+        var len = p.getTotalLength(), pts = [];
+        for (var d = 0; d <= len; d += 5) { var q = p.getPointAtLength(d); pts.push([q.x, q.y]); }
+        var ax = lim[j][0];
+        pts = pts.filter(function (q) { return q[ax] >= lim[j][1]-2 && q[ax] <= lim[j][2]+2; });
+        pts.sort(function (a,b) { return (a[ax]-b[ax]) * lim[j][3]; });
+        poly = poly.concat(pts);
+      });
+      if (poly.length > 3) shapes.push(poly);
+    }
+    if (!shapes.length) shapes.push([[13,13],[W-13,13],[W-13,H-13],[13,H-13]]);
+    x.underLocal = shapes; return shapes;
+  }
+  function underCardD(x) {
+    var svg = handSvg(x), m = svg && svg.getScreenCTM(); if (!m) return '';
+    return underLocalShapes(x).map(function (pts) {
+      return pts.map(function (q, i) {
+        var r = matrixPoint(m, q[0], q[1]);
+        return (i ? 'L' : 'M') + r[0].toFixed(1) + ' ' + r[1].toFixed(1);
+      }).join(' ') + ' Z';
+    }).join(' ');
+  }
   function sideStrings() {
     /* never while a container is away full screen: the lines are
        screen-space, and one redraw at full-screen size leaves the
@@ -1745,7 +1797,8 @@
     if (!sideSvg) {
       sideSvg = document.createElementNS(NS, 'svg');
       sideSvg.id = 'ctSideStrings';
-      sideSvg.innerHTML = '<defs><clipPath id="ctUnderCard"><rect/><rect/><rect/><rect/></clipPath></defs>';
+      sideSvg.innerHTML = '<defs><mask id="ctUnderCard" maskUnits="userSpaceOnUse" x="0" y="0">' +
+        '<rect fill="#fff"/><path fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></mask></defs>';
       items.slice(1).forEach(function (x) {
         var g = document.createElementNS(NS, 'g'); g.dataset.string = x.id;
         [[5.2, 'rgba(196,52,42,.34)'], [3.1, 'rgba(224,74,58,.92)'],
@@ -1783,24 +1836,18 @@
     sideSvg.setAttribute('viewBox', '0 0 ' + innerWidth + ' ' + innerHeight);
     var focused = items[current] && items[current].id !== 'header' ? items[current] : null;
     var f = focused ? focused.item.getBoundingClientRect() : null;
-    /* Other strings pass under the enlarged card, exactly as the
-       board strings do, instead of vanishing or crossing writing.
-       Paths are reused every frame; only their chalk moves. */
-    /* Four plain rectangles round the card, not an even-odd hole:
-       Chromium rendered the hole as no clip at all, which the
-       Awards card exposed when the footer string crossed its
-       writing. */
-    var clipRects = f ? [
-      [0, 0, innerWidth, f.top + 3],
-      [0, f.bottom - 3, innerWidth, innerHeight - f.bottom + 3],
-      [0, f.top + 3, f.left + 3, f.bottom - f.top - 6],
-      [f.right - 3, f.top + 3, innerWidth - f.right + 3, f.bottom - f.top - 6]
-    ] : [[0, 0, innerWidth, innerHeight], [0,0,0,0], [0,0,0,0], [0,0,0,0]];
-    sideSvg.querySelectorAll('#ctUnderCard rect').forEach(function (q, i) {
-      q.setAttribute('x', clipRects[i][0]); q.setAttribute('y', clipRects[i][1]);
-      q.setAttribute('width', Math.max(0, clipRects[i][2]));
-      q.setAttribute('height', Math.max(0, clipRects[i][3]));
-    });
+    /* Other strings pass under the enlarged container, exactly as
+       the board strings do, instead of vanishing or crossing
+       writing. The mask is the container's actual chalk silhouette
+       (oval, hand box, or The Work's prints), so a line runs right
+       up to the border it meets -- the old four rectangles round a
+       bounding box chopped lines off in empty slate. */
+    var mask = sideSvg.querySelector('#ctUnderCard');
+    mask.setAttribute('width', innerWidth); mask.setAttribute('height', innerHeight);
+    var maskRect = mask.querySelector('rect');
+    maskRect.setAttribute('width', innerWidth); maskRect.setAttribute('height', innerHeight);
+    mask.querySelector('path').setAttribute('d', focused ? underCardD(focused) : '');
+    sideSvg.dataset.under = focused ? focused.id : '';
     var hc = itemCenterScreen(items[0]);
     function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
     items.slice(1).forEach(function (x, k) {
@@ -1822,8 +1869,8 @@
       d += ' L ' + a[0] + ' ' + a[1];
       g.dataset.a = a.map(function (v) { return +v.toFixed(1); }).join(',');
       g.dataset.hb = hb.map(function (v) { return +v.toFixed(1); }).join(',');
-      if (isFocused) { g.dataset.focused = '1'; g.removeAttribute('clip-path'); }
-      else { delete g.dataset.focused; if (f) g.setAttribute('clip-path', 'url(#ctUnderCard)'); else g.removeAttribute('clip-path'); }
+      if (isFocused) { g.dataset.focused = '1'; g.removeAttribute('mask'); }
+      else { delete g.dataset.focused; if (f) g.setAttribute('mask', 'url(#ctUnderCard)'); else g.removeAttribute('mask'); }
       var ad = arrowD(hb, a, 22, k);
       g.querySelectorAll('path').forEach(function (q) {
         q.setAttribute('d', q.dataset.arrow ? ad : d);
