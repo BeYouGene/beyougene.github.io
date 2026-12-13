@@ -498,3 +498,44 @@ nav.main a[aria-current]{border-color:#c99062}
 .logo .lt:nth-child(8){color:#c9ab7d!important}
 .logo .lt:nth-child(9){color:#efe5d1!important}
 :focus-visible{outline-color:#c9ab7d}
+
+/* PHONE CUTTING TABLE 2026-12-12 (B: "Fix the phone problems").
+   The tags were three sticky rows with the fixed CHALKBOARD VIEW
+   tag parked over SCHEDULE. Now one solid bench-edge row of
+   full-size tags that slides sideways -- the way back is a tag
+   in the row (table.js) -- and the prints one to a line at,
+   never past, their previous live normal size. Phone only;
+   the PC bench is untouched, and the chalk subpages keep
+   their own static tags. */
+@media (max-width:640px){
+  body:not(.ct):not(.chalk) nav.main{position:sticky;top:0;z-index:80;
+   display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px;
+   overflow-x:auto;overflow-y:hidden;margin-top:14px;padding:8px 10px 10px;
+   background:linear-gradient(rgba(46,35,24,.97),rgba(46,35,24,.97)),url(assets/bench.webp);
+   background-size:auto,720px;box-shadow:0 4px 12px rgba(0,0,0,.55);
+   scrollbar-width:thin;scrollbar-color:rgba(201,144,98,.85) transparent;
+   -webkit-overflow-scrolling:touch}
+  body:not(.ct):not(.chalk) nav.main a{flex:0 0 auto;min-height:44px;
+   display:inline-flex;align-items:center;font-size:16.5px!important;
+   padding:6px 14px 7px!important;margin:0!important;white-space:nowrap;
+   transform:rotate(-1deg)}
+  body:not(.ct):not(.chalk) nav.main a:nth-child(even){transform:rotate(1deg)}
+  body:not(.ct):not(.chalk) nav.main a.ctViewBtn{position:static!important;
+   right:auto!important;top:auto!important;color:#c99062}
+  body:not(.ct):not(.chalk) section,body:not(.ct):not(.chalk) footer{scroll-margin-top:78px}
+  body:not(.ct):not(.chalk) .work{grid-template-columns:1fr;gap:30px}
+  body:not(.ct):not(.chalk) #work figure{justify-self:center;width:fit-content}
+  body:not(.ct):not(.chalk) #work figure img{max-height:none}
+  body:not(.ct):not(.chalk) #work figure:nth-child(1) img{width:208px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(2) img{width:138px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(3) img{width:208px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(4) img{width:208px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(5) img{width:208px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(6) img{width:207px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(7) img{width:209px}
+  body:not(.ct):not(.chalk) #work figure:nth-child(8) img{width:208px}
+  body:not(.ct):not(.chalk) #work figcaption{font-size:16.5px}
+  body:not(.ct):not(.chalk) .byg input{min-height:48px}
+  body:not(.ct):not(.chalk) .byg button{min-height:50px}
+  body:not(.ct):not(.chalk) summary{min-height:46px}
+}

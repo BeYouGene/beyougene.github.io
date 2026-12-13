@@ -29,7 +29,19 @@
       'color:#c99062;background:#33291f;border:2px solid rgba(201,144,98,.65);' +
       'padding:3px 14px 5px;text-decoration:none;transform:rotate(-1.6deg);' +
       'box-shadow:3px 4px 8px rgba(0,0,0,.65);-webkit-text-stroke:.7px currentColor';
-    document.body.appendChild(a);
+    a.className = 'ctViewBtn';
+    /* Phone: the way back is one more tag in the nav's own row
+       (style.css), never a fixed tag parked over Schedule. A PC
+       keeps the fixed corner tag exactly as it was. */
+    var nav = document.querySelector('nav.main');
+    function placeViewBtn() {
+      var home = innerWidth <= 640 && nav ? nav : document.body;
+      if (a.parentNode !== home) {
+        if (home === nav) nav.insertBefore(a, nav.firstChild); else home.appendChild(a);
+      }
+    }
+    placeViewBtn();
+    addEventListener('resize', placeViewBtn);
     return;
   }
 
@@ -108,6 +120,23 @@
     return e;
   }
   function base() { return Math.min(976, innerWidth - (innerWidth <= 640 ? 28 : 64)); }
+  /* PHONE AT REAL WIDTH 2026-12-12 (B approved fixing the phone
+     problems). A phone sheet is laid out at the width it is read
+     at, never a desktop sheet scaled to half size -- that scale
+     was the 8px writing. A margin stays at the left for the red
+     spine; a few containers sit a touch narrower, the way chalk
+     boxes on a board never all match. PC geometry never reads
+     any of this. */
+  var PHONE_W = { lead: .98, notes: .97, track: .98,
+    'recent-awards': .97, donate: .97 };
+  function phoneSheetW(x) {
+    return Math.round((innerWidth - 42) * (PHONE_W[x.id] || 1));
+  }
+  function phoneRot(x) {
+    /* a tall readable card at the board's 3 degrees would swing
+       its foot clear off the slate; the chalk itself stays crooked */
+    return Math.max(-.5, Math.min(.5, x.rot * .18));
+  }
 
   /* The brass glass is a corner control, not writing on the board,
      so it does not shrink to a stamp on the opening or balloon in
@@ -148,6 +177,12 @@
         Math.abs(ring[0] + ring[2] - headerCx) <= Math.abs(ring[0] - headerCx);
       var top = 28, insetX = 28;
       if (x.id === 'work') { top = 12; insetX = 12; }
+      else if (phone && (x.id === 'header' || x.id === 'lead' ||
+               x.id === 'track' || x.id === 'recent-awards')) {
+        /* the phone curve is squarer (drawHand), so its glass can
+           sit in the near top corner like a box's, just inside */
+        top = 32; insetX = 32;
+      }
       else if (x.id === 'header' || x.id === 'lead' ||
                x.id === 'track' || x.id === 'recent-awards') {
         var W = x.scale.offsetWidth, H = x.scale.offsetHeight;
@@ -293,6 +328,10 @@
 
       item.addEventListener('click', function (ev) {
         if (drawMode || item.classList.contains('ct-head-side') || item.classList.contains('ct-head-flow')) return;
+        /* phone overview: a header tag goes where it says, it does
+           not zoom the header (the document handler below) */
+        if (innerWidth <= 640 && mode === 'overview' &&
+            ev.target.closest && ev.target.closest('nav.main a')) return;
         var i = +item.dataset.i;
         if (mode === 'overview') {
           ev.preventDefault(); ev.stopPropagation(); zoom(i);
@@ -321,7 +360,8 @@
     // in-page links (nav tabs, facts pill, see last season) pick sheets
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a[href^="#"]');
-      if (!a || mode === 'overview') return;
+      if (!a || (mode === 'overview' &&
+          !(innerWidth <= 640 && a.closest('nav.main')))) return;
       var id = a.getAttribute('href').slice(1);
       if (id === 'top') {
         ev.preventDefault(); if (inv) closeInvestigate(overview); else overview(); return;
@@ -375,6 +415,13 @@
     var old = x.scale.querySelector('.ct-hand'); if (old) old.remove();
     var W = x.scale.offsetWidth, H = x.scale.offsetHeight;
     if (!W || !H) return;
+    /* Phone sheets are tall and read at real width: a true ellipse
+       pinches the top and bottom writing and the chalk crosses it,
+       and desk-size overshoots run off the screen. The phone hand
+       draws the same ovals squarer (still one wobbly pass, no
+       scallops) and keeps box overshoots on the slate. PC drawing
+       is byte-for-byte the old path. */
+    var phoneHand = innerWidth <= 640;
     var cs = getComputedStyle(x.item);
     var chalk = (cs.getPropertyValue('--chalk') || '#e6d9bd').trim();
     var chalk2 = (cs.getPropertyValue('--chalk2') || '#dbc06d').trim();
@@ -487,9 +534,10 @@
       var ph1 = rr(0, 6.28), ph2 = rr(0, 6.28), ph3 = rr(0, 6.28);
       function pt(t, grow) {
         var c = Math.cos(t), sn = Math.sin(t), ex = c, ey = sn;
-        if (cloud) {
-          ex = Math.sign(c) * Math.pow(Math.abs(c), .58);
-          ey = Math.sign(sn) * Math.pow(Math.abs(sn), .58);
+        if (cloud || phoneHand) {
+          var sq = cloud ? .58 : .56;
+          ex = Math.sign(c) * Math.pow(Math.abs(c), sq);
+          ey = Math.sign(sn) * Math.pow(Math.abs(sn), sq);
         }
         var wob = Math.sin(t * 3 + ph1) * 7 + Math.sin(t * 7 + ph2) * 4 +
                   Math.sin(t * 13 + ph3) * 2 + grow;
@@ -542,8 +590,13 @@
           var grow = q.grow + (u - .5) * q.drift +
             Math.sin(t * 3 + q.ph[0]) * 6 + Math.sin(t * 7 + q.ph[1]) * 3.5 +
             Math.sin(t * 13 + q.ph[2]) * 1.8;
-          var x = Math.cos(t) * (W / 2 - 17 + grow);
-          var y = Math.sin(t) * (H / 2 - 17 + grow * .78);
+          var lc = Math.cos(t), ls = Math.sin(t);
+          if (phoneHand) {
+            lc = Math.sign(lc) * Math.pow(Math.abs(lc), .56);
+            ls = Math.sign(ls) * Math.pow(Math.abs(ls), .56);
+          }
+          var x = lc * (W / 2 - 17 + grow);
+          var y = ls * (H / 2 - 17 + grow * .78);
           d += (i ? ' L ' : 'M ') + (cx + x * ct - y * st).toFixed(1) + ' ' +
                (cy + x * st + y * ct).toFixed(1);
         }
@@ -559,13 +612,18 @@
     svg.dataset.shape = shape;
     /* B: "don't need chalk around the photos" — the taped prints sit
        straight on the slate, with only the small THE WORK label. */
-    if (shape === 'oval') { round(chalk, heavy ? 8 : 9.5, heavy, false, heavy); if (heavy) suspectLoops(); }
-    else if (shape === 'box') box(13, 13, W - 13, H - 13, chalk, 9.5, 1, false, true);
+    if (shape === 'oval') { round(chalk, heavy ? 8 : (phoneHand ? 7.5 : 9.5), heavy, false, heavy); if (heavy) suspectLoops(); }
+    else if (shape === 'box') box(13, 13, W - 13, H - 13, chalk, phoneHand ? 7.5 : 9.5, phoneHand ? .5 : 1, false, true);
 
     var sr = x.scale.getBoundingClientRect();
     function rel(r) { return [r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top]; }
     /* inner boxes get the same hand: field notes, nav tags, facts pill */
+    /* the compact phone header's tags slide sideways, so chalk
+       boxes baked into this SVG would be left behind -- those tags
+       carry their own crooked chalk border in table.css instead */
+    var slidingTags = phoneHand && x.item.classList.contains('ct-head-flow');
     x.scale.querySelectorAll('.notes > div, nav.main a, .lead .facts').forEach(function (n) {
+      if (slidingTags && n.tagName === 'A') return;
       var r = rel(n.getBoundingClientRect());
       if (r[2] - r[0] < 30) return;
       box(r[0] + 2, r[1] + 2, r[2] - 2, r[3] - 2,
@@ -587,13 +645,15 @@
   }
 
   function measure() {
+    var phone = innerWidth <= 640;
     items.forEach(function (x, xi) {
-      x.scale.style.width = x.bw0 + 'px';
+      var w = phone ? phoneSheetW(x) : x.bw0;
+      x.scale.style.width = w + 'px';
       x.scale.style.transform = 'none';
       x.item.style.display = 'block';
       x.item.style.position = 'absolute';
       x.item.style.left = '-9999px'; x.item.style.top = '0';
-      x.item.style.width = x.bw0 + 'px'; x.item.style.height = 'auto';
+      x.item.style.width = w + 'px'; x.item.style.height = 'auto';
       x.item.style.transform = 'none';
       x.h = x.scale.offsetHeight;
       drawHand(x, xi);
@@ -707,28 +767,30 @@
       requestAnimationFrame(function () { drawString(); sizeMarks(); });
       return;
     }
-    /* Phone compromise: no tiny hub. Header centered first, then the
-       boxes one column down a tall scrolling board, with a margin
-       kept at the left for the red chalk spine back to the header. */
-    var frame = 0, pad = 14, spine = 22; /* frame removed */
-    var bx = frame + pad + spine, by = frame + pad + 162; /* room for the bigger PRIME SUSPECT above */
-    var bw = tw - 2 * (frame + pad) - spine;
-    var y = 0, pos = [];
-    items.forEach(function (x, i) {
-      var w = bw * (i === 0 ? 1 : Math.min(1, x.fill + .13)), sc = w / x.bw0;
-      pos.push({ x: i === 0 ? 0 : Math.min(bw * x.ind * .35, Math.max(0, bw - w)), y: y, w: w, s: sc });
-      y += x.h * sc + 62;
+    /* Phone: no tiny hub and no scaled-down desktop sheets. The
+       header first, then The Work -- photographs on the first
+       screen, not below the season oval -- then every container
+       at real reading width down one tall slate, a margin kept
+       at the left for the red spine back to the header. Tapping
+       a container still focuses it alone with its glass. */
+    var bx = 32, by = 106; /* room for ARTIST OF INTEREST above */
+    var order = items.slice();
+    order.splice(1, 0, order.splice(order.findIndex(function (x) {
+      return x.id === 'work';
+    }), 1)[0]);
+    var y = by;
+    order.forEach(function (x, i) {
+      var w = phoneSheetW(x);
+      var left = bx + (i && i % 3 === 2 ? 5 : 0);
+      x.pos = { x: left, y: y, w: w, h: x.h, rot: phoneRot(x) };
+      x.item.style.left = left + 'px'; x.item.style.top = y + 'px';
+      x.item.style.width = w + 'px'; x.item.style.height = x.h + 'px';
+      x.item.style.transform = 'rotate(' + x.pos.rot + 'deg)';
+      x.scale.style.transform = 'none'; x.lookScale = 1;
+      y += x.h + 68;
     });
-    var th = by + y - 62 + frame + pad + 10;
-    stage.style.width = tw + 'px'; stage.style.height = th + 'px';
-    items.forEach(function (x, i) {
-      x.pos = { x: bx + pos[i].x, y: by + pos[i].y, w: pos[i].w,
-                h: x.h * pos[i].s, rot: x.rot };
-      x.item.style.left = x.pos.x + 'px'; x.item.style.top = x.pos.y + 'px';
-      x.item.style.width = pos[i].w + 'px'; x.item.style.height = x.pos.h + 'px';
-      x.item.style.transform = 'rotate(' + x.rot + 'deg)';
-      x.scale.style.transform = 'scale(' + pos[i].s + ')'; x.lookScale = pos[i].s;
-    });
+    stage.style.width = tw + 'px';
+    stage.style.height = (y - 68 + 34) + 'px';
     sizeLookIcons(); capturePhotos();
     /* Draw now, not only in a deferred frame: a hash link zooms
          in the same turn, and that frame used to find mode='zoomed'
@@ -1036,6 +1098,11 @@
   function sizeMarks() {
     if (!marksCanvas || mode !== 'overview') return;
     var dpr = Math.min(2, devicePixelRatio || 1);
+    /* the readable phone board is tall; keep its chalk canvas
+       inside phone canvas limits instead of losing it whole */
+    if (innerWidth <= 640)
+      dpr = Math.min(dpr, Math.sqrt(12000000 /
+        Math.max(1, stage.offsetWidth * stage.offsetHeight)));
     marksCanvas.width = Math.round(stage.offsetWidth * dpr);
     marksCanvas.height = Math.round(stage.offsetHeight * dpr);
     marksCanvas.style.width = stage.offsetWidth + 'px';
@@ -1348,17 +1415,20 @@
          side in its column is above the card, so the same smaller
          oval sits in the scroll there, strung to the card and
          never covering its writing. */
-      var head = items[0], hw = Math.min(360, innerWidth - 24);
+      var head = items[0], hw = innerWidth - 28;
       headSide = true; document.body.classList.add('ct-head-side');
       head.item.classList.remove('ct-head-side'); head.item.classList.add('ct-head-flow');
       head.item.tabIndex = -1;
       stage.insertBefore(head.item, x.item);
+      /* compact, at real width: logo and one row of full-size
+         tags (table.css), not the whole opening oval scaled down
+         with 25px tags eating the top of the reading screen */
       head.item.style.position = 'relative'; head.item.style.left = ''; head.item.style.top = '';
-      head.item.style.width = hw + 'px'; head.item.style.height = (hw * head.h / head.bw0) + 'px';
-      head.item.style.transform = 'rotate(' + head.pos.rot + 'deg)';
-      head.scale.style.width = head.bw0 + 'px';
-      head.scale.style.transform = 'scale(' + (hw / head.bw0) + ')';
-      head.lookScale = hw / head.bw0; sizeLookIcons();
+      head.item.style.width = hw + 'px'; head.item.style.height = 'auto';
+      head.item.style.transform = 'rotate(' + phoneRot(head) + 'deg)';
+      head.scale.style.width = hw + 'px';
+      head.scale.style.transform = 'none';
+      head.lookScale = 1; drawHand(head, 0); sizeLookIcons();
       markTags();
     }
     scrollTo({ top: 0, behavior: 'instant' });
@@ -2108,7 +2178,10 @@
 
   function drawBar() {
     bar.innerHTML = '';
-    var straight = el('a', 'ctBtn ctAlt', 'Cutting table view'); /* B final: Chalkboard / Cutting Table */
+    /* phone tags say it shorter so the solid bar stays one row of
+       full-size targets; PC wording is B's, unchanged */
+    var phone = innerWidth <= 640;
+    var straight = el('a', 'ctBtn ctAlt', phone ? 'Cutting table' : 'Cutting table view'); /* B final: Chalkboard / Cutting Table */
     straight.href = location.pathname + '?straight';
     if (mode === 'overview' && drawMode) {
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));
@@ -2149,12 +2222,13 @@
       bar.appendChild(eraser); bar.appendChild(clear); bar.appendChild(done);
     } else if (mode === 'overview') {
       bar.appendChild(el('span', 'ctSay', 'The chalkboard — tap a section'));
-      var draw = el('button', 'ctDraw', 'Draw with chalk'); draw.type = 'button';
+      var draw = el('button', 'ctDraw', phone ? 'Draw chalk' : 'Draw with chalk'); draw.type = 'button';
       draw.addEventListener('click', function () { setDrawMode(true); });
       bar.appendChild(draw);
       bar.appendChild(straight);
     } else {
-      var back = el('button', 'ctBack', '← Back to board');
+      var back = el('button', 'ctBack', phone ? '← Board' : '← Back to board');
+      if (phone) back.setAttribute('aria-label', 'Back to board');
       back.addEventListener('click', overview);
       var prev = el('button', 'ctStep', '←');
       prev.setAttribute('aria-label', 'Previous section');

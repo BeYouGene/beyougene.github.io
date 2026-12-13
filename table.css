@@ -1292,3 +1292,148 @@ body.ct-investigating{overflow:hidden!important}
   .ctInvExit{font-size:15px;padding:3px 10px 5px;white-space:nowrap}
 }
 
+
+/* PHONE AT REAL WIDTH 2026-12-12 (B: "Fix the phone problems").
+   The inspection found a transparent sticky bar with containers
+   scrolling through its lettering, 8px overview writing (desktop
+   sheets scaled to half size), stamp-size photographs, a whole
+   scaled header oval eating the top of every zoom, 25px tags,
+   lists scrolling inside a scrolling page, and the Cutting Table
+   nav parked over itself (style.css). table.js now lays phone
+   sheets out at the width they are read at, The Work right after
+   the header, header tags going where they say, and a compact
+   real-width oval in a zoom. This block is the phone chalk for
+   that: solid slate controls, full-size writing and tags, prints
+   one to a line at their live-size cap, folded years in the page
+   scroll. Everything here is max-width:640px -- the PC board,
+   camera and geometry are untouched. */
+@media (max-width:640px){
+  /* controls: solid slate, compact, full-size touch targets */
+  #ctBar{gap:5px 7px;padding:6px 8px 7px;
+   background:linear-gradient(rgba(23,30,28,.98),rgba(23,30,28,.98)),url(assets/chalkboard-slate.jpg);
+   background-size:auto,900px;border-bottom:2px solid rgba(224,82,64,.55);
+   box-shadow:0 4px 12px rgba(0,0,0,.55)}
+  #ctBar .ctSay{width:100%;text-align:center;font-size:15.5px;line-height:1.25}
+  #ctBar button,#ctBar a.ctBtn{min-height:42px;display:inline-flex;align-items:center;
+   justify-content:center;font-size:15px;padding:4px 13px 5px}
+  #ctBar.ctZoomBar{padding:6px 7px 7px}
+  #ctBar.ctZoomBar .ctControls{flex-wrap:nowrap;gap:5px;width:100%}
+  #ctBar.ctZoomBar .ctBack{font-size:14.5px!important;padding:4px 8px 5px!important;white-space:nowrap}
+  #ctBar.ctZoomBar a.ctAlt{font-size:14px!important;padding:4px 7px 5px!important;white-space:nowrap}
+  #ctBar.ctZoomBar .ctStep{width:43px;flex:0 0 43px;font-size:18px;padding:2px 0 4px!important}
+  #ctBar .ctStick,#ctBar .ctSize,#ctBar .ctTool,#ctBar .ctDone{min-height:42px}
+
+  /* sheets at reading width: chalk padding for a phone, not a desk */
+  body.ct .ct-item .ct-scale{padding:32px 30px 38px!important}
+  body.ct .ct-item[data-id=header] .ct-scale{padding:52px 24px 56px!important}
+  body.ct .ct-item[data-id=work] .ct-scale{padding:16px 14px 28px!important}
+  body.ct .ct-item[data-id=lead] .ct-scale,
+  body.ct .ct-item[data-id=track] .ct-scale{padding:54px 42px 60px!important}
+  body.ct .ct-item[data-id=recent-awards] .ct-scale{padding:56px 44px 62px!important}
+  body.ct .ct-item[data-id=notes] .ct-scale{padding:32px 26px 38px!important}
+  body.ct .ct-item[data-id=show-history] .ct-scale,
+  body.ct .ct-item[data-id=awards] .ct-scale{padding:32px 24px 36px!important}
+  body.ct .ct-item[data-id=donate] .ct-scale{padding:32px 20px 38px!important}
+  body.ct .ct-item[data-id=footer] .ct-scale{padding:32px 26px 36px!important}
+  body.ct .ct-scale h1{font-size:34px!important}
+  body.ct .ct-scale h2,
+  body.ct .ct-item[data-id=schedule] h2,
+  body.ct .ct-item[data-id=recent-awards] h2,
+  body.ct .ct-item[data-id=show-history] h2,
+  body.ct .ct-item[data-id=awards] h2{font-size:31px!important;line-height:1.2!important}
+  body.ct .ct-scale .kick{font-size:17px!important}
+  body.ct #work .kick{font-size:19px!important}
+  /* no glass on the main board, so no step in the headings there */
+  body.ct-overview:not(.ct-zoomed) .ct-item .kick,
+  body.ct-overview:not(.ct-zoomed) .ct-item h2{padding-left:0!important}
+
+  /* case words at phone size, top of the container, clear of the spine */
+  body.ct .ct-case{font-size:20px;top:-42px!important;left:14px!important;right:auto!important}
+  body.ct .ct-item[data-id=header] .ct-case{left:4px!important;top:-94px!important;
+   width:238px!important;font-size:28px;line-height:1.08}
+
+  /* header: real oval, full-size tags that go where they say */
+  body.ct .ct-item[data-id=header] .logo{font-size:38px!important}
+  body.ct .ct-item[data-id=header] .sub{font-size:11.5px!important}
+  body.ct .ct-item[data-id=header] nav.main{width:auto!important;max-width:100%!important;
+   margin:14px auto 0!important;gap:8px 5px!important}
+  body.ct .ct-item[data-id=header] nav.main a{font-size:14.5px!important;line-height:1.25!important;
+   min-height:42px;display:inline-flex;align-items:center;padding:6px 9px 7px!important}
+  body.ct-overview .ct-item[data-id=header] nav.main{pointer-events:auto}
+
+  /* zoomed: compact oval above the card, one row of tags, then reading */
+  body.ct-zoomed .ct-item.ct-head-flow{margin:10px auto 54px!important}
+  body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:34px 28px 38px!important}
+  body.ct-zoomed .ct-item.ct-head-flow .logo{font-size:34px!important}
+  body.ct-zoomed .ct-item.ct-head-flow .sub{display:none}
+  body.ct-zoomed .ct-item.ct-head-flow nav.main{flex-wrap:nowrap!important;
+   justify-content:flex-start!important;overflow-x:auto;overflow-y:hidden;
+   margin-top:10px!important;padding:4px 3px 9px!important;
+   scrollbar-width:thin;scrollbar-color:rgba(224,82,64,.8) transparent;
+   -webkit-overflow-scrolling:touch}
+  body.ct-zoomed .ct-item.ct-head-flow nav.main a{flex:0 0 auto;
+   border:2.5px solid currentColor!important;
+   border-radius:14px 225px 14px 255px/225px 14px 255px 14px}
+  body.ct-zoomed .ct-item.ct-on{margin:4px auto 38px}
+  body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:20px}
+  body.ct-zoomed .ct-scale{margin-top:0}
+
+  /* The Work: one taped print to a line, each at (never past) its
+     previous live normal size -- the widths are LIVE_PHOTOS in
+     table.js less the crooked print's bounding-box swing */
+  body.ct .work{grid-template-columns:1fr;gap:34px;margin-top:28px}
+  body.ct #work figure{justify-self:center;width:fit-content;padding:9px 9px 5px}
+  body.ct #work figure img{max-height:none}
+  body.ct #work figure:nth-child(1) img{width:208px}
+  body.ct #work figure:nth-child(2) img{width:138px}
+  body.ct #work figure:nth-child(3) img{width:208px}
+  body.ct #work figure:nth-child(4) img{width:208px}
+  body.ct #work figure:nth-child(5) img{width:208px}
+  body.ct #work figure:nth-child(6) img{width:207px}
+  body.ct #work figure:nth-child(7) img{width:209px}
+  body.ct #work figure:nth-child(8) img{width:208px}
+  body.ct #work figcaption{font-size:16.5px;padding:7px 0 8px}
+
+  /* folded years in the page scroll, never a box scrolling inside it */
+  body.ct .sh-scroll{height:auto!important;overflow:visible;
+   margin:14px -2px 0;padding:2px 2px 4px}
+  body.ct .sh-scrollhint{display:none}
+  body.ct #show-history details,body.ct #awards details{margin:0 0 10px;padding:5px 13px 7px}
+  body.ct #show-history summary,body.ct #awards summary{min-height:46px;gap:12px}
+  body.ct #show-history summary .y,body.ct #awards summary .y{font-size:24px}
+  body.ct #show-history summary .n,body.ct #awards summary .n{font-size:16px}
+  body.ct #show-history li,body.ct #awards li{font-size:17px!important}
+  body.ct #show-history .sub,body.ct #awards .sub{font-size:16px!important}
+
+  /* the rest of the writing and touch targets at full size */
+  body.ct ul.shows .d{flex-basis:84px!important;font-size:16px!important}
+  body.ct .stats .n{font-size:38px}
+  body.ct .ct-item[data-id=track] .stats{gap:10px!important}
+  body.ct .stats .l{font-size:15px}
+  body.ct .lead .facts{font-size:16px;line-height:1.45}
+  body.ct .b{min-height:44px;display:inline-flex;align-items:center}
+  body.ct .notes div{font-size:17px;padding:17px 16px!important}
+  body.ct .byg input{min-height:48px}
+  body.ct .byg button{min-height:50px}
+  body.ct .dnc-ab{min-height:52px}
+  body.ct .dnc-ub,body.ct .dnc-cbtn,body.ct .dnc-back{min-height:44px}
+  body.ct .dnc-cap{font-size:15.5px}
+  body.ct .more{line-height:1.7}
+  body.ct .dnc-urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  body.ct .dnc-urow>span:last-child{display:inline-flex;gap:8px}
+  .ctInvExit{min-height:44px;font-size:16px}
+}
+@media (max-width:640px){
+  /* glass is 44px at 28px in: step the left-glass headings clear of it */
+  body.ct-zoomed .ct-item[data-id=schedule] .kick,body.ct-zoomed .ct-item[data-id=schedule] h2,
+  body.ct-zoomed .ct-item[data-id=about] .kick,body.ct-zoomed .ct-item[data-id=about] h2,
+  body.ct-zoomed .ct-item[data-id=show-history] .kick,body.ct-zoomed .ct-item[data-id=show-history] h2,
+  body.ct-zoomed .ct-item[data-id=awards] .kick,body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:50px!important}
+}
+@media (max-width:380px){
+  /* smaller phone: keep the tags in three rows so a print still
+     reaches the first screen */
+  body.ct .ct-item[data-id=header] .ct-scale{padding:48px 15px 52px!important}
+  body.ct .ct-item[data-id=header] nav.main a{font-size:13.5px!important;padding:6px 7px 7px!important}
+  body.ct .ct-item[data-id=header] .sub{font-size:10.5px!important}
+}
