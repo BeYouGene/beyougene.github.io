@@ -153,10 +153,16 @@
         var W = x.scale.offsetWidth, H = x.scale.offsetHeight;
         if (W && H) {
           var rx = W / 2 - 20, ry = H / 2 - 20;
-          var a = (rightSide ? -46 : -134) * Math.PI / 180;
+          /* B: Latest Honors' glass was covering the S of HONORS,
+             so that one oval carries it farther over toward the
+             near top corner and a little closer to the chalk --
+             still inside the border, clear of the writing. */
+          var honors = x.id === 'recent-awards';
+          var deg = honors ? 38 : 46;
+          var a = (rightSide ? -deg : -(180 - deg)) * Math.PI / 180;
           var ax = W / 2 + rx * Math.cos(a), ay = H / 2 + ry * Math.sin(a);
           var gx = (ax - W / 2) / (rx * rx), gy = (ay - H / 2) / (ry * ry);
-          var gd = Math.hypot(gx, gy) || 1, inset = size * .50 + 6;
+          var gd = Math.hypot(gx, gy) || 1, inset = size * (honors ? .38 : .50) + 6;
           var cx = ax - gx / gd * inset, cy = ay - gy / gd * inset;
           top = cy - size / 2;
           insetX = rightSide ? W - (cx + size / 2) : cx - size / 2;
