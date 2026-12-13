@@ -9,7 +9,7 @@
      straight at once; the timeout means a failed table.js can
      never leave a blank page. -->
 <style>html.ct-loading{background:#202925 url(assets/chalkboard-slate.jpg);background-size:900px}html.ct-loading body{visibility:hidden}</style>
-<script>if(!new URLSearchParams(location.search).has('straight')){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}</script>
+<script>if(!new URLSearchParams(location.search).has('straight') && !(innerWidth>640&&innerWidth<=980)){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}</script>
 <title>BeYouGene — Fine-Art Photography of the Abandoned by B. Eugene</title>
 <meta name="description" content="B. Eugene — fine-art photography of the abandoned. 177 shows, 50 awards, on tour since 2008. 2027 tour dates as they're confirmed.">
 <link rel="canonical" href="https://beyougene.com/">
@@ -32,7 +32,7 @@
 <script>(function(){var v=new URLSearchParams(location.search).has('straight')?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-cutting-table.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-cutting-table.png"></noscript>
 <link rel="stylesheet" href="style.css?v=20261212ak">
-<link rel="stylesheet" href="table.css?v=20261212aq">
+<link rel="stylesheet" href="table.css?v=20261213a">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script>
 </head>
 <body id="top">
@@ -313,6 +313,6 @@ if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(e
 })();
 </script>
 <script src="script.js" defer></script>
-<script src="table.js?v=20261212as"></script>
+<script src="table.js?v=20261213a"></script>
 </body>
 </html>

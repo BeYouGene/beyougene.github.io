@@ -4,6 +4,14 @@
    bigger than the live site shows it. */
 (function () {
   var q = new URLSearchParams(location.search);
+  /* Crossing phone / 641-980 straight / desktop board reloads into
+     that layout instead of stranding the old one at a new width.
+     Explicit Cutting Table (?straight) stays put. */
+  function widthCat(){ return innerWidth<=640?'p':innerWidth<=980?'m':'d'; }
+  var widthCat0 = widthCat();
+  if (!q.has('straight')) addEventListener('resize', function(){
+    if (widthCat() !== widthCat0) { widthCat0 = widthCat(); location.reload(); }
+  });
   function keepCuttingTableLinks() {
     document.querySelectorAll('a[href]').forEach(function (a) {
       var raw = a.getAttribute('href');
@@ -19,7 +27,7 @@
       a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
     });
   }
-  if (q.has('straight')) {
+  if (q.has('straight') || (innerWidth > 640 && innerWidth <= 980)) { /* IMPROVED: no tiny board 641-980 */
     keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
@@ -30,6 +38,7 @@
       'padding:3px 14px 5px;text-decoration:none;transform:rotate(-1.6deg);' +
       'box-shadow:3px 4px 8px rgba(0,0,0,.65);-webkit-text-stroke:.7px currentColor';
     a.className = 'ctViewBtn';
+    if (innerWidth>640 && innerWidth<=980 && !q.has('straight')) a.style.display='none'; /* no board at this width */
     /* Phone: the way back is one more tag in the nav's own row
        (style.css), never a fixed tag parked over Schedule. A PC
        keeps the fixed corner tag exactly as it was. */
@@ -469,8 +478,8 @@
         if (drawMode || item.classList.contains('ct-head-side') || item.classList.contains('ct-head-flow')) return;
         /* phone overview: a header tag goes where it says, it does
            not zoom the header (the document handler below) */
-        if (innerWidth <= 640 && mode === 'overview' &&
-            ev.target.closest && ev.target.closest('nav.main a')) return;
+        if (mode === 'overview' &&
+            ev.target.closest && ev.target.closest('nav.main a[href^="#"]')) return;
         var i = +item.dataset.i;
         /* phone lists: the fold button and the years are their own
            taps, and a tap anywhere on a collapsed box opens it in
@@ -515,8 +524,7 @@
     // in-page links (nav tabs, facts pill, see last season) pick sheets
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a[href^="#"]');
-      if (!a || (mode === 'overview' &&
-          !(innerWidth <= 640 && a.closest('nav.main')))) return;
+      if (!a || (mode === 'overview' && !a.closest('nav.main'))) return;
       var id = a.getAttribute('href').slice(1);
       if (id === 'top') {
         ev.preventDefault(); if (inv) closeInvestigate(overview); else overview(); return;
@@ -938,6 +946,182 @@
       'awards':[2050,750], 'footer':[510,1015] } }
   ];
 
+
+  /* 2026-12-13: the opening is a map, so chalk the map.
+     Names live in stage pixels (overview stage is scale 1), hence
+     a true ~20px on every display/ring, in the empty slate on the
+     side of each container facing the header. The tiny original
+     case word is folded into the label in overview and returns,
+     at its live size, once zoomed. */
+  var MAP_LABELS = {
+    lead:['OPPORTUNITY','2027 Season','in planning',-2],
+    work:['MEANS','The Work','8 prints',1.5],
+    schedule:['OPPORTUNITY','Schedule','2026 season',-1],
+    notes:['MEANS','Field Notes','from the road',2],
+    about:['MOTIVE','About','the statement',-2],
+    'recent-awards':['EVIDENCE','Latest Honors','recent awards',-1.5],
+    track:['EVIDENCE','Track Record','since 2008',1.5],
+    contact:['OPPORTUNITY','Contact','send a note',-1],
+    donate:['','Appreciation','any amount',1.5],
+    'show-history':['EVIDENCE','Show History','177 shows',-1.5],
+    awards:['EVIDENCE','Awards','50 awards',1]
+  };
+  var mapLabels = {}, hintEl = null, mapLabelKey = '';
+  var HINT_KEY = 'beyougeneBoardHintV1';
+  function dismissHint(){
+    try { localStorage.setItem(HINT_KEY,'1'); } catch(e){}
+    if (hintEl) { hintEl.classList.add('gone'); }
+  }
+  function positionMapLabels(){
+    if (innerWidth <= 980 || mode !== 'overview') return;
+    var hd = items[0].pos, hx = hd.x+hd.w/2, hy = hd.y+hd.h/2;
+    var SW = stage.clientWidth, SH = stage.clientHeight;
+    if (mapLabelKey === SW+'x'+SH && mapLabels.work) return; /* layout calls twice */
+    mapLabelKey = SW+'x'+SH;
+    /* B 2026-12-13, screenshot: "the labels are inconflict" --
+       APPRECIATION covered the S of SHOW HISTORY at his width.
+       Hand nudges only held at the one size they were tuned on.
+       Now the nudged spot is just the PREFERRED spot: every label
+       is measured as rendered (hover one-liner height reserved, so
+       hover cannot grow into a neighbour) and placed by a search
+       round its own container that treats the other labels, the
+       header oval, Artist of Interest and every container as
+       obstacles, then re-placed in refinement passes. Overlap
+       with a label or the header costs so much more than moving
+       that a clean spot always wins when one exists. */
+    items.forEach(function(x,i){
+      var d = MAP_LABELS[x.id]; if (!d) return;
+      var lab = mapLabels[x.id];
+      if (!lab) {
+        lab = el('div','ct-map-label'); lab.dataset.id=x.id;
+        lab.setAttribute('aria-hidden','true'); /* container itself is the accessible control */
+        if (d[0]) lab.appendChild(el('span','ct-map-case',d[0]));
+        lab.appendChild(el('span','ct-map-name',d[1]));
+        lab.appendChild(el('span','ct-map-sub',d[2]));
+        lab.addEventListener('click',function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          if (mode==='overview' && !drawMode) zoom(i);
+        });
+        lab.addEventListener('pointerenter',function(ev){ if(ev.pointerType==='mouse') setHot(x); });
+        lab.addEventListener('pointerleave',function(){ if(hot===x) clearHover(); });
+        stage.appendChild(lab); mapLabels[x.id]=lab;
+      }
+      lab.classList.toggle('compact', SW < 1530);
+      lab.classList.toggle('stacked', SW < 1300);
+      lab.style.setProperty('--lab-rot', d[3]+'deg');
+    });
+    var sr = stage.getBoundingClientRect();
+    function rel(e){ var r=e.getBoundingClientRect();
+      return {x:r.left-sr.left, y:r.top-sr.top, r:r.right-sr.left, b:r.bottom-sr.top}; }
+    var cards = {}; items.forEach(function(x){ cards[x.id]=rel(x.item); });
+    var hard = [cards.header];
+    var aoi = items[0].item.querySelector('.ct-case');
+    if (aoi) hard.push(rel(aoi));
+    function area(a,b){ var w=Math.min(a.r,b.r)-Math.max(a.x,b.x),
+      h=Math.min(a.b,b.b)-Math.max(a.y,b.y); return w>0&&h>0 ? w*h : 0; }
+    function grow(a,n){ return {x:a.x-n,y:a.y-n,r:a.r+n,b:a.b+n}; }
+    function distRect(cx,cy,a){ var dx=Math.max(a.x-cx,0,cx-a.r),
+      dy=Math.max(a.y-cy,0,cy-a.b); return Math.hypot(dx,dy); }
+    var NUDGE = { work:[58,10], lead:[-72,42], schedule:[10,14], notes:[6,-6],
+      about:[-24,4], 'recent-awards':[36,0], track:[-45,2], contact:[36,-4],
+      donate:[-24,-8], 'show-history':[8,-8], awards:[-16,-6] };
+    var placed = {}, meta = {}, cardIds = Object.keys(cards), labelIds = Object.keys(MAP_LABELS);
+    items.forEach(function(x){
+      var d=MAP_LABELS[x.id]; if(!d) return;
+      var lab=mapLabels[x.id], rot=Math.abs(d[3])*Math.PI/180;
+      var w=lab.offsetWidth, h=lab.offsetHeight;
+      var bw=w*Math.cos(rot)+h*Math.sin(rot)+2, bh=w*Math.sin(rot)+h*Math.cos(rot)+2;
+      var p=x.pos, cx=p.x+p.w/2, cy=p.y+p.h/2;
+      var dx=hx-cx, dy=hy-cy, len=Math.hypot(dx,dy)||1; dx/=len; dy/=len;
+      var t=Math.min(dx?(p.w/2+8)/Math.abs(dx):1e9, dy?(p.h/2+8)/Math.abs(dy):1e9)+20;
+      var n=NUDGE[x.id]||[0,0], nk=Math.min(1,SW/1570);
+      meta[x.id]={w:bw,h:bh,ax:cx+dx*t+n[0]*nk,ay:cy+dy*t+n[1]*nk};
+    });
+    function score(id,cx,cy){
+      var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
+      if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) return 1e12;
+      var s=Math.hypot(cx-m.ax,cy-m.ay)*25 + distRect(cx,cy,cards[id])*45;
+      var g=grow(a,5);
+      hard.forEach(function(o){ s+=area(g,o)*4000; });
+      labelIds.forEach(function(k){ if(k!==id&&placed[k]) s+=area(g,placed[k])*4000; });
+      var own=distRect(cx,cy,cards[id]);
+      cardIds.forEach(function(k){
+        if(k==='header') return;
+        /* B: "always keep the labels outside of the containers
+           with the visible boarder" -- hard, every container,
+           smudge and hover line included, with a tilt margin.
+           A label also must not read as another container's name
+           by hugging that container instead. */
+        s+=area(grow(a,9),cards[k])*4000; /* 7px hover lift included */
+        if(k!==id){ var od=distRect(cx,cy,cards[k]); if(od < own-6) s+=(own-6-od)*35+600; }
+      });
+      return s;
+    }
+    function place(id){
+      var m=meta[id], c=cards[id], best=null, bs=1e18;
+      function tryAt(cx,cy){ var s=score(id,cx,cy); if(s<bs){bs=s;best=[cx,cy];} }
+      tryAt(m.ax,m.ay);
+      if (placed[id]) tryAt((placed[id].x+placed[id].r)/2,(placed[id].y+placed[id].b)/2);
+      for (var cx=c.x-300; cx<=c.r+300; cx+=6)
+        for (var cy=c.y-240; cy<=c.b+240; cy+=6) tryAt(cx,cy);
+      /* settle on the exact best nearby, not the grid's luck */
+      for (var dx=-6; dx<=6; dx+=2) for (var dy=-6; dy<=6; dy+=2)
+        tryAt(best[0]+dx,best[1]+dy);
+      placed[id]={x:best[0]-m.w/2,y:best[1]-m.h/2,r:best[0]+m.w/2,b:best[1]+m.h/2};
+      var lab=mapLabels[id];
+      lab.style.left=best[0]+'px'; lab.style.top=best[1]+'px';
+    }
+    /* crowded middle first, then let everyone re-settle */
+    var order=['awards','lead','track','show-history','donate','work','schedule','about',
+      'notes','recent-awards','contact'].filter(function(id){return meta[id];});
+    function totalCost(){ var t=0; order.forEach(function(id){
+      t+=score(id,(placed[id].x+placed[id].r)/2,(placed[id].y+placed[id].b)/2); }); return t; }
+    function solve(o){ placed={}; o.forEach(place);
+      for (var pass=0; pass<4; pass++)
+        (pass%2 ? o.slice().reverse() : o).forEach(place);
+      return totalCost(); }
+    var bestCost=solve(order), bestPlaced=JSON.parse(JSON.stringify(placed));
+    /* greedy can paint itself into a corner on tiny boards; if any
+       hard overlap remains, re-deal in other orders and keep best */
+    if (true) { /* keep the best-dealt board, not just a clean one */
+      var byW=order.slice().sort(function(a,b){return meta[b].w*meta[b].h-meta[a].w*meta[a].h;});
+      [order.slice().reverse(), byW,
+       ['awards','show-history','track','about','donate','work','schedule','lead','notes','recent-awards','contact'],
+       ['lead','work','schedule','about','track','awards','show-history','donate','contact','recent-awards','notes']
+      ].forEach(function(o){ o=o.filter(function(id){return meta[id];});
+        var c=solve(o); if(c<bestCost){bestCost=c;bestPlaced=JSON.parse(JSON.stringify(placed));} });
+      placed=bestPlaced;
+      order.forEach(function(id){ var lab=mapLabels[id];
+        lab.style.left=((placed[id].x+placed[id].r)/2)+'px';
+        lab.style.top=((placed[id].y+placed[id].b)/2)+'px'; });
+    }
+    /* first visit only: one chalk nudge, gone on the first click --
+       and only where it fits clean; a hint in conflict is no hint */
+    var seen=false; try { seen=!!localStorage.getItem(HINT_KEY); } catch(e){}
+    if (!seen && SW>=1200) {
+      if (!hintEl) {
+        hintEl=el('div','ct-hint');
+        hintEl.innerHTML='click a section <span aria-hidden="true">&#8600;</span>';
+        hintEl.setAttribute('aria-hidden','true');
+        stage.appendChild(hintEl);
+      }
+      hintEl.style.display='';
+      var hw=hintEl.offsetWidth+8, hh=hintEl.offsetHeight+10;
+      var px=hx-224, py=hy+hd.h/2+62, bestH=null, bd=1e18;
+      for (var cx2=px-260; cx2<=px+260; cx2+=8) for (var cy2=py-160; cy2<=py+200; cy2+=8) {
+        var a={x:cx2-hw/2,y:cy2-hh/2,r:cx2+hw/2,b:cy2+hh/2};
+        if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) continue;
+        var bad=0, g2=grow(a,4);
+        hard.forEach(function(o){bad+=area(g2,o);});
+        labelIds.forEach(function(k){if(placed[k])bad+=area(g2,placed[k]);});
+        cardIds.forEach(function(k){bad+=area(a,cards[k]);});
+        if (bad) continue;
+        var dd=Math.hypot(cx2-px,cy2-py); if(dd<bd){bd=dd;bestH=[cx2,cy2];}
+      }
+      if (bestH) { hintEl.style.left=bestH[0]+'px'; hintEl.style.top=bestH[1]+'px'; }
+      else hintEl.style.display='none';
+    }
+  }
   function layout() {
     layoutW = innerWidth; layoutH = innerHeight;
     clearHover();
@@ -986,8 +1170,8 @@
          in the same turn, and that frame used to find mode='zoomed'
          and leave the board with no red chalk at all on Back. The
          extra frame catches any late font/layout settling. */
-      drawString(); sizeMarks();
-      requestAnimationFrame(function () { drawString(); sizeMarks(); });
+      drawString(); sizeMarks(); positionMapLabels();
+      requestAnimationFrame(function () { drawString(); sizeMarks(); positionMapLabels(); });
       return;
     }
     /* Phone: no tiny hub and no scaled-down desktop sheets. The
@@ -1560,17 +1744,17 @@
       !isCamera() && matchMedia('(hover:hover) and (pointer:fine)').matches;
   }
   function clearHover() {
-    if (hot) hot.item.classList.remove('ct-hot');
+    if (hot) { hot.item.classList.remove('ct-hot'); if(mapLabels[hot.id]) mapLabels[hot.id].classList.remove('hot'); }
     hotLineEls.forEach(function (q) {
       q[0].style.strokeWidth = ''; q[0].style.translate = '';
     });
     hot = null; hotLineEls = [];
   }
-  function setHot(x) {
-    if (!hoverOK() || hot === x) return;
+  function setHot(x, force) {
+    if ((!hoverOK() && !(force && innerWidth>980 && mode==='overview' && !drawMode && !inv && !isCamera())) || hot === x) return;
     clearHover(); hot = x;
     x.item.style.setProperty('--ct-hot-tilt', (-(x.rot || 0) * .45).toFixed(2) + 'deg');
-    x.item.classList.add('ct-hot');
+    x.item.classList.add('ct-hot'); if(mapLabels[x.id]) mapLabels[x.id].classList.add('hot');
     var svg = document.getElementById('ctString'); if (!svg) return;
     var sel = x.id === 'header' ? '[data-link],[data-arrow],[data-circle]'
       : '[data-link="' + x.id + '-header"],[data-arrow="' + x.id + '"],[data-circle="' + x.id + '"]';
@@ -1592,7 +1776,7 @@
       x.item.addEventListener('pointerleave', function () {
         if (hot === x) clearHover();
       });
-      x.item.addEventListener('focusin', function () { setHot(x); });
+      x.item.addEventListener('focusin', function () { setHot(x, true); });
       x.item.addEventListener('focusout', function (ev) {
         if (hot === x && !x.item.contains(ev.relatedTarget)) clearHover();
       });
@@ -1683,7 +1867,7 @@
   }
 
   function zoom(i, instant) {
-    var x = items[i]; if (!x) return;
+    var x = items[i]; if (!x) return; dismissHint();
     clearHover();
     if (innerWidth > 640) {
       /* never solve a zoom from a stale window: if browser zoom
