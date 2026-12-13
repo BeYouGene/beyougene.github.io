@@ -9,7 +9,11 @@
      straight at once; the timeout means a failed table.js can
      never leave a blank page. -->
 <style>html.ct-loading{background:#202925 url(assets/chalkboard-slate.jpg);background-size:900px}html.ct-loading body{visibility:hidden}</style>
-<script>if(!new URLSearchParams(location.search).has('straight') && !(innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches)){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}</script>
+<script>(function(){/* Desktop mode (B, 2026-12-13): Brave/Chrome "Desktop site" gives a desktop user agent and ~980px viewport but still a coarse touch pointer. Touch + no mobile UA = he asked for the PC board. A normal phone/fold/tablet UA says Android/Mobile/iPhone, a mouse PC is pointer:fine, so neither is touched. */
+var ua=navigator.userAgent||'',uad=navigator.userAgentData;
+window.__ctDesk=matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)&&!(uad&&uad.mobile);
+if(window.__ctDesk)document.documentElement.classList.add('ct-desk');
+if(!new URLSearchParams(location.search).has('straight') && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches)){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}})()</script>
 <title>BeYouGene — Fine-Art Photography of the Abandoned by B. Eugene</title>
 <meta name="description" content="B. Eugene — fine-art photography of the abandoned. 177 shows, 50 awards, on tour since 2008. 2027 tour dates as they're confirmed.">
 <link rel="canonical" href="https://beyougene.com/">
@@ -32,7 +36,7 @@
 <script>(function(){var v=new URLSearchParams(location.search).has('straight')?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-cutting-table.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-cutting-table.png"></noscript>
 <link rel="stylesheet" href="style.css?v=20261212ak">
-<link rel="stylesheet" href="table.css?v=20261213b">
+<link rel="stylesheet" href="table.css?v=20261213c">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script>
 </head>
 <body id="top">
@@ -313,6 +317,6 @@ if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(e
 })();
 </script>
 <script src="script.js" defer></script>
-<script src="table.js?v=20261213b"></script>
+<script src="table.js?v=20261213c"></script>
 </body>
 </html>

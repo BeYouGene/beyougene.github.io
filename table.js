@@ -14,8 +14,16 @@
      a narrow mouse window in 641-980 reads straight. Rotation and
      unfolding stay in the phone category and simply relayout. */
   function coarse(){ return matchMedia('(pointer:coarse)').matches; }
-  function isPhone(){ return innerWidth<=640 || (innerWidth<=980 && coarse()); }
-  function widthCat(){ return isPhone()?'p':innerWidth<=980?'m':'d'; }
+  /* Desktop mode on a phone (B, 2026-12-13): the gate in
+     index.html sets __ctDesk/html.ct-desk when a coarse touch
+     pointer carries a desktop user agent (Brave/Chrome "Desktop
+     site", ~980px viewport). He asked for the PC board, so he
+     gets the radial one, small, labels and all. Normal phone,
+     landscape and unfolded fold keep the column; a narrow mouse
+     window still reads straight. */
+  function deskMode(){ return !!window.__ctDesk; }
+  function isPhone(){ return !deskMode() && (innerWidth<=640 || (innerWidth<=980 && coarse())); }
+  function widthCat(){ return deskMode()?'d':isPhone()?'p':innerWidth<=980?'m':'d'; }
   var widthCat0 = widthCat();
   if (!q.has('straight')) addEventListener('resize', function(){
     if (widthCat() !== widthCat0) { widthCat0 = widthCat(); location.reload(); }
@@ -35,7 +43,7 @@
       a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
     });
   }
-  if (q.has('straight') || (!isPhone() && innerWidth <= 980)) { /* no tiny board in a narrow mouse window; touch keeps the board */
+  if (q.has('straight') || (!deskMode() && !isPhone() && innerWidth <= 980)) { /* no tiny board in a narrow mouse window; touch keeps the board */
     keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
@@ -46,7 +54,7 @@
       'padding:3px 14px 5px;text-decoration:none;transform:rotate(-1.6deg);' +
       'box-shadow:3px 4px 8px rgba(0,0,0,.65);-webkit-text-stroke:.7px currentColor';
     a.className = 'ctViewBtn';
-    if (!isPhone() && innerWidth<=980 && !q.has('straight')) a.style.display='none'; /* no board at this mouse width */
+    if (!deskMode() && !isPhone() && innerWidth<=980 && !q.has('straight')) a.style.display='none'; /* no board at this mouse width */
     /* Phone: the way back is one more tag in the nav's own row
        (style.css), never a fixed tag parked over Schedule. A PC
        keeps the fixed corner tag exactly as it was. */
@@ -984,7 +992,7 @@
     if (hintEl) { hintEl.classList.add('gone'); }
   }
   function positionMapLabels(){
-    if (innerWidth <= 980 || mode !== 'overview') return;
+    if ((innerWidth <= 980 && !deskMode()) || mode !== 'overview') return;
     var hd = items[0].pos, hx = hd.x+hd.w/2, hy = hd.y+hd.h/2;
     var SW = stage.clientWidth, SH = stage.clientHeight;
     if (mapLabelKey === SW+'x'+SH && mapLabels.work) return; /* layout calls twice */
@@ -1762,7 +1770,7 @@
     hot = null; hotLineEls = [];
   }
   function setHot(x, force) {
-    if ((!hoverOK() && !(force && innerWidth>980 && mode==='overview' && !drawMode && !inv && !isCamera())) || hot === x) return;
+    if ((!hoverOK() && !(force && (innerWidth>980 || deskMode()) && mode==='overview' && !drawMode && !inv && !isCamera())) || hot === x) return;
     clearHover(); hot = x;
     x.item.style.setProperty('--ct-hot-tilt', (-(x.rot || 0) * .45).toFixed(2) + 'deg');
     x.item.classList.add('ct-hot'); if(mapLabels[x.id]) mapLabels[x.id].classList.add('hot');

@@ -59,9 +59,9 @@ body.ct-zoomed .ct-item{display:none}
 body.ct-zoomed .ct-item.ct-on{display:block;position:relative;margin:14px auto 30px}
 
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
- #ctBar .ctSay{font-size:18px;width:100%;text-align:center}
- #ctBar button,#ctBar a.ctBtn{font-size:16px;padding:2px 12px 4px}
- .ct-chip{font-size:16px;top:-13px}
+ :where(html:not(.ct-desk)) #ctBar .ctSay{font-size:18px;width:100%;text-align:center}
+ :where(html:not(.ct-desk)) #ctBar button,:where(html:not(.ct-desk)) #ctBar a.ctBtn{font-size:16px;padding:2px 12px 4px}
+ :where(html:not(.ct-desk)) .ct-chip{font-size:16px;top:-13px}
 }
 @media (prefers-reduced-motion:reduce){
  .ct-item{transition:none!important}
@@ -76,7 +76,7 @@ body.ct .ruler{display:none}
 body.ct-zoomed #ctTable{display:none}
 .ct-item{z-index:2}
 
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){.ct-chip{font-size:12.5px;padding:0 7px 2px;top:-10px}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) .ct-chip{font-size:12.5px;padding:0 7px 2px;top:-10px}}
 
 #ctTop,#ctBoard{display:none}
 body.ct-zoomed #ctTop,body.ct-zoomed #ctBoard{display:none!important}
@@ -87,7 +87,7 @@ body.ct-zoomed #ctBot{display:none!important}
 #ctBar{padding:4px 10px 2px;gap:8px}
 #ctBar .ctSay{font-size:19px}
 #ctStage{margin:2px auto 4px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){#ctBar .ctSay{font-size:16px}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctBar .ctSay{font-size:16px}}
 
 /* CONSTRUCTION PAPER SAMPLE 2026-12-12: one charcoal paper for every
    sheet, fibrous matte stock, hand-cut edges, different sizes/shapes. */
@@ -128,7 +128,7 @@ body.ct section.donate{clip-path:polygon(0px 16px,9% 18px,21% 0px,34% 8px,48% 18
 body.ct footer.bygft{clip-path:polygon(8px 10px,9% 8px,21% 8px,34% 10px,48% 10px,61% 3px,74% 3px,87% 10px,calc(100% - 8px) 13px,calc(100% - 10px) 16%,calc(100% - 3px) 34%,calc(100% - 0px) 52%,calc(100% - 8px) 70%,calc(100% - 5px) 86%,calc(100% - 3px) calc(100% - 0px),87% calc(100% - 10px),74% calc(100% - 13px),61% calc(100% - 13px),48% calc(100% - 0px),34% calc(100% - 10px),21% calc(100% - 8px),9% calc(100% - 8px),13px calc(100% - 13px),10px 84%,13px 66%,3px 48%,10px 30%,0px 14%)}
 .ct-chip{top:-22px}
 
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){.ct-chip{font-size:11px;top:-15px;padding:3px 10px 4px}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) .ct-chip{font-size:11px;top:-15px;padding:3px 10px 4px}}
 
 /* DETECTIVE EVIDENCE BOARD SAMPLE 2026-12-12 */
 body.ct{background:#17120e radial-gradient(ellipse at 50% 18%,#3d2c1e,#120d09 78%)!important}
@@ -156,7 +156,7 @@ body.ct #work figure::before{content:"";position:absolute;left:50%;top:-8px;widt
 body.ct #work figcaption{color:#2a1d12!important}
 #ctBar .ctSay{color:#e8dcc0}
 #ctBar button,#ctBar a.ctBtn{color:#e8dcc0;border-color:rgba(200,30,30,.75)}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){#ctTable{border-width:18px}.ct-pin{width:15px;height:15px;margin-left:-7px;top:-8px}.ct-chip{top:-18px;left:6px}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border-width:18px}:where(html:not(.ct-desk)) .ct-pin{width:15px;height:15px;margin-left:-7px;top:-8px}:where(html:not(.ct-desk)) .ct-chip{top:-18px;left:6px}}
 
 /* EVIDENCE MATERIALS 2026-12-12: every container is a physical object —
    sheet of paper, posted note, newspaper article, or photograph.
@@ -438,7 +438,7 @@ body.ct .ct-item[data-id=contact] .ct-pin{left:4%;top:8px}
 body.ct .ct-item[data-id=donate] .ct-pin{left:96%;top:8px}
 body.ct .ct-item[data-id=footer] .ct-pin{left:4%;top:8px}
 body.ct-zoomed .ct-scale{margin-top:10px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){#ctTable{border-width:18px;border-bottom-width:28px}#ctTable::after{bottom:-24px;height:9px}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border-width:18px;border-bottom-width:28px}:where(html:not(.ct-desk)) #ctTable::after{bottom:-24px;height:9px}}
 body.ct .logo .lt:nth-child(n){color:#f4f6ef!important}
 body.ct .logo{opacity:1;filter:url(#wearsoft)}
 body.ct .ct-item .ct-scale,body.ct .ct-item .ct-scale *{text-transform:uppercase!important}
@@ -634,7 +634,7 @@ body.ct{margin:0}
 #ctStage{margin:0 auto}
 #ctTable{border:0;border-image:none;border-radius:0;box-shadow:none}
 #ctTable::after{content:none;display:none}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){#ctTable{border:0}#ctTable::after{content:none;display:none}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border:0}:where(html:not(.ct-desk)) #ctTable::after{content:none;display:none}}
 html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background-size:900px}
 
 
@@ -707,6 +707,7 @@ body.ct-camera .ct-item:focus-visible{outline:3px dashed #e9c46f;outline-offset:
    bar with the header at center; chalk strokes that overshoot the
    stage must not create a scrollbar. Phone keeps its column. */
 @media (min-width:981px){html:has(body.ct),body.ct{overflow:hidden}}
+@media (max-width:980px){html.ct-desk:has(body.ct),:where(html.ct-desk) body.ct{overflow:hidden}}
 
 /* SEVEN TAGS 2026-12-12 (B: "why isn't show hisry and awards in the
    main haeder tags?"). Work, Schedule, Show History, Awards, About,
@@ -790,16 +791,26 @@ body.ct #ctBar .ct-head-top nav.main{width:auto!important;max-width:none!importa
   #ctBar.ctZoomBar button,#ctBar.ctZoomBar a.ctBtn,#ctBar.ctZoomBar .ctBack,#ctBar.ctZoomBar a.ctAlt{font-size:13.5px!important;padding:2px 7px 4px!important}
   #ctBar.ctZoomBar .ctStep{padding:1px 8px 3px!important;font-size:16px!important}
 }
+@media (max-width:980px){
+  :where(html.ct-desk) #ctBar.ctZoomBar{gap:8px;padding:6px 8px 8px}
+  :where(html.ct-desk) #ctBar .ct-item.ct-head-top{padding:18px 38px 20px}
+  :where(html.ct-desk) #ctBar .ct-head-top .ct-scale{gap:14px}
+  :where(html.ct-desk) #ctBar .ct-head-top .logo{font-size:30px}
+  :where(html.ct-desk) #ctBar .ct-head-top .sub{display:none}
+  :where(html.ct-desk) #ctBar .ct-head-top nav.main a{font-size:13px!important;padding:1px 6px 3px!important;border-width:2px!important}
+  :where(html.ct-desk) #ctBar.ctZoomBar button,:where(html.ct-desk) #ctBar.ctZoomBar a.ctBtn,:where(html.ct-desk) #ctBar.ctZoomBar .ctBack,:where(html.ct-desk) #ctBar.ctZoomBar a.ctAlt{font-size:13.5px!important;padding:2px 7px 4px!important}
+  :where(html.ct-desk) #ctBar.ctZoomBar .ctStep{padding:1px 8px 3px!important;font-size:16px!important}
+}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  #ctBar.ctZoomBar{gap:7px 5px;padding:7px 7px 9px}
-  #ctBar .ct-item.ct-head-top{flex-basis:100%;padding:10px 20px 12px}
-  #ctBar .ct-head-top .ct-scale{flex-wrap:wrap;justify-content:center;gap:5px 12px}
-  #ctBar .ct-head-top .logo{font-size:28px}
-  #ctBar .ct-head-top .sub{display:none}
-  body.ct #ctBar .ct-head-top nav.main{flex-wrap:wrap!important;gap:6px 5px!important}
-  #ctBar .ct-head-top nav.main a{font-size:13px!important;padding:1px 6px 3px!important;border-width:2px!important}
-  #ctBar.ctZoomBar button,#ctBar.ctZoomBar a.ctBtn,#ctBar.ctZoomBar .ctBack,#ctBar.ctZoomBar a.ctAlt{font-size:12.5px!important;padding:2px 5px 4px!important}
-  #ctBar.ctZoomBar .ctStep{padding:1px 8px 3px!important;font-size:16px!important}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar{gap:7px 5px;padding:7px 7px 9px}
+  :where(html:not(.ct-desk)) #ctBar .ct-item.ct-head-top{flex-basis:100%;padding:10px 20px 12px}
+  :where(html:not(.ct-desk)) #ctBar .ct-head-top .ct-scale{flex-wrap:wrap;justify-content:center;gap:5px 12px}
+  :where(html:not(.ct-desk)) #ctBar .ct-head-top .logo{font-size:28px}
+  :where(html:not(.ct-desk)) #ctBar .ct-head-top .sub{display:none}
+  :where(html:not(.ct-desk)) body.ct #ctBar .ct-head-top nav.main{flex-wrap:wrap!important;gap:6px 5px!important}
+  :where(html:not(.ct-desk)) #ctBar .ct-head-top nav.main a{font-size:13px!important;padding:1px 6px 3px!important;border-width:2px!important}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar button,:where(html:not(.ct-desk)) #ctBar.ctZoomBar a.ctBtn,:where(html:not(.ct-desk)) #ctBar.ctZoomBar .ctBack,:where(html:not(.ct-desk)) #ctBar.ctZoomBar a.ctAlt{font-size:12.5px!important;padding:2px 5px 4px!important}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar .ctStep{padding:1px 8px 3px!important;font-size:16px!important}
 }
 @media (max-width:900px) and (min-width:641px){
   #ctBar .ct-item.ct-head-top{flex-basis:100%;padding:12px 26px 14px}
@@ -809,10 +820,10 @@ body.ct #ctBar .ct-head-top nav.main{width:auto!important;max-width:none!importa
 
 /* phone, header tapped up: room inside the oval for seven tags */
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item[data-id=header] .ct-scale{padding:15% 9% 17%!important}
-  body.ct-zoomed .ct-item[data-id=header] .logo{font-size:52px}
-  body.ct-zoomed .ct-item[data-id=header] nav.main{gap:9px 6px!important}
-  body.ct-zoomed .ct-item[data-id=header] nav.main a{font-size:14.5px!important;padding:2px 8px 4px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-scale{padding:15% 9% 17%!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .logo{font-size:52px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] nav.main{gap:9px 6px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] nav.main a{font-size:14.5px!important;padding:2px 8px 4px!important}
 }
 
 /* HEADER ON THE CONNECTED SIDE 2026-12-12 (B: "the header doesn't
@@ -851,9 +862,9 @@ body.ct-head-side #ctString{opacity:0}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* Phone focus keeps the same oval in the scrolling column, above
      the card it is strung to, rather than covering the writing. */
-  body.ct-zoomed .ct-item.ct-head-flow{display:block!important;position:relative!important;
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{display:block!important;position:relative!important;
    margin:8px auto 34px!important;z-index:6}
-  body.ct-zoomed .ct-item.ct-head-flow .ct-scale{transform-origin:top left}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .ct-scale{transform-origin:top left}
 }
 
 /* CENTERED LOGO 2026-12-12 (B: "Center: BeYouGene", "and,
@@ -932,9 +943,9 @@ body.ct .sh-scrollhint{color:var(--chalk2)!important;font-size:17px;text-align:r
   body.ct #show-history summary{cursor:pointer}
 }
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item[data-id=show-history] .ct-scale{padding:30px 24px 32px!important}
-  body.ct-zoomed .ct-item[data-id=show-history] h2{font-size:33px!important}
-  body.ct-zoomed .sh-scroll{height:360px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-scale{padding:30px 24px 32px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] h2{font-size:33px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .sh-scroll{height:360px}
 }
 
 /* CASE LABELS 2026-12-12: the detective word for each container,
@@ -971,18 +982,14 @@ body.ct .ct-item[data-id=show-history] .ct-case{right:40px;top:6px;transform:rot
 /* phone zoom lays the sheet out at phone width, not design width,
    so the word comes down with it */
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-case{font-size:21px}
-  body.ct-zoomed .ct-item[data-id=lead] .ct-case{left:0;top:-34px}
-  body.ct-zoomed .ct-item[data-id=recent-awards] .ct-case{left:6px;top:-34px}
-  body.ct-zoomed .ct-item[data-id=track] .ct-case{right:10px;top:-34px}
-  body.ct-zoomed .ct-item[data-id=contact] .ct-case{right:16px;top:8px}
-  body.ct-zoomed .ct-item[data-id=work] .ct-case,
-  body.ct-zoomed .ct-item[data-id=schedule] .ct-case,
-  body.ct-zoomed .ct-item[data-id=notes] .ct-case,
-  body.ct-zoomed .ct-item[data-id=about] .ct-case,
-  body.ct-zoomed .ct-item[data-id=show-history] .ct-case{right:18px;top:10px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-case{font-size:21px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=lead] .ct-case{left:0;top:-34px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=recent-awards] .ct-case{left:6px;top:-34px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=track] .ct-case{right:10px;top:-34px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=contact] .ct-case{right:16px;top:8px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=work] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=notes] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-case{right:18px;top:10px}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){body.ct-zoomed .ct-item[data-id=show-history] .ct-case{top:1px}}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-case{top:1px}}
 
 /* AWARDS ON THE BOARD 2026-12-12 (B: "why are the awards in a
    separate page?" -> "Bring Awards onto the board"). Same bargain
@@ -1039,9 +1046,9 @@ body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2
   body.ct #awards summary{cursor:pointer}
 }
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item[data-id=awards] .ct-scale{padding:30px 24px 32px!important}
-  body.ct-zoomed .ct-item[data-id=awards] h2{font-size:33px!important}
-  body.ct-zoomed .ct-item[data-id=awards] .ct-case{right:18px;top:1px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-scale{padding:30px 24px 32px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] h2{font-size:33px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-case{right:18px;top:1px}
 }
 
 /* PRIME SUSPECT 2026-12-12 (B: "Center should be labeled Prime
@@ -1054,7 +1061,7 @@ body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2
 body.ct .ct-item[data-id=header] .ct-scale{padding-top:66px!important}
 body.ct .ct-item[data-id=header] .ct-case{left:50%;top:24px;font-size:21px;transform:translateX(-50%) rotate(-3deg)}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:20px;font-size:16px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:20px;font-size:16px}
 }
 
 /* LABELS OUTSIDE + EVERYTHING IN CHALK 2026-12-12 (B: "Place the
@@ -1097,12 +1104,11 @@ body.ct .ct-scale label.sr{filter:none!important}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* phone zoom lays the card out at phone width: the word goes in
      the slate gap the header leaves above it */
-  body.ct-zoomed .ct-item.ct-head-flow{margin:76px auto 88px!important}
-  body.ct-zoomed .ct-case{top:-40px}
-  body.ct-zoomed .ct-item[data-id=contact] .ct-case,
-  body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:calc(100% + 8px)}
-  body.ct-zoomed .ct-item[data-id=about] .ct-case{right:14px}
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px;font-size:19px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:76px auto 88px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-case{top:-40px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=contact] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:calc(100% + 8px)}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .ct-case{right:14px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px;font-size:19px}
 }
 
 /* LABELS ON TOP, UNDERLINED 2026-12-12 (B: "remove the circle from
@@ -1138,14 +1144,12 @@ body.ct .ct-item[data-id=show-history] .ct-case,
 body.ct .ct-item[data-id=contact] .ct-case,
 body.ct .ct-item[data-id=awards] .ct-case{top:-62px}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-case,
-  body.ct-zoomed .ct-item[data-id=contact] .ct-case,
-  body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:-42px}
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=contact] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:-42px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px}
 }
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* keep the phone word clear of the red string up the middle */
-  body.ct-zoomed .ct-item:not([data-id=header]) .ct-case{left:14px;right:auto}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item:not([data-id=header]) .ct-case{left:14px;right:auto}
 }
 
 /* PRIME SUSPECT BIGGER 2026-12-12 (B: "Prime Suspect should be
@@ -1161,8 +1165,8 @@ body.ct .ct-item[data-id=header] .ct-case{left:40px;top:-246px;width:212px!impor
 body.ct .ct-item[data-id=header] .ct-case::after{height:7px;bottom:-8px}
 body.ct .ct-item[data-id=header] .ct-case::before{height:4px;bottom:-17px}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item.ct-head-flow{margin:190px auto 88px!important}
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-246px;font-size:48px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:190px auto 88px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-246px;font-size:48px}
 }
 
 /* ARTIST OF INTEREST (B correction, 2026-12-12): same bigger red
@@ -1170,7 +1174,7 @@ body.ct .ct-item[data-id=header] .ct-case::before{height:4px;bottom:-17px}
 body.ct .ct-item[data-id=header] .ct-case{left:0;top:-228px;width:338px!important;
   font-size:39px;line-height:1.06;text-align:left}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px;font-size:39px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px;font-size:39px}
 }
 
 /* ARTIST OF INTEREST DOWN TO THE BUBBLE 2026-12-12 (B: "bring down
@@ -1180,8 +1184,8 @@ body.ct .ct-item[data-id=header] .ct-case{left:0;top:-228px;width:338px!importan
    red loops, still bigger and double-underlined. */
 body.ct .ct-item[data-id=header] .ct-case{top:-120px}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-zoomed .ct-item.ct-head-flow{margin:104px auto 88px!important}
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-120px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:104px auto 88px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-120px}
 }
 
 /* ARTIST OF INTEREST BACK UP, GONE ON ZOOM 2026-12-12 (B: "Move
@@ -1198,8 +1202,8 @@ body.ct-camera .ct-item[data-id=header] .ct-case,
 body.ct-zoomed .ct-item[data-id=header] .ct-case{opacity:0!important}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* no slate held over the phone oval for a word that is not there */
-  body.ct-zoomed .ct-item.ct-head-flow{margin:12px auto 88px!important}
-  body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:12px auto 88px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px}
 }
 @media (prefers-reduced-motion:reduce){
   body.ct .ct-item[data-id=header] .ct-case{transition:none}
@@ -1254,10 +1258,7 @@ body.ct .ct-item[data-id=awards] .kick,body.ct .ct-item[data-id=awards] h2{paddi
 #ctInvestigate .kick,#ctInvestigate h2{padding-left:0!important}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* a tapped-up phone sheet is real width, not counter-scaled */
-  body.ct-zoomed .ct-item[data-id=schedule] .kick,body.ct-zoomed .ct-item[data-id=schedule] h2,
-  body.ct-zoomed .ct-item[data-id=about] .kick,body.ct-zoomed .ct-item[data-id=about] h2,
-  body.ct-zoomed .ct-item[data-id=show-history] .kick,body.ct-zoomed .ct-item[data-id=show-history] h2,
-  body.ct-zoomed .ct-item[data-id=awards] .kick,body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:38px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:38px!important}
 }
 
 #ctInvestigate{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
@@ -1286,10 +1287,10 @@ body.ct-investigating{overflow:hidden!important}
 #ctInvestigate .ct-look,#ctInvestigate .ct-pin,#ctInvestigate .ct-chip{display:none!important}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* phone keeps the same top-right-inside glass; table.js places it */
-  body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:60px}
-  .ctInvBar{flex-basis:54px;height:54px;padding:5px 12px}
-  .ctInvGlass{width:40px;height:40px}
-  .ctInvExit{font-size:15px;padding:3px 10px 5px;white-space:nowrap}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:60px}
+  :where(html:not(.ct-desk)) .ctInvBar{flex-basis:54px;height:54px;padding:5px 12px}
+  :where(html:not(.ct-desk)) .ctInvGlass{width:40px;height:40px}
+  :where(html:not(.ct-desk)) .ctInvExit{font-size:15px;padding:3px 10px 5px;white-space:nowrap}
 }
 
 
@@ -1309,126 +1310,116 @@ body.ct-investigating{overflow:hidden!important}
    camera and geometry are untouched. */
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* controls: solid slate, compact, full-size touch targets */
-  #ctBar{gap:5px 7px;padding:6px 8px 7px;
+  :where(html:not(.ct-desk)) #ctBar{gap:5px 7px;padding:6px 8px 7px;
    background:linear-gradient(rgba(23,30,28,.98),rgba(23,30,28,.98)),url(assets/chalkboard-slate.jpg);
    background-size:auto,900px;border-bottom:2px solid rgba(224,82,64,.55);
    box-shadow:0 4px 12px rgba(0,0,0,.55)}
-  #ctBar .ctSay{width:100%;text-align:center;font-size:15.5px;line-height:1.25}
-  #ctBar button,#ctBar a.ctBtn{min-height:42px;display:inline-flex;align-items:center;
+  :where(html:not(.ct-desk)) #ctBar .ctSay{width:100%;text-align:center;font-size:15.5px;line-height:1.25}
+  :where(html:not(.ct-desk)) #ctBar button,:where(html:not(.ct-desk)) #ctBar a.ctBtn{min-height:42px;display:inline-flex;align-items:center;
    justify-content:center;font-size:15px;padding:4px 13px 5px}
-  #ctBar.ctZoomBar{padding:6px 7px 7px}
-  #ctBar.ctZoomBar .ctControls{flex-wrap:nowrap;gap:5px;width:100%}
-  #ctBar.ctZoomBar .ctBack{font-size:14.5px!important;padding:4px 8px 5px!important;white-space:nowrap}
-  #ctBar.ctZoomBar a.ctAlt{font-size:14px!important;padding:4px 7px 5px!important;white-space:nowrap}
-  #ctBar.ctZoomBar .ctStep{width:43px;flex:0 0 43px;font-size:18px;padding:2px 0 4px!important}
-  #ctBar .ctStick,#ctBar .ctSize,#ctBar .ctTool,#ctBar .ctDone{min-height:42px}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar{padding:6px 7px 7px}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar .ctControls{flex-wrap:nowrap;gap:5px;width:100%}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar .ctBack{font-size:14.5px!important;padding:4px 8px 5px!important;white-space:nowrap}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar a.ctAlt{font-size:14px!important;padding:4px 7px 5px!important;white-space:nowrap}
+  :where(html:not(.ct-desk)) #ctBar.ctZoomBar .ctStep{width:43px;flex:0 0 43px;font-size:18px;padding:2px 0 4px!important}
+  :where(html:not(.ct-desk)) #ctBar .ctStick,:where(html:not(.ct-desk)) #ctBar .ctSize,:where(html:not(.ct-desk)) #ctBar .ctTool,:where(html:not(.ct-desk)) #ctBar .ctDone{min-height:42px}
 
   /* sheets at reading width: chalk padding for a phone, not a desk */
-  body.ct .ct-item .ct-scale{padding:32px 30px 38px!important}
-  body.ct .ct-item[data-id=header] .ct-scale{padding:52px 24px 56px!important}
-  body.ct .ct-item[data-id=work] .ct-scale{padding:16px 14px 28px!important}
-  body.ct .ct-item[data-id=lead] .ct-scale,
-  body.ct .ct-item[data-id=track] .ct-scale{padding:54px 42px 60px!important}
-  body.ct .ct-item[data-id=recent-awards] .ct-scale{padding:56px 44px 62px!important}
-  body.ct .ct-item[data-id=notes] .ct-scale{padding:32px 26px 38px!important}
-  body.ct .ct-item[data-id=show-history] .ct-scale,
-  body.ct .ct-item[data-id=awards] .ct-scale{padding:32px 24px 36px!important}
-  body.ct .ct-item[data-id=donate] .ct-scale{padding:32px 20px 38px!important}
-  body.ct .ct-item[data-id=footer] .ct-scale{padding:32px 26px 36px!important}
-  body.ct .ct-scale h1{font-size:34px!important}
-  body.ct .ct-scale h2,
-  body.ct .ct-item[data-id=schedule] h2,
-  body.ct .ct-item[data-id=recent-awards] h2,
-  body.ct .ct-item[data-id=show-history] h2,
-  body.ct .ct-item[data-id=awards] h2{font-size:31px!important;line-height:1.2!important}
-  body.ct .ct-scale .kick{font-size:17px!important}
-  body.ct #work .kick{font-size:19px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item .ct-scale{padding:32px 30px 38px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] .ct-scale{padding:52px 24px 56px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=work] .ct-scale{padding:16px 14px 28px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=lead] .ct-scale,:where(html:not(.ct-desk)) body.ct .ct-item[data-id=track] .ct-scale{padding:54px 42px 60px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=recent-awards] .ct-scale{padding:56px 44px 62px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=notes] .ct-scale{padding:32px 26px 38px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=show-history] .ct-scale,:where(html:not(.ct-desk)) body.ct .ct-item[data-id=awards] .ct-scale{padding:32px 24px 36px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=donate] .ct-scale{padding:32px 20px 38px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=footer] .ct-scale{padding:32px 26px 36px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-scale h1{font-size:34px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-scale h2,:where(html:not(.ct-desk)) body.ct .ct-item[data-id=schedule] h2,:where(html:not(.ct-desk)) body.ct .ct-item[data-id=recent-awards] h2,:where(html:not(.ct-desk)) body.ct .ct-item[data-id=show-history] h2,:where(html:not(.ct-desk)) body.ct .ct-item[data-id=awards] h2{font-size:31px!important;line-height:1.2!important}
+  :where(html:not(.ct-desk)) body.ct .ct-scale .kick{font-size:17px!important}
+  :where(html:not(.ct-desk)) body.ct #work .kick{font-size:19px!important}
   /* no glass on the main board, so no step in the headings there */
-  body.ct-overview:not(.ct-zoomed) .ct-item .kick,
-  body.ct-overview:not(.ct-zoomed) .ct-item h2{padding-left:0!important}
+  :where(html:not(.ct-desk)) body.ct-overview:not(.ct-zoomed) .ct-item .kick,:where(html:not(.ct-desk)) body.ct-overview:not(.ct-zoomed) .ct-item h2{padding-left:0!important}
 
   /* case words at phone size, top of the container, clear of the spine */
-  body.ct .ct-case{font-size:20px;top:-42px!important;left:14px!important;right:auto!important}
-  body.ct .ct-item[data-id=header] .ct-case{left:4px!important;top:-94px!important;
+  :where(html:not(.ct-desk)) body.ct .ct-case{font-size:20px;top:-42px!important;left:14px!important;right:auto!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] .ct-case{left:4px!important;top:-94px!important;
    width:238px!important;font-size:28px;line-height:1.08}
 
   /* header: real oval, full-size tags that go where they say */
-  body.ct .ct-item[data-id=header] .logo{font-size:38px!important}
-  body.ct .ct-item[data-id=header] .sub{font-size:11.5px!important}
-  body.ct .ct-item[data-id=header] nav.main{width:auto!important;max-width:100%!important;
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] .logo{font-size:38px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] .sub{font-size:11.5px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] nav.main{width:auto!important;max-width:100%!important;
    margin:14px auto 0!important;gap:8px 5px!important}
-  body.ct .ct-item[data-id=header] nav.main a{font-size:14.5px!important;line-height:1.25!important;
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] nav.main a{font-size:14.5px!important;line-height:1.25!important;
    min-height:42px;display:inline-flex;align-items:center;padding:6px 9px 7px!important}
-  body.ct-overview .ct-item[data-id=header] nav.main{pointer-events:auto}
+  :where(html:not(.ct-desk)) body.ct-overview .ct-item[data-id=header] nav.main{pointer-events:auto}
 
   /* zoomed: compact oval above the card, one row of tags, then reading */
-  body.ct-zoomed .ct-item.ct-head-flow{margin:10px auto 54px!important}
-  body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:34px 28px 38px!important}
-  body.ct-zoomed .ct-item.ct-head-flow .logo{font-size:34px!important}
-  body.ct-zoomed .ct-item.ct-head-flow .sub{display:none}
-  body.ct-zoomed .ct-item.ct-head-flow nav.main{flex-wrap:nowrap!important;
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:10px auto 54px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:34px 28px 38px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .logo{font-size:34px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .sub{display:none}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main{flex-wrap:nowrap!important;
    justify-content:flex-start!important;overflow-x:auto;overflow-y:hidden;
    margin-top:10px!important;padding:4px 3px 9px!important;
    scrollbar-width:thin;scrollbar-color:rgba(224,82,64,.8) transparent;
    -webkit-overflow-scrolling:touch}
-  body.ct-zoomed .ct-item.ct-head-flow nav.main a{flex:0 0 auto;
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main a{flex:0 0 auto;
    border:2.5px solid currentColor!important;
    border-radius:14px 225px 14px 255px/225px 14px 255px 14px}
-  body.ct-zoomed .ct-item.ct-on{margin:4px auto 38px}
-  body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:20px}
-  body.ct-zoomed .ct-scale{margin-top:0}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-on{margin:4px auto 38px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:20px}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-scale{margin-top:0}
 
   /* The Work: one taped print to a line, each at (never past) its
      previous live normal size -- the widths are LIVE_PHOTOS in
      table.js less the crooked print's bounding-box swing */
-  body.ct .work{grid-template-columns:1fr;gap:34px;margin-top:28px}
-  body.ct #work figure{justify-self:center;width:fit-content;padding:9px 9px 5px}
-  body.ct #work figure img{max-height:none}
-  body.ct #work figure:nth-child(1) img{width:208px}
-  body.ct #work figure:nth-child(2) img{width:138px}
-  body.ct #work figure:nth-child(3) img{width:208px}
-  body.ct #work figure:nth-child(4) img{width:208px}
-  body.ct #work figure:nth-child(5) img{width:208px}
-  body.ct #work figure:nth-child(6) img{width:207px}
-  body.ct #work figure:nth-child(7) img{width:209px}
-  body.ct #work figure:nth-child(8) img{width:208px}
-  body.ct #work figcaption{font-size:16.5px;padding:7px 0 8px}
+  :where(html:not(.ct-desk)) body.ct .work{grid-template-columns:1fr;gap:34px;margin-top:28px}
+  :where(html:not(.ct-desk)) body.ct #work figure{justify-self:center;width:fit-content;padding:9px 9px 5px}
+  :where(html:not(.ct-desk)) body.ct #work figure img{max-height:none}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(1) img{width:208px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(2) img{width:138px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(3) img{width:208px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(4) img{width:208px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(5) img{width:208px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(6) img{width:207px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(7) img{width:209px}
+  :where(html:not(.ct-desk)) body.ct #work figure:nth-child(8) img{width:208px}
+  :where(html:not(.ct-desk)) body.ct #work figcaption{font-size:16.5px;padding:7px 0 8px}
 
   /* folded years in the page scroll, never a box scrolling inside it */
-  body.ct .sh-scroll{height:auto!important;overflow:visible;
+  :where(html:not(.ct-desk)) body.ct .sh-scroll{height:auto!important;overflow:visible;
    margin:14px -2px 0;padding:2px 2px 4px}
-  body.ct .sh-scrollhint{display:none}
-  body.ct #show-history details,body.ct #awards details{margin:0 0 10px;padding:5px 13px 7px}
-  body.ct #show-history summary,body.ct #awards summary{min-height:46px;gap:12px}
-  body.ct #show-history summary .y,body.ct #awards summary .y{font-size:24px}
-  body.ct #show-history summary .n,body.ct #awards summary .n{font-size:16px}
-  body.ct #show-history li,body.ct #awards li{font-size:17px!important}
-  body.ct #show-history .sub,body.ct #awards .sub{font-size:16px!important}
+  :where(html:not(.ct-desk)) body.ct .sh-scrollhint{display:none}
+  :where(html:not(.ct-desk)) body.ct #show-history details,:where(html:not(.ct-desk)) body.ct #awards details{margin:0 0 10px;padding:5px 13px 7px}
+  :where(html:not(.ct-desk)) body.ct #show-history summary,:where(html:not(.ct-desk)) body.ct #awards summary{min-height:46px;gap:12px}
+  :where(html:not(.ct-desk)) body.ct #show-history summary .y,:where(html:not(.ct-desk)) body.ct #awards summary .y{font-size:24px}
+  :where(html:not(.ct-desk)) body.ct #show-history summary .n,:where(html:not(.ct-desk)) body.ct #awards summary .n{font-size:16px}
+  :where(html:not(.ct-desk)) body.ct #show-history li,:where(html:not(.ct-desk)) body.ct #awards li{font-size:17px!important}
+  :where(html:not(.ct-desk)) body.ct #show-history .sub,:where(html:not(.ct-desk)) body.ct #awards .sub{font-size:16px!important}
 
   /* the rest of the writing and touch targets at full size */
-  body.ct ul.shows .d{flex-basis:84px!important;font-size:16px!important}
-  body.ct .stats .n{font-size:38px}
-  body.ct .ct-item[data-id=track] .stats{gap:10px!important}
-  body.ct .stats .l{font-size:15px}
-  body.ct .lead .facts{font-size:16px;line-height:1.45}
-  body.ct .b{min-height:44px;display:inline-flex;align-items:center}
-  body.ct .notes div{font-size:17px;padding:17px 16px!important}
-  body.ct .byg input{min-height:48px}
-  body.ct .byg button{min-height:50px}
-  body.ct .dnc-ab{min-height:52px}
-  body.ct .dnc-ub,body.ct .dnc-cbtn,body.ct .dnc-back{min-height:44px}
-  body.ct .dnc-cap{font-size:15.5px}
-  body.ct .more{line-height:1.7}
-  body.ct .dnc-urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-  body.ct .dnc-urow>span:last-child{display:inline-flex;gap:8px}
-  .ctInvExit{min-height:44px;font-size:16px}
+  :where(html:not(.ct-desk)) body.ct ul.shows .d{flex-basis:84px!important;font-size:16px!important}
+  :where(html:not(.ct-desk)) body.ct .stats .n{font-size:38px}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=track] .stats{gap:10px!important}
+  :where(html:not(.ct-desk)) body.ct .stats .l{font-size:15px}
+  :where(html:not(.ct-desk)) body.ct .lead .facts{font-size:16px;line-height:1.45}
+  :where(html:not(.ct-desk)) body.ct .b{min-height:44px;display:inline-flex;align-items:center}
+  :where(html:not(.ct-desk)) body.ct .notes div{font-size:17px;padding:17px 16px!important}
+  :where(html:not(.ct-desk)) body.ct .byg input{min-height:48px}
+  :where(html:not(.ct-desk)) body.ct .byg button{min-height:50px}
+  :where(html:not(.ct-desk)) body.ct .dnc-ab{min-height:52px}
+  :where(html:not(.ct-desk)) body.ct .dnc-ub,:where(html:not(.ct-desk)) body.ct .dnc-cbtn,:where(html:not(.ct-desk)) body.ct .dnc-back{min-height:44px}
+  :where(html:not(.ct-desk)) body.ct .dnc-cap{font-size:15.5px}
+  :where(html:not(.ct-desk)) body.ct .more{line-height:1.7}
+  :where(html:not(.ct-desk)) body.ct .dnc-urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  :where(html:not(.ct-desk)) body.ct .dnc-urow>span:last-child{display:inline-flex;gap:8px}
+  :where(html:not(.ct-desk)) .ctInvExit{min-height:44px;font-size:16px}
 }
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
   /* glass is 44px at 28px in: step the left-glass headings clear of it */
-  body.ct-zoomed .ct-item[data-id=schedule] .kick,body.ct-zoomed .ct-item[data-id=schedule] h2,
-  body.ct-zoomed .ct-item[data-id=about] .kick,body.ct-zoomed .ct-item[data-id=about] h2,
-  body.ct-zoomed .ct-item[data-id=show-history] .kick,body.ct-zoomed .ct-item[data-id=show-history] h2,
-  body.ct-zoomed .ct-item[data-id=awards] .kick,body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:50px!important}
+  :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:50px!important}
 }
 @media (max-width:380px){
   /* smaller phone: keep the tags in three rows so a print still
@@ -1447,7 +1438,7 @@ body.ct-investigating{overflow:hidden!important}
    title and counts, then one full-width crooked chalk target. */
 .ct-fold-btn{display:none}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){
-  body.ct-overview .ct-fold-btn{display:flex;align-items:center;
+  :where(html:not(.ct-desk)) body.ct-overview .ct-fold-btn{display:flex;align-items:center;
    justify-content:center;width:100%;min-height:54px;margin:18px 0 2px;
    padding:7px 16px 9px;background:rgba(24,31,29,.45);
    color:var(--chalk2)!important;font-size:20px;line-height:1.2;
@@ -1456,17 +1447,14 @@ body.ct-investigating{overflow:hidden!important}
    border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
    box-shadow:inset 0 0 0 2px rgba(224,82,64,.28);
    transform:rotate(-.5deg);cursor:pointer;pointer-events:auto}
-  body.ct-overview .ct-item[data-id=awards] .ct-fold-btn{
+  :where(html:not(.ct-desk)) body.ct-overview .ct-item[data-id=awards] .ct-fold-btn{
    border-radius:15px 225px 15px 255px/255px 15px 225px 15px;
    transform:rotate(.5deg)}
-  body.ct-overview .ct-fold-btn:focus-visible{
+  :where(html:not(.ct-desk)) body.ct-overview .ct-fold-btn:focus-visible{
    outline:3px dashed #e9c46f;outline-offset:5px}
   /* the years are their own taps in the overview too, not a zoom */
-  body.ct-overview .ct-item[data-id=show-history] summary,
-  body.ct-overview .ct-item[data-id=awards] summary{pointer-events:auto}
-  body.ct-overview .ct-phone-collapsed section .sub ~ .sub,
-  body.ct-overview .ct-phone-collapsed .sh-scroll,
-  body.ct-overview .ct-phone-collapsed .sh-scrollhint{display:none!important}
+  :where(html:not(.ct-desk)) body.ct-overview .ct-item[data-id=show-history] summary,:where(html:not(.ct-desk)) body.ct-overview .ct-item[data-id=awards] summary{pointer-events:auto}
+  :where(html:not(.ct-desk)) body.ct-overview .ct-phone-collapsed section .sub ~ .sub,:where(html:not(.ct-desk)) body.ct-overview .ct-phone-collapsed .sh-scroll,:where(html:not(.ct-desk)) body.ct-overview .ct-phone-collapsed .sh-scrollhint{display:none!important}
 }
 
 /* HOVER REACTION 2026-12-12 (B: "when you move your cursor over
@@ -1505,10 +1493,20 @@ body.ct-investigating{overflow:hidden!important}
   body.ct ul.shows{grid-template-columns:1fr 1fr}
   body.ct .notes{grid-template-columns:repeat(3,1fr)}
 }
+@media (max-width:980px){
+  :where(html.ct-desk) body.ct .work{grid-template-columns:repeat(4,1fr)}
+  :where(html.ct-desk) body.ct ul.shows{grid-template-columns:1fr 1fr}
+  :where(html.ct-desk) body.ct .notes{grid-template-columns:repeat(3,1fr)}
+}
 @media (min-width:641px) and (max-width:980px) and (pointer:fine){
   #ctBar{flex-wrap:nowrap;gap:6px;padding:4px 8px 2px}
   #ctBar .ctSay{font-size:15px;white-space:nowrap}
   #ctBar button,#ctBar a.ctBtn{font-size:14px;padding:2px 10px 4px;white-space:nowrap}
+}
+@media (max-width:980px){
+  :where(html.ct-desk) #ctBar{flex-wrap:nowrap;gap:6px;padding:4px 8px 2px}
+  :where(html.ct-desk) #ctBar .ctSay{font-size:15px;white-space:nowrap}
+  :where(html.ct-desk) #ctBar button,:where(html.ct-desk) #ctBar a.ctBtn{font-size:14px;padding:2px 10px 4px;white-space:nowrap}
 }
 
 
@@ -1540,6 +1538,32 @@ body.ct-investigating{overflow:hidden!important}
   body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-hint:not(.gone){opacity:.95}
   .ct-hint span{color:#ff8a76;font-size:24px}
 }
+@media (max-width:980px){
+  :where(html.ct-desk) .ct-map-label{display:flex;flex-direction:column;align-items:center;
+    position:absolute;z-index:7;transform:translate(-50%,-50%) rotate(var(--lab-rot,0deg));
+    text-align:center;white-space:nowrap;cursor:pointer;padding:3px 12px 5px;
+    opacity:0;pointer-events:none;transition:opacity .35s ease;
+    background:radial-gradient(ellipse at center,rgba(29,38,34,.88) 55%,rgba(29,38,34,0) 78%);
+    font-family:'Coming Soon',cursive;text-transform:uppercase}
+  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-map-label{opacity:1;pointer-events:auto}
+  :where(html.ct-desk) .ct-map-case{font-size:13px;line-height:1;color:#ff8a76;letter-spacing:.14em;
+    -webkit-text-stroke:.6px currentColor}
+  :where(html.ct-desk) .ct-map-name{font-size:20px;line-height:1.12;color:#f2e8d2;letter-spacing:.03em;
+    -webkit-text-stroke:.8px currentColor;text-shadow:0 1px 3px rgba(0,0,0,.8);
+    border-bottom:2px solid rgba(224,82,64,.75);padding:0 4px 1px}
+  :where(html.ct-desk) .ct-map-sub{font-size:15px;line-height:1.1;color:#dbc06d;text-transform:none;
+    opacity:0;height:17px;margin-top:2px;overflow:hidden;transition:opacity .18s ease;-webkit-text-stroke:.5px currentColor}
+  :where(html.ct-desk) .ct-map-label.hot .ct-map-name{color:#fff8e6;border-bottom-color:#ff8a76}
+  :where(html.ct-desk) .ct-map-label.hot .ct-map-sub{opacity:1}
+  /* original tiny case word would shout twice in overview; header keeps his */
+  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-zoomed) .ct-item:not([data-id=header]) .ct-case{visibility:hidden}
+  :where(html.ct-desk) .ct-hint{display:block;position:absolute;z-index:7;transform:translate(-50%,-50%) rotate(-3deg);
+    font-family:'Coming Soon',cursive;font-size:21px;color:#dbc06d;white-space:nowrap;
+    -webkit-text-stroke:.7px currentColor;text-shadow:0 1px 3px rgba(0,0,0,.85);
+    pointer-events:none;opacity:0;transition:opacity .4s ease}
+  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-hint:not(.gone){opacity:.95}
+  :where(html.ct-desk) .ct-hint span{color:#ff8a76;font-size:24px}
+}
 @media (prefers-reduced-motion:reduce){
   .ct-map-label,.ct-hint,.ct-map-sub{transition:none}
 }
@@ -1561,11 +1585,27 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
    sizes, and the writing keeps phone size. A narrow mouse window
    still reads straight, so none of this reaches a PC. */
 @media (min-width:641px) and (max-width:980px) and (pointer:coarse){
-  #ctBar{flex-wrap:wrap;gap:5px 9px;padding:6px 12px 7px}
-  #ctBar .ctSay{width:auto;font-size:17px}
-  body.ct .work{grid-template-columns:repeat(3,1fr);gap:28px 18px}
-  body.ct .notes{grid-template-columns:repeat(3,1fr)}
-  body.ct ul.shows{grid-template-columns:1fr 1fr}
-  body.ct .ct-item[data-id=header] .logo{font-size:46px!important}
-  body.ct .ct-item[data-id=header] nav.main a{font-size:16px!important}
+  :where(html:not(.ct-desk)) #ctBar{flex-wrap:wrap;gap:5px 9px;padding:6px 12px 7px}
+  :where(html:not(.ct-desk)) #ctBar .ctSay{width:auto;font-size:17px}
+  :where(html:not(.ct-desk)) body.ct .work{grid-template-columns:repeat(3,1fr);gap:28px 18px}
+  :where(html:not(.ct-desk)) body.ct .notes{grid-template-columns:repeat(3,1fr)}
+  :where(html:not(.ct-desk)) body.ct ul.shows{grid-template-columns:1fr 1fr}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] .logo{font-size:46px!important}
+  :where(html:not(.ct-desk)) body.ct .ct-item[data-id=header] nav.main a{font-size:16px!important}
 }
+
+/* PHONE DESKTOP MODE 2026-12-13 (B: "when i enter desktop mode on
+   my phone, I no loonger get to see what it look like on desktop?").
+   Brave/Chrome "Desktop site" swaps in a desktop user agent and a
+   ~980px viewport but still reports a coarse touch pointer, so the
+   fold fix kept it on the phone column. The gate in index.html marks
+   that case html.ct-desk: phone rules above are :where(html:not(
+   .ct-desk)), the PC rules carry <=980 twins, and the real radial
+   board shows -- small, which is the point; pinch zoom is the
+   browser's (nothing here blocks it outside chalk drawing).
+   At 980 the labels drop the hover one-liner (no hover on touch)
+   and chalk a little smaller so eleven names still fit the gaps. */
+:where(html.ct-desk) .ct-map-label .ct-map-sub{display:none}
+:where(html.ct-desk) .ct-map-label.compact .ct-map-name{font-size:13px}
+:where(html.ct-desk) .ct-map-label{padding:1px 6px 2px}
+:where(html.ct-desk) .ct-map-label.stacked .ct-map-name{max-width:88px}
