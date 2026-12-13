@@ -1489,3 +1489,24 @@ body.ct-investigating{overflow:hidden!important}
   body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-item.ct-hot{
    translate:none;rotate:none;filter:brightness(1.16) saturate(1.08)}
 }
+
+/* REAL BROWSER ZOOM 2026-12-12 (B's 175% screenshot: The Work in
+   two tall columns, small at the right, header huge top-left).
+   Ctrl-wheel plus Windows scaling can take a PC below 760 CSS px,
+   where the straight site's phone-ish media queries reflowed the
+   board's sheets -- Work 2 columns, notes/shows 1 -- even though
+   each sheet is still laid out at its normal desktop width and
+   scaled by the camera. A PC board sheet never reflows with the
+   window. The overview bar also stays one row at these widths:
+   its wrapped two-row height was preserved into the zoom and
+   starved an already short view. Phone (<=640) untouched. */
+@media (min-width:641px){
+  body.ct .work{grid-template-columns:repeat(4,1fr)}
+  body.ct ul.shows{grid-template-columns:1fr 1fr}
+  body.ct .notes{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:641px) and (max-width:980px){
+  #ctBar{flex-wrap:nowrap;gap:6px;padding:4px 8px 2px}
+  #ctBar .ctSay{font-size:15px;white-space:nowrap}
+  #ctBar button,#ctBar a.ctBtn{font-size:14px;padding:2px 10px 4px;white-space:nowrap}
+}

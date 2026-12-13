@@ -911,6 +911,7 @@
     document.body.classList.add('ct-overview');
     document.body.classList.remove('ct-zoomed', 'ct-camera');
     if (view) view.style.height = '';
+    if (bar) bar.style.height = ''; /* never carry another zoom's bar */
     stage.style.transform = ''; stage.style.transition = '';
     items.forEach(function (x) { x.item.classList.remove('ct-on'); });
     restoreHeader();
@@ -924,7 +925,9 @@
          below the top bar, no scrolling to see any container. The
          slate body background fills whatever is left at the sides.
          The camera then moves in from this fitted overview. */
-      tw = Math.min(tw, Math.max(320, innerHeight - bar.offsetHeight - 2) * 1600 / 1460);
+      /* no 320 floor: at real 175% the view can be shorter,
+         and a floored stage simply clipped the board's foot */
+      tw = Math.min(tw, Math.max(120, innerHeight - bar.offsetHeight - 2) * 1600 / 1460);
       var k = tw / 1600;
       stage.style.width = tw + 'px'; stage.style.height = (1460 * k) + 'px';
       items.forEach(function (x) {
@@ -1930,11 +1933,16 @@
        never its red line. The old fallback parked the oval in
        the top-left corner at these sizes; it is now a last
        resort the passes should never reach on a PC. */
+    /* B's real 175% screenshot reached that fallback: a short
+       view under a wrapped bar, sheets reflowed by window media
+       queries, and the .12 floor still too big. table.css stops
+       the reflow/wrap; these floors let the red-line solver
+       always land instead of parking the header top-left. */
     var passes = [
       { begin: 64, over: 25, floor: .16 },
       { begin: 40, over: 25, floor: .16 },
-      { begin: 20, over: 9000, floor: .14 },
-      { begin: 0, over: 1e9, floor: .12 }
+      { begin: 20, over: 9000, floor: .09 },
+      { begin: 0, over: 1e9, floor: .05, small: [136, 128, 120] }
     ];
     for (var pi = 0; pi < passes.length && !best; pi++) {
     var pass = passes[pi];
@@ -1943,7 +1951,7 @@
       var kx = myRect.x*s, kr = myRect.r*s;
       var ky = myRect.cy*s, kb = myRect.cb*s, kt = myRect.y*s;
       var cands = [];
-      widths.forEach(function (hw) {
+      (pass.small ? widths.concat(pass.small) : widths).forEach(function (hw) {
         var hh = hw * head.h / head.bw0;
         trySides.forEach(function (side) {
         gaps.forEach(function (gap) {
