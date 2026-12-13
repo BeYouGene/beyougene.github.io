@@ -1468,3 +1468,24 @@ body.ct-investigating{overflow:hidden!important}
   body.ct-overview .ct-phone-collapsed .sh-scroll,
   body.ct-overview .ct-phone-collapsed .sh-scrollhint{display:none!important}
 }
+
+/* HOVER REACTION 2026-12-12 (B: "when you move your cursor over
+   the containers, I would like the containers to react"; "when it
+   totally zoomed out"). Totally zoomed-out PC board only: the
+   container lifts off the slate, straightens a touch and its
+   chalk brightens; table.js goes over its own red line again
+   thicker. The camera, draw and zoomed classes all switch it off,
+   so nothing reacts zoomed in or full screen, and the width and
+   pointer gates keep phone and Cutting Table untouched. */
+@media (min-width:641px) and (hover:hover) and (pointer:fine){
+  body.ct .ct-item{transition:translate .18s ease,rotate .18s ease,filter .18s ease}
+  body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-item.ct-hot{
+   translate:0 -7px;rotate:var(--ct-hot-tilt,0deg);z-index:5;
+   filter:brightness(1.2) saturate(1.1) drop-shadow(0 7px 5px rgba(0,0,0,.52))}
+  #ctString path,#ctString ellipse{transition:stroke-width .18s ease,translate .18s ease}
+}
+@media (min-width:641px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){
+  body.ct .ct-item,#ctString path,#ctString ellipse{transition:none}
+  body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-item.ct-hot{
+   translate:none;rotate:none;filter:brightness(1.16) saturate(1.08)}
+}

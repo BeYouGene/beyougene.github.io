@@ -506,6 +506,7 @@
       });
     });
 
+    setupHover();
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a.homelink');
       if (a && inv) { ev.preventDefault(); closeInvestigate(overview); }
@@ -884,6 +885,7 @@
   };
 
   function layout() {
+    clearHover();
     clearTimeout(camTimer); clearFoldAnimation();
     mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
     document.body.classList.add('ct-overview');
@@ -1263,6 +1265,7 @@
     redrawMarks();
   }
   function setDrawMode(on) {
+    clearHover();
     drawMode = !!on && mode === 'overview';
     document.body.classList.toggle('ct-drawing', drawMode);
     document.body.dataset.chalk = drawTool;
@@ -1386,6 +1389,7 @@
   }
   function cameraZoom(i, instant) {
     var x = items[i]; if (!x) return;
+    clearHover();
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
     drawMode = false; document.body.classList.remove('ct-drawing');
     if (!isCamera()) {
@@ -1463,6 +1467,64 @@
        every line sprawling across the photos (B's screenshot) */
     if (headSide && headState && (dx || dy))
       setHeaderState({ cx: headState.cx+dx, cy: headState.cy+dy, w: headState.w, rot: headState.rot });
+  }
+
+  /* HOVER REACTION 2026-12-12 (B: "when you move your cursor over
+     the containers, I would like the containers to react"; "when
+     it totally zoomed out"). Only the totally zoomed-out PC board:
+     the container under the mouse lifts a few px off the slate,
+     straightens a touch and its chalk brightens, while its own red
+     line, arrow and circle are gone over again thicker. The header
+     brings every line up with it. Nothing at all reacts zoomed in
+     -- not the focused container, not a neighbour, not the header
+     -- and nothing in draw mode, full screen, on a phone or on the
+     Cutting Table. No scaling, so no photograph ever grows. The
+     lift is the independent translate property, so the container's
+     own rotate transform and every camera measurement stay as they
+     were; the reaction is cleared before any zoom, layout or draw. */
+  var hot = null, hotLineEls = [];
+  function hoverOK() {
+    return innerWidth > 640 && mode === 'overview' && !drawMode && !inv &&
+      !isCamera() && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  }
+  function clearHover() {
+    if (hot) hot.item.classList.remove('ct-hot');
+    hotLineEls.forEach(function (q) {
+      q[0].style.strokeWidth = ''; q[0].style.translate = '';
+    });
+    hot = null; hotLineEls = [];
+  }
+  function setHot(x) {
+    if (!hoverOK() || hot === x) return;
+    clearHover(); hot = x;
+    x.item.style.setProperty('--ct-hot-tilt', (-(x.rot || 0) * .45).toFixed(2) + 'deg');
+    x.item.classList.add('ct-hot');
+    var svg = document.getElementById('ctString'); if (!svg) return;
+    var sel = x.id === 'header' ? '[data-link],[data-arrow],[data-circle]'
+      : '[data-link="' + x.id + '-header"],[data-arrow="' + x.id + '"],[data-circle="' + x.id + '"]';
+    svg.querySelectorAll(sel).forEach(function (q) {
+      var w = parseFloat(q.getAttribute('stroke-width')) || 3;
+      hotLineEls.push([q, w]);
+      q.style.strokeWidth = (w * 2.1).toFixed(2);
+      /* its small circle rides the lift, so the line still meets
+         the chalk border inside the circle */
+      if (x.id !== 'header' && q.dataset.circle && !reduced())
+        q.style.translate = '0 -7px';
+    });
+  }
+  function setupHover() {
+    items.forEach(function (x) {
+      x.item.addEventListener('pointerenter', function (ev) {
+        if (ev.pointerType === 'mouse') setHot(x);
+      });
+      x.item.addEventListener('pointerleave', function () {
+        if (hot === x) clearHover();
+      });
+      x.item.addEventListener('focusin', function () { setHot(x); });
+      x.item.addEventListener('focusout', function (ev) {
+        if (hot === x && !x.item.contains(ev.relatedTarget)) clearHover();
+      });
+    });
   }
   function setupPan() {
     view.addEventListener('scroll', function () {
@@ -1550,6 +1612,7 @@
 
   function zoom(i, instant) {
     var x = items[i]; if (!x) return;
+    clearHover();
     if (innerWidth > 640) { cameraZoom(i, instant); return; }
     cancelAnimationFrame(sceneRaf);
     if (mode === 'overview') overviewScroll = scrollY;
