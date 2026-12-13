@@ -23,7 +23,7 @@
     keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
-    a.textContent = 'Chalkboard view'; /* B final: Chalkboard / Cutting Table */
+    a.textContent = 'Evidence board view'; /* B 2026-12-12: The Evidence Board / Cutting Table */
     a.href = location.pathname;
     a.style.cssText = 'position:fixed;right:14px;top:12px;z-index:90;font-size:17px;' +
       'color:#c99062;background:#33291f;border:2px solid rgba(201,144,98,.65);' +
@@ -2586,7 +2586,7 @@
       done.addEventListener('click', function () { setDrawMode(false); });
       bar.appendChild(eraser); bar.appendChild(clear); bar.appendChild(done);
     } else if (mode === 'overview') {
-      bar.appendChild(el('span', 'ctSay', 'The chalkboard — tap a section'));
+      bar.appendChild(el('span', 'ctSay', 'The evidence board — tap a section'));
       var draw = el('button', 'ctDraw', phone ? 'Draw chalk' : 'Draw with chalk'); draw.type = 'button';
       draw.addEventListener('click', function () { setDrawMode(true); });
       bar.appendChild(draw);
