@@ -1091,6 +1091,13 @@
     });
     return d;
   }
+  /* THINNER RED 2026-12-12 (B: "thin down the normal red lines
+     and arrows, and thin down how thick the lines and arrows get
+     when hovering over container"). Connecting strokes only, in
+     the board, zoomed and phone layers alike: line halo/body/core
+     5.2/3.1/1.2 -> 3.6/2.2/.9, arrow 5.2/3.4/1.3 -> 3.6/2.4/.9,
+     small circle 3 -> 2.1, hover 2.1x -> 1.45x. The header's own
+     red loops keep their weight. */
   function drawString(){
     var svg=document.getElementById('ctString'); if(!svg||mode!=='overview')return;
     svg.setAttribute('viewBox','0 0 '+stage.offsetWidth+' '+stage.offsetHeight); svg.innerHTML='';
@@ -1104,7 +1111,7 @@
         for(var i=1;i<n;i++){var t=i/n,off=(rnd(k*7+s,i)-.5)*Math.min(7,2+dist*.01)*Math.sin(t*Math.PI);
           d+=' L '+(a[0]+dx*t+px*off)+' '+(a[1]+dy*t+py*off);}}
       var z=pts[pts.length-1]; d+=' L '+z[0]+' '+z[1];
-      [[5.2,'rgba(196,52,42,.34)'],[3.1,'rgba(224,74,58,.92)'],[1.2,'rgba(255,150,128,.55)']].forEach(function(st){
+      [[3.6,'rgba(196,52,42,.34)'],[2.2,'rgba(224,74,58,.92)'],[.9,'rgba(255,150,128,.55)']].forEach(function(st){
         var p=document.createElementNS('http://www.w3.org/2000/svg','path');
         p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',st[1]);
         p.setAttribute('stroke-width',st[0]);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
@@ -1112,7 +1119,7 @@
         if(mask)p.setAttribute('mask',mask);svg.appendChild(p);});}
     function arrow(tip,from,k,id,scale,mask){
       var d=arrowD(tip,from,Math.max(14,stage.offsetWidth*.021*(scale||1)),k);
-      [[5.2,'rgba(196,52,42,.34)'],[3.4,'rgba(230,82,64,.95)'],[1.3,'rgba(255,150,128,.6)']].forEach(function(st){
+      [[3.6,'rgba(196,52,42,.34)'],[2.4,'rgba(230,82,64,.95)'],[.9,'rgba(255,150,128,.6)']].forEach(function(st){
         var q=document.createElementNS('http://www.w3.org/2000/svg','path');
         q.setAttribute('d',d);q.setAttribute('fill','none');q.setAttribute('stroke',st[1]);
         q.setAttribute('stroke-width',st[0]);q.setAttribute('stroke-linecap','round');q.setAttribute('stroke-linejoin','round');
@@ -1125,7 +1132,7 @@
         c.setAttribute('rx',j?8:10);c.setAttribute('ry',j?10:8);
         c.setAttribute('transform','rotate('+((k*37)%50-25)+' '+a[0]+' '+a[1]+')');
         c.setAttribute('fill','none');c.setAttribute('stroke','rgba(230,82,64,.95)');
-        c.setAttribute('stroke-width','3');c.setAttribute('filter','url(#chalkLine)');
+        c.setAttribute('stroke-width','2.1');c.setAttribute('filter','url(#chalkLine)');
         c.dataset.circle=id;if(mask)c.setAttribute('mask',mask);svg.appendChild(c);}}
     var head=items[0], meta=[];
     /* B 2026-12-12: "the string lines should stop at the centers
@@ -1505,7 +1512,7 @@
     svg.querySelectorAll(sel).forEach(function (q) {
       var w = parseFloat(q.getAttribute('stroke-width')) || 3;
       hotLineEls.push([q, w]);
-      q.style.strokeWidth = (w * 2.1).toFixed(2);
+      q.style.strokeWidth = (w * 1.45).toFixed(2);
       /* its small circle rides the lift, so the line still meets
          the chalk border inside the circle */
       if (x.id !== 'header' && q.dataset.circle && !reduced())
@@ -2146,16 +2153,16 @@
       items.slice(1).forEach(function (x) {
         var g = document.createElementNS(NS, 'g'); g.dataset.string = x.id;
         g.setAttribute('mask', 'url(#ctSideUnder-' + x.id + ')');
-        [[5.2, 'rgba(196,52,42,.34)'], [3.1, 'rgba(224,74,58,.92)'],
-         [1.2, 'rgba(255,150,128,.55)']].forEach(function (st, si) {
+        [[3.6, 'rgba(196,52,42,.34)'], [2.2, 'rgba(224,74,58,.92)'],
+         [.9, 'rgba(255,150,128,.55)']].forEach(function (st, si) {
           var q = document.createElementNS(NS, 'path');
           q.setAttribute('fill', 'none'); q.setAttribute('stroke', st[1]);
           q.setAttribute('stroke-width', st[0]); q.setAttribute('stroke-linecap', 'round');
           q.setAttribute('stroke-linejoin', 'round'); if (si === 1) q.setAttribute('filter', 'url(#chalkLine)');
           g.appendChild(q);
         });
-        [[5.2, 'rgba(196,52,42,.34)'], [3.4, 'rgba(230,82,64,.95)'],
-         [1.3, 'rgba(255,150,128,.6)']].forEach(function (st, si) {
+        [[3.6, 'rgba(196,52,42,.34)'], [2.4, 'rgba(230,82,64,.95)'],
+         [.9, 'rgba(255,150,128,.6)']].forEach(function (st, si) {
           var q = document.createElementNS(NS, 'path');
           q.dataset.arrow = x.id;
           q.setAttribute('fill', 'none'); q.setAttribute('stroke', st[1]);
@@ -2168,7 +2175,7 @@
           e.dataset.circle = x.id;
           e.setAttribute('rx', j ? 7.5 : 9.5); e.setAttribute('ry', j ? 9.5 : 7.5);
           e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'rgba(230,82,64,.95)');
-          e.setAttribute('stroke-width', '3');
+          e.setAttribute('stroke-width', '2.1');
           g.appendChild(e);
         }
         sideSvg.appendChild(g);
