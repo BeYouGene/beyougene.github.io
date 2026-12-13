@@ -648,24 +648,24 @@ html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background
   body.ct-overview .ct-item,body.ct a,body.ct button,body.ct #ctBar button,body.ct #ctBar a.ctBtn,body.ct label,
   body.ct summary,body.ct select,body.ct [role="button"]{cursor:pointer}
   body.ct input,body.ct textarea{cursor:text}
-  body.ct-drawing #ctMarks{cursor:url(assets/chalk-cursor.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="red"] #ctMarks{cursor:url(assets/chalk-cursor-red.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="mustard"] #ctMarks{cursor:url(assets/chalk-cursor-mustard.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="blue"] #ctMarks{cursor:url(assets/chalk-cursor-blue.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="sage"] #ctMarks{cursor:url(assets/chalk-cursor-sage.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="white"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-thin.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="red"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-red-thin.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="mustard"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-mustard-thin.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="blue"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-blue-thin.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="sage"][data-chalk-size="thin"] #ctMarks{cursor:url(assets/chalk-cursor-sage-thin.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="white"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-fat.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="red"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-red-fat.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="mustard"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-mustard-fat.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="blue"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-blue-fat.png) 6 58,crosshair}
-  body.ct-drawing[data-chalk="sage"][data-chalk-size="fat"] #ctMarks{cursor:url(assets/chalk-cursor-sage-fat.png) 6 58,crosshair}
+  body.ct-drawing #ctMarks,body.ct-drawing #ctCardMarks{cursor:url(assets/chalk-cursor.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="red"] #ctMarks,body.ct-drawing[data-chalk="red"] #ctCardMarks{cursor:url(assets/chalk-cursor-red.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="mustard"] #ctMarks,body.ct-drawing[data-chalk="mustard"] #ctCardMarks{cursor:url(assets/chalk-cursor-mustard.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="blue"] #ctMarks,body.ct-drawing[data-chalk="blue"] #ctCardMarks{cursor:url(assets/chalk-cursor-blue.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="sage"] #ctMarks,body.ct-drawing[data-chalk="sage"] #ctCardMarks{cursor:url(assets/chalk-cursor-sage.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="white"][data-chalk-size="thin"] #ctMarks,body.ct-drawing[data-chalk="white"][data-chalk-size="thin"] #ctCardMarks{cursor:url(assets/chalk-cursor-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="red"][data-chalk-size="thin"] #ctMarks,body.ct-drawing[data-chalk="red"][data-chalk-size="thin"] #ctCardMarks{cursor:url(assets/chalk-cursor-red-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="mustard"][data-chalk-size="thin"] #ctMarks,body.ct-drawing[data-chalk="mustard"][data-chalk-size="thin"] #ctCardMarks{cursor:url(assets/chalk-cursor-mustard-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="blue"][data-chalk-size="thin"] #ctMarks,body.ct-drawing[data-chalk="blue"][data-chalk-size="thin"] #ctCardMarks{cursor:url(assets/chalk-cursor-blue-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="sage"][data-chalk-size="thin"] #ctMarks,body.ct-drawing[data-chalk="sage"][data-chalk-size="thin"] #ctCardMarks{cursor:url(assets/chalk-cursor-sage-thin.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="white"][data-chalk-size="fat"] #ctMarks,body.ct-drawing[data-chalk="white"][data-chalk-size="fat"] #ctCardMarks{cursor:url(assets/chalk-cursor-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="red"][data-chalk-size="fat"] #ctMarks,body.ct-drawing[data-chalk="red"][data-chalk-size="fat"] #ctCardMarks{cursor:url(assets/chalk-cursor-red-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="mustard"][data-chalk-size="fat"] #ctMarks,body.ct-drawing[data-chalk="mustard"][data-chalk-size="fat"] #ctCardMarks{cursor:url(assets/chalk-cursor-mustard-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="blue"][data-chalk-size="fat"] #ctMarks,body.ct-drawing[data-chalk="blue"][data-chalk-size="fat"] #ctCardMarks{cursor:url(assets/chalk-cursor-blue-fat.png) 6 58,crosshair}
+  body.ct-drawing[data-chalk="sage"][data-chalk-size="fat"] #ctMarks,body.ct-drawing[data-chalk="sage"][data-chalk-size="fat"] #ctCardMarks{cursor:url(assets/chalk-cursor-sage-fat.png) 6 58,crosshair}
   /* felt chalkboard eraser; hotspot at the center of the felt face.
      Erase width is fixed in table.js, so one eraser for all sizes. */
-  body.ct-drawing[data-chalk="eraser"] #ctMarks{cursor:url(assets/eraser-cursor.png) 30 40,cell}
+  body.ct-drawing[data-chalk="eraser"] #ctMarks,body.ct-drawing[data-chalk="eraser"] #ctCardMarks{cursor:url(assets/eraser-cursor.png) 30 40,cell}
 }
 /* visitor chalk sits over the whole board, but only catches the
    pointer in draw mode; the control bar is outside the stage */
@@ -1628,4 +1628,68 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
 @media (max-width:380px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:30px 13px 34px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main{gap:6px 3px!important}
+}
+
+/* CHALK AT EVERY PHASE 2026-12-13 (B: "could we have the draw with
+   chalk on every phase of the zoom"). The board canvas rides the PC
+   camera; a phone focus and the magnifying glass get the card
+   canvas over their slate, board strokes mapped to the container.
+   Zoomed in, the sticks live in a tray parked clear of the header
+   tags (table.js picks the corner), never a taller bar shoving the
+   zoom around. Canvases only catch the pointer while drawing, so
+   Back, the glass, neighbours, links and lists keep working. */
+#ctCardMarks{position:absolute;left:0;top:0;z-index:30;pointer-events:none}
+#ctCardMarks[hidden]{display:none!important}
+body.ct-drawing #ctCardMarks{pointer-events:auto;touch-action:none}
+#ctDrawTray{position:fixed;z-index:210;display:flex;flex-wrap:wrap;gap:7px;
+ align-items:center;justify-content:center;width:max-content;max-width:min(97vw,1500px);
+ padding:8px 12px 10px;background:rgba(24,31,29,.92);
+ border:2.5px solid rgba(230,217,189,.65);
+ border-radius:14px 225px 14px 255px/225px 14px 255px 14px;
+ box-shadow:4px 6px 14px rgba(0,0,0,.6)}
+#ctDrawTray[hidden]{display:none!important}
+#ctDrawTray .ctSay{font-size:16.5px;color:#e6d9bd;-webkit-text-stroke:.7px currentColor;
+ transform:rotate(-1.2deg);white-space:nowrap}
+#ctDrawTray button{font-family:inherit;font-size:15.5px;cursor:pointer;
+ color:#93b4c2;background:transparent;border:2.5px solid rgba(147,180,194,.8);
+ padding:3px 10px 5px;line-height:1.35;-webkit-text-stroke:.7px currentColor;
+ transform:rotate(-1.2deg);white-space:nowrap}
+#ctDrawTray button:hover{color:#efe5d1}
+#ctDrawTray .ctStick{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 5px}
+#ctDrawTray .ctStick i{display:inline-block;width:24px;height:8px;border-radius:5px 2px 2px 5px;
+ background:var(--stick);transform:rotate(-24deg);box-shadow:inset 0 -3px 3px rgba(0,0,0,.32),
+ inset 0 2px 2px rgba(255,255,255,.45),1px 2px 3px rgba(0,0,0,.55)}
+#ctDrawTray .ctStick[aria-pressed="true"],#ctDrawTray .ctTool[aria-pressed="true"],
+#ctDrawTray .ctSize[aria-pressed="true"]{color:#fff;border-color:#f2eee2;
+ box-shadow:0 0 0 1px rgba(242,238,226,.55),0 0 9px rgba(242,238,226,.28)}
+#ctDrawTray .ctTool,#ctDrawTray .ctSize{color:#e6d9bd;border-color:rgba(230,217,189,.7)}
+#ctDrawTray .ctDone{color:#a3b78e;border-color:rgba(163,183,142,.9)}
+#ctDrawTray :is(button,.ctSay){filter:url(#chalkText)}
+.ctInvDraw{font-family:inherit;font-size:19px;cursor:pointer;color:#dbc06d;
+ background:rgba(24,31,29,.72);border:2.5px solid rgba(219,192,109,.85);
+ border-radius:14px 225px 14px 255px/225px 14px 255px 14px;
+ padding:3px 15px 6px;-webkit-text-stroke:.8px currentColor;
+ transform:rotate(-1.2deg);filter:url(#chalkText);white-space:nowrap}
+.ctInvDraw:hover{color:#fff0c0}
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+  :where(html:not(.ct-desk)) #ctDrawTray{gap:5px 6px;padding:7px 8px 8px;max-width:97vw}
+  :where(html:not(.ct-desk)) #ctDrawTray .ctSay{width:100%;text-align:center;font-size:15.5px}
+  :where(html:not(.ct-desk)) #ctDrawTray button{font-size:14.5px;min-height:42px;
+   display:inline-flex;align-items:center;padding:3px 9px 5px}
+  :where(html:not(.ct-desk)) .ctInvDraw{font-size:15px;min-height:44px;padding:3px 11px 5px}
+}
+@media (max-width:480px){
+  /* sticks by colour alone on a narrow phone; names stay in the
+     accessible label, and the tray stays two rows, not four */
+  :where(html:not(.ct-desk)) #ctDrawTray .ctStick{font-size:0;gap:0;padding:3px 10px 5px}
+  :where(html:not(.ct-desk)) #ctDrawTray .ctStick i{width:26px;height:10px}
+}
+/* the map names are chalk too: they stay on the board while drawing
+   (the canvas above them catches the pointer), so the felt can
+   scrub them like everything else */
+@media (min-width:981px){
+  body.ct-overview.ct-drawing:not(.ct-camera):not(.ct-zoomed) .ct-map-label{opacity:1;pointer-events:none}
+}
+@media (max-width:980px){
+  :where(html.ct-desk) body.ct-overview.ct-drawing:not(.ct-camera):not(.ct-zoomed) .ct-map-label{opacity:1;pointer-events:none}
 }

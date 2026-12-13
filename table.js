@@ -113,7 +113,8 @@
      frame is ever shown bigger than these -- even when a neighbouring
      section, not The Work, is the one being read. */
   var LIVE_PHOTOS = [[220,177],[146,183],[214,170],[219,176],[217,174],[218,175],[214,170],[216,173]];
-  var marksCanvas, drawMode = false, drawTool = 'white', drawSize = 'regular', liveStroke = null;
+  var marksCanvas, cardCanvas, drawTray, invDraw, drawMode = false, drawTool = 'white', drawSize = 'regular', liveStroke = null;
+  var boardW = 0, boardH = 0, cardMap = null; /* board size the marks are normalized to; card-phase affine */
   var inv = null, invOverlay = null, invStage = null, invSpacer = null, invExit = null, invClosed = null;
   var CHALK = [
     ['white', 'White', '#f2eee2'], ['red', 'Red', '#e05240'],
@@ -400,6 +401,9 @@
     marksCanvas = el('canvas'); marksCanvas.id = 'ctMarks';
     marksCanvas.setAttribute('aria-label', 'Chalk drawing layer');
     stage.appendChild(marksCanvas); setupMarks();
+    cardCanvas = el('canvas'); cardCanvas.id = 'ctCardMarks';
+    cardCanvas.setAttribute('aria-label', 'Chalk drawing layer');
+    cardCanvas.hidden = true; setupCardMarks();
 
     /* LOOK CLOSER 2026-12-12 (B picked "Look closer"): one slate
        overlay reused by every container. The actual container is
@@ -417,6 +421,10 @@
     invExit = el('button', 'ctInvExit', '\u00d7 Back to the board');
     invExit.type = 'button';
     invExit.addEventListener('click', function () { closeInvestigate(); });
+    invDraw = el('button', 'ctInvDraw', 'Draw with chalk');
+    invDraw.type = 'button';
+    invDraw.addEventListener('click', function () { setDrawMode(true); });
+    invBar.appendChild(invDraw);
     invBar.appendChild(invExit);
     invStage = el('div'); invStage.id = 'ctInvStage';
     invSpacer = el('div'); invSpacer.id = 'ctInvSpacer';
@@ -561,8 +569,8 @@
       if (mode === 'zoomed' && ev.target === stage) overview(); // tap the bench
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && inv) closeInvestigate();
-      else if (ev.key === 'Escape' && drawMode) setDrawMode(false);
+      if (ev.key === 'Escape' && drawMode) setDrawMode(false);
+      else if (ev.key === 'Escape' && inv) closeInvestigate();
       else if (ev.key === 'Escape' && mode === 'zoomed') overview();
     });
     var rt;
@@ -1153,6 +1161,8 @@
     stage.style.transform = ''; stage.style.transition = '';
     items.forEach(function (x) { x.item.classList.remove('ct-on'); });
     restoreHeader();
+    if (cardCanvas) cardCanvas.hidden = true;
+    cardMap = null;
     drawBar();
     var b = measure();
     var phone = isPhone();
@@ -1478,8 +1488,9 @@
     var n = parseInt(hex.slice(1), 16);
     return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
-  function chalkSegment(ctx, st, i) {
-    var W = stage.offsetWidth, H = stage.offsetHeight;
+  function chalkSegment(ctx, st, i, W, H) {
+    W = W || boardW || stage.offsetWidth; H = H || boardH || stage.offsetHeight;
+    var u = st.unit || 1; /* board px per screen px where the stick was picked up */
     var a = st.points[Math.max(0, i - 1)], b = st.points[i];
     var x0 = a[0] * W, y0 = a[1] * H, x1 = b[0] * W, y1 = b[1] * H;
     var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
@@ -1487,7 +1498,7 @@
     if (st.tool === 'eraser') {
       ctx.globalCompositeOperation = 'destination-out';
       [[34, .35], [26, .75], [19, 1]].forEach(function (p) {
-        ctx.strokeStyle = 'rgba(0,0,0,' + p[1] + ')'; ctx.lineWidth = p[0];
+        ctx.strokeStyle = 'rgba(0,0,0,' + p[1] + ')'; ctx.lineWidth = p[0] * u;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 + (len ? 0 : .1), y1); ctx.stroke();
       });
       ctx.globalCompositeOperation = 'source-over'; return;
@@ -1496,7 +1507,7 @@
     /* dusty halo, broken body, brighter rubbed core — never a clean pen line */
     [[w * 2.5, .035, 0], [w * 1.55, .08, .7], [w, .20, -.4], [w * .58, .30, .25], [w * .28, .28, -.8]]
     .forEach(function (p, k) {
-      var off = p[2] + (hash01(st.seed, i, k) - .5) * 1.6;
+      var off = (p[2] + (hash01(st.seed, i, k) - .5) * 1.6) * u;
       ctx.strokeStyle = rgba(st.color, p[1] * (.78 + hash01(st.seed, k, i) * .4));
       ctx.lineWidth = p[0] * (.86 + hash01(st.seed, i + 9, k) * .3);
       ctx.beginPath();
@@ -1504,12 +1515,12 @@
       ctx.lineTo(x1 + px * off + (len ? 0 : .1), y1 + py * off); ctx.stroke();
     });
     /* loose grains thrown off the stick */
-    var n = Math.max(3, Math.round(len * 1.5));
+    var n = Math.max(3, Math.round(len / u * 1.5));
     for (var j = 0; j < n; j++) {
       var t = hash01(st.seed, i * 31 + j, 1);
       var spread = (hash01(st.seed, i * 31 + j, 2) + hash01(st.seed, i * 31 + j, 3) - 1) * w * 1.45;
       ctx.fillStyle = rgba(st.color, .18 + hash01(st.seed, j, i) * .62);
-      var r = .45 + hash01(st.seed, i, j + 40) * 1.15;
+      var r = (.45 + hash01(st.seed, i, j + 40) * 1.15) * u;
       ctx.beginPath();
       ctx.arc(x0 + dx * t + px * spread, y0 + dy * t + py * spread, r, 0, 6.29); ctx.fill();
     }
@@ -1527,7 +1538,11 @@
   }
   function sizeMarks() {
     if (!marksCanvas || mode !== 'overview') return;
-    var dpr = Math.min(2, devicePixelRatio || 1);
+    boardW = stage.offsetWidth; boardH = stage.offsetHeight;
+    /* at least 2x on a PC: the same canvas is read through the
+       camera zoom, and chalk drawn close should not go to mush */
+    var dpr = isPhone() ? Math.min(2, devicePixelRatio || 1)
+      : Math.min(2.5, Math.max(2, devicePixelRatio || 1));
     /* the readable phone board is tall; keep its chalk canvas
        inside phone canvas limits instead of losing it whole */
     if (isPhone())
@@ -1539,53 +1554,366 @@
     marksCanvas.style.height = stage.offsetHeight + 'px';
     redrawMarks();
   }
+  /* CHALK AT EVERY PHASE 2026-12-13 (B: "could we have the draw
+     with chalk on every phase of the zoom"). One set of strokes,
+     always in board coordinates -- the normalized points the
+     overview already stored, so old marks need no migration.
+     The PC camera never took the board apart, so its canvas just
+     stays live zoomed in. The phases that do take a container out
+     of the board -- a phone focus and the magnifying glass -- get
+     a second canvas over the slate, and the board strokes are
+     drawn through the one affine map that takes the container's
+     board place (crooked and all) to where it is sitting now.
+     A mark chalked close therefore lands in the same place zoomed
+     out, and the other way round; slate round the container is
+     just the same map carried past its edges. The stick keeps its
+     screen size wherever it is picked up (st.unit, board px per
+     screen px), so Thin zoomed in is a detail stick, not a mop,
+     and the eraser stays an eraser. */
+  function cardPhase() { return !!inv || (mode === 'zoomed' && isPhone()); }
+  function stopDraw() {
+    drawMode = false; liveStroke = null;
+    document.body.classList.remove('ct-drawing');
+    if (drawTray) drawTray.hidden = true;
+  }
+  function sizeCardMarks() {
+    if (!cardCanvas || !boardW || !cardPhase()) {
+      if (cardCanvas && !inv) cardCanvas.hidden = true;
+      if (!cardPhase()) cardMap = null;
+      return;
+    }
+    var x = inv ? inv.x : items[current];
+    if (!x || !x.pos) return;
+    var host = inv ? invStage : stage;
+    if (cardCanvas.parentNode !== host) host.appendChild(cardCanvas);
+    var W = inv ? invStage.clientWidth : stage.offsetWidth;
+    var H = inv ? Math.max(invStage.clientHeight, invSpacer.offsetHeight)
+                : stage.offsetHeight;
+    if (!W || !H) return;
+    /* where the container is sitting now, in the host's own
+       coordinates: offsets, never rects, so a phone flip or the
+       glass scale cannot bend the map */
+    var k = inv ? (inv.k || 1) : 1;
+    var ox = x.item.offsetLeft, oy = x.item.offsetTop;
+    var dw = x.item.offsetWidth * k, dh = x.item.offsetHeight * k;
+    if (!dw || !dh) return;
+    var p = x.pos, a = p.rot * Math.PI / 180;
+    var c = Math.cos(a), sn = Math.sin(a);
+    var sx = dw / p.w, sy = dh / p.h;
+    var m = [sx * c, -sy * sn, sx * sn, sy * c, 0, 0];
+    m[4] = ox - (m[0] * p.x + m[2] * p.y);
+    m[5] = oy - (m[1] * p.x + m[3] * p.y);
+    cardMap = { m: m, scale: sx, id: x.id };
+    var dpr = Math.min(2, Math.max(1, devicePixelRatio || 1));
+    dpr = Math.min(dpr, Math.sqrt(14000000 / Math.max(1, W * H)));
+    cardCanvas.width = Math.round(W * dpr);
+    cardCanvas.height = Math.round(H * dpr);
+    cardCanvas.style.width = W + 'px';
+    cardCanvas.style.height = H + 'px';
+    cardCanvas.hidden = false;
+    redrawCardMarks();
+  }
+  function cardCtx() {
+    var ctx = cardCanvas.getContext('2d');
+    var dpr = cardCanvas.width / Math.max(1, parseFloat(cardCanvas.style.width));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (cardMap) ctx.transform.apply(ctx, cardMap.m);
+    return ctx;
+  }
+  function redrawCardMarks() {
+    if (!cardCanvas || cardCanvas.hidden || !cardMap) return;
+    var ctx = cardCanvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cardCanvas.width, cardCanvas.height);
+    ctx = cardCtx();
+    marks[marksLayout()].forEach(function (st) {
+      st.points.forEach(function (_, i) { chalkSegment(ctx, st, i, boardW, boardH); });
+    });
+  }
+  function refreshMarks() { redrawMarks(); redrawCardMarks(); }
+  function appendDrawControls(host, rerender) {
+    CHALK.forEach(function (c) {
+      var b = el('button', 'ctStick');
+      b.type = 'button'; b.dataset.chalk = c[0];
+      b.style.setProperty('--stick', c[2]);
+      b.setAttribute('aria-pressed', drawTool === c[0] ? 'true' : 'false');
+      b.setAttribute('aria-label', c[1] + ' chalk');
+      b.appendChild(el('i')); b.appendChild(document.createTextNode(c[1]));
+      b.addEventListener('click', function () {
+        drawTool = c[0]; document.body.dataset.chalk = drawTool; rerender();
+      });
+      host.appendChild(b);
+    });
+    CHALK_SIZES.forEach(function (z) {
+      var b = el('button', 'ctSize', z[1]);
+      b.type = 'button'; b.dataset.size = z[0];
+      b.setAttribute('aria-pressed', drawSize === z[0] ? 'true' : 'false');
+      b.setAttribute('aria-label', z[1] + ' chalk');
+      b.addEventListener('click', function () {
+        drawSize = z[0]; document.body.dataset.chalkSize = drawSize; rerender();
+      });
+      host.appendChild(b);
+    });
+    var eraser = el('button', 'ctTool', 'Eraser'); eraser.type = 'button';
+    eraser.dataset.chalk = 'eraser';
+    eraser.setAttribute('aria-pressed', drawTool === 'eraser' ? 'true' : 'false');
+    eraser.addEventListener('click', function () {
+      drawTool = 'eraser'; document.body.dataset.chalk = drawTool; rerender();
+    });
+    var clear = el('button', 'ctTool', 'Clear marks'); clear.type = 'button';
+    clear.addEventListener('click', function () {
+      marks = { desktop: [], phone: [] }; saveMarks(); refreshMarks();
+    });
+    var done = el('button', 'ctDone', 'Done'); done.type = 'button';
+    done.addEventListener('click', function () { setDrawMode(false); });
+    host.appendChild(eraser); host.appendChild(clear); host.appendChild(done);
+  }
+  function showDrawTray() {
+    if (!drawTray) {
+      drawTray = el('div'); drawTray.id = 'ctDrawTray';
+      drawTray.setAttribute('role', 'toolbar');
+      drawTray.setAttribute('aria-label', 'Draw with chalk');
+    }
+    /* native full screen only shows the overlay's own children */
+    (inv ? invOverlay : document.body).appendChild(drawTray);
+    drawTray.innerHTML = '';
+    drawTray.appendChild(el('span', 'ctSay', 'Draw on the board'));
+    appendDrawControls(drawTray, showDrawTray);
+    drawTray.hidden = false;
+    /* park the tray where it covers neither the header's seven
+       tags nor, if it can help it, the glass: the header is pulled
+       to a different side for every container, so no one corner
+       is always clear */
+    var tw = drawTray.offsetWidth, th = drawTray.offsetHeight;
+    var topY = inv ? 66 : Math.max(8, bar.getBoundingClientRect().bottom + 8);
+    var botY = innerHeight - th - 10;
+    var xs = [Math.max(8, (innerWidth - tw) / 2), 10,
+              Math.max(8, innerWidth - tw - 10)];
+    var obstacles = [];
+    var head = items[0];
+    if (head && (!inv || inv.x === head)) {
+      var hr = head.item.getBoundingClientRect();
+      if (hr.width && hr.bottom > 0 && hr.top < innerHeight)
+        obstacles.push([hr, 10]);
+    }
+    var focused = inv ? null : items[current];
+    if (focused && focused.look) {
+      var gr = focused.look.getBoundingClientRect();
+      if (gr.width) obstacles.push([gr, 1]);
+    }
+    var best = null, bestScore = 1e18;
+    [botY, topY].forEach(function (y, yi) {
+      xs.forEach(function (x, xi) {
+        var score = yi * 2 + xi; /* bottom centre first, all else equal */
+        obstacles.forEach(function (o) {
+          var r = o[0];
+          var ox2 = Math.max(0, Math.min(x + tw, r.right) - Math.max(x, r.left));
+          var oy2 = Math.max(0, Math.min(y + th, r.bottom) - Math.max(y, r.top));
+          score += ox2 * oy2 * o[1];
+        });
+        if (score < bestScore) { bestScore = score; best = [x, y]; }
+      });
+    });
+    drawTray.style.left = best[0] + 'px';
+    drawTray.style.top = best[1] + 'px';
+  }
   function setDrawMode(on) {
     clearHover();
-    drawMode = !!on && mode === 'overview';
-    document.body.classList.toggle('ct-drawing', drawMode);
+    if (!on) {
+      var tray = !!inv || mode !== 'overview';
+      stopDraw();
+      if (tray) return; /* stay exactly where the zoom is */
+      document.body.dataset.chalk = drawTool;
+      document.body.dataset.chalkSize = drawSize;
+      drawBar();
+      if (!isPhone()) layout();
+      return;
+    }
+    drawMode = true;
+    document.body.classList.add('ct-drawing');
     document.body.dataset.chalk = drawTool;
     document.body.dataset.chalkSize = drawSize;
+    if (inv || mode !== 'overview') {
+      if (cardPhase()) sizeCardMarks();
+      showDrawTray();
+      return;
+    }
     drawBar();
     /* draw controls make the bar taller: refit the whole board
        under it on a PC (marks are normalized, so they stay put) */
     if (!isPhone()) layout();
-    else if (drawMode) sizeMarks();
+    else sizeMarks();
   }
-  function setupMarks() {
+  /* TEMPORARY FELT ERASER 2026-12-13 (B: "give the ability to
+     temporary erase the main words and stuff in chalk - it would
+     fade out and slowly fade back in"). Rubbing the felt over the
+     site's own chalk punches soft holes in a CSS mask on just the
+     chalk that is there -- headings and body writing, case and map
+     labels, the hand-drawn borders and ovals, the red lines -- so
+     the scrubbed part goes, not the whole word or card. A hole
+     fades out in a quarter second, stays gone 1.6 seconds, then
+     the chalk comes back slowly over four seconds; rubbing again
+     lays fresh holes, so it stays faded as long as it is kept up.
+     Nothing is stored anywhere: no localStorage, no layout change,
+     a reload is the whole board. Photographs, QR codes, the form,
+     donation controls, the header tags and every draw/back control
+     are never targets, so nobody can strand themselves. The
+     visitor's own marks still erase for real on their canvas,
+     underneath this. Reduced motion gets no long fade: gone at
+     once, back in under a second. */
+  var ghostHoles = new Map(), ghostCache = null, ghostLast = null, ghostRaf = 0;
+  var GHOST_SEL = '.ct-item h1,.ct-item h2,.ct-item p,.ct-item li,' +
+    '.ct-item figcaption,.ct-item summary,.ct-item .kick,.ct-item .logo,' +
+    '.ct-item[data-id="header"] .sub,.ct-item .facts,.ct-item .note,' +
+    '.ct-item .notes > div,.ct-item .sign,.ct-item .motto,.ct-item .name,' +
+    '.ct-item .stats .n,.ct-item .stats .l,.ct-item .sh-scrollhint,' +
+    '.ct-item .dnc-t,.ct-case,.ct-map-label,.ct-hint,svg.ct-hand,' +
+    '#ctString,#ctSideStrings';
+  function collectGhost() {
+    ghostCache = [];
+    document.querySelectorAll(GHOST_SEL).forEach(function (e) {
+      if (inv && !invOverlay.contains(e)) return;
+      if (e.closest('#ctBar,#ctDrawTray,.ctInvBar,nav.main,form,button')) return;
+      if (e.closest('.dnc') && !e.classList.contains('dnc-t')) return;
+      var r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || r.bottom < -60 || r.top > innerHeight + 60 ||
+          r.right < -60 || r.left > innerWidth + 60) return;
+      var cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' ||
+          parseFloat(cs.opacity) <= .05) return;
+      ghostCache.push({ el: e, r: r,
+        w: e.offsetWidth || r.width, h: e.offsetHeight || r.height });
+    });
+  }
+  function rubGhost(x, y, force) {
+    if (!ghostCache) collectGhost();
+    if (!force && ghostLast &&
+        Math.hypot(x - ghostLast[0], y - ghostLast[1]) < 12) return;
+    ghostLast = [x, y];
+    var R = 24, now = performance.now(), touched = false;
+    ghostCache.forEach(function (t) {
+      if (x < t.r.left - R || x > t.r.right + R ||
+          y < t.r.top - R || y > t.r.bottom + R) return;
+      /* screen point into the element's own unscaled coordinates:
+         the board's crooked few degrees make the rect a hair larger
+         than the sheet, which a soft felt edge never shows */
+      var sx = t.r.width / t.w, sy = t.r.height / t.h;
+      var holes = ghostHoles.get(t.el) || [];
+      holes.push({ x: (x - t.r.left) / sx, y: (y - t.r.top) / sy,
+                   r: R / Math.max(.01, (sx + sy) / 2), born: now });
+      if (holes.length > 90) holes.splice(0, holes.length - 90);
+      ghostHoles.set(t.el, holes); touched = true;
+    });
+    /* a timer, not rAF: the fade must keep its time even in a
+       throttled or background tab, and 25 steps a second is
+       plenty for chalk */
+    if (touched && !ghostRaf) ghostRaf = setTimeout(ghostFrame, 60);
+  }
+  function clearGhostMask(e) {
+    ['maskImage', 'maskSize', 'maskRepeat', 'maskComposite',
+     'webkitMaskImage', 'webkitMaskSize', 'webkitMaskRepeat',
+     'webkitMaskComposite'].forEach(function (k) { e.style[k] = ''; });
+  }
+  function ghostFrame() {
+    ghostRaf = 0;
+    var now = performance.now(), rm = reduced();
+    var out = rm ? 1 : 250, hold = rm ? 1200 : 1600, back = rm ? 700 : 4000;
+    var total = 0;
+    ghostHoles.forEach(function (holes, e) {
+      if (!e.isConnected) { ghostHoles.delete(e); return; }
+      var layers = [];
+      holes = holes.filter(function (h) {
+        var age = now - h.born;
+        if (age >= out + hold + back) return false;
+        var s = Math.min(1, age / out);
+        if (age > out + hold) {
+          var q = (age - out - hold) / back;
+          s *= 1 - q * q * (3 - 2 * q); /* slow chalk, easy at both ends */
+        }
+        if (s <= .004) return age < out + hold;
+        var a = (1 - s * .96).toFixed(3);
+        var mid = (1 - s * .62).toFixed(3);
+        layers.push('radial-gradient(circle ' + h.r.toFixed(1) + 'px at ' +
+          h.x.toFixed(1) + 'px ' + h.y.toFixed(1) + 'px, rgba(0,0,0,' + a +
+          ') 0%, rgba(0,0,0,' + mid + ') 58%, #000 100%)');
+        return true;
+      });
+      if (!holes.length || !layers.length) {
+        ghostHoles.delete(e); clearGhostMask(e); return;
+      }
+      ghostHoles.set(e, holes); total += holes.length;
+      var img = layers.join(',');
+      e.style.webkitMaskImage = img;
+      e.style.webkitMaskSize = '100% 100%';
+      e.style.webkitMaskRepeat = 'no-repeat';
+      e.style.webkitMaskComposite = 'source-in';
+      e.style.maskImage = img;
+      e.style.maskSize = '100% 100%';
+      e.style.maskRepeat = 'no-repeat';
+      e.style.maskComposite = 'intersect';
+    });
+    document.body.dataset.chalkGhost = String(total);
+    if (ghostHoles.size) ghostRaf = setTimeout(ghostFrame, 60);
+  }
+  function setupChalkCanvas(canvas, card) {
     function point(ev) {
-      var r = marksCanvas.getBoundingClientRect();
-      return [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
+      var r = canvas.getBoundingClientRect();
+      if (!card)
+        return [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
+      var m = cardMap.m, det = m[0] * m[3] - m[1] * m[2] || 1;
+      var px = ev.clientX - r.left - m[4], py = ev.clientY - r.top - m[5];
+      return [(m[3] * px - m[2] * py) / det / boardW,
+              (-m[1] * px + m[0] * py) / det / boardH];
     }
-    marksCanvas.addEventListener('pointerdown', function (ev) {
-      if (!drawMode) return;
+    function ctxNow() {
+      if (card) return cardCtx();
+      var ctx = canvas.getContext('2d');
+      var dpr = canvas.width / Math.max(1, boardW || stage.offsetWidth);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+    canvas.addEventListener('pointerdown', function (ev) {
+      if (!drawMode || (card && !cardMap)) return;
       ev.preventDefault();
-      try { marksCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      var r = canvas.getBoundingClientRect();
+      var unit = card ? 1 / Math.max(.01, cardMap.scale)
+                      : (boardW || stage.offsetWidth) / Math.max(1, r.width);
       var c = CHALK.find(function (x) { return x[0] === drawTool; });
       liveStroke = { tool: drawTool === 'eraser' ? 'eraser' : 'chalk',
-        color: c ? c[2] : '#f2eee2',
-        width: (CHALK_SIZES.find(function (x) { return x[0] === drawSize; }) || CHALK_SIZES[1])[2],
+        color: c ? c[2] : '#f2eee2', unit: +unit.toFixed(4),
+        width: (CHALK_SIZES.find(function (x) { return x[0] === drawSize; }) || CHALK_SIZES[1])[2] * unit,
         seed: Math.floor(Math.random() * 1e9), points: [point(ev)] };
       marks[marksLayout()].push(liveStroke);
-      chalkSegment(marksCanvas.getContext('2d'), liveStroke, 0);
+      chalkSegment(ctxNow(), liveStroke, 0, boardW, boardH);
+      if (liveStroke.tool === 'eraser') {
+        ghostCache = null; ghostLast = null;
+        rubGhost(ev.clientX, ev.clientY, true);
+      }
     });
-    marksCanvas.addEventListener('pointermove', function (ev) {
-      if (!drawMode || !liveStroke) return;
+    canvas.addEventListener('pointermove', function (ev) {
+      if (!drawMode || !liveStroke || (card && !cardMap)) return;
       ev.preventDefault();
+      if (liveStroke.tool === 'eraser') rubGhost(ev.clientX, ev.clientY);
+      var ctx = ctxNow();
       var pts = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
       (pts.length ? pts : [ev]).forEach(function (e) {
         var q = point(e), last = liveStroke.points[liveStroke.points.length - 1];
-        if (Math.hypot((q[0] - last[0]) * stage.offsetWidth,
-                       (q[1] - last[1]) * stage.offsetHeight) < 2) return;
+        if (Math.hypot((q[0] - last[0]) * boardW,
+                       (q[1] - last[1]) * boardH) < 2 * (liveStroke.unit || 1)) return;
         liveStroke.points.push(q);
-        chalkSegment(marksCanvas.getContext('2d'), liveStroke, liveStroke.points.length - 1);
+        chalkSegment(ctx, liveStroke, liveStroke.points.length - 1, boardW, boardH);
       });
     });
     ['pointerup', 'pointercancel'].forEach(function (name) {
-      marksCanvas.addEventListener(name, function () {
+      canvas.addEventListener(name, function () {
         if (liveStroke) { liveStroke = null; saveMarks(); }
+        ghostCache = null; ghostLast = null;
       });
     });
   }
+  function setupMarks() { setupChalkCanvas(marksCanvas, false); }
+  function setupCardMarks() { setupChalkCanvas(cardCanvas, true); }
 
 
   /* CAMERA ZOOM 2026-12-12 (B: "would it be cooler if it zoomed in
@@ -1598,9 +1926,9 @@
      exactly the scroll position the visitor left; Prev/Next travel
      across the board; a visible neighbour can be clicked directly;
      dragging empty slate (or a container's blank chalk) pans.
-     Draw mode stays an overview tool, and because the marks canvas
-     is inside the stage, marks ride the camera and stay put on the
-     board. The overview class stays on throughout, so nothing
+     Because the marks canvas is inside the stage, marks ride the
+     camera and stay put on the board, and chalk works close up too
+     (2026-12-13). The overview class stays on throughout, so nothing
      reflows: it is the same board, closer.
 
      Hard guardrail: the camera scale is capped by the photographs,
@@ -1666,7 +1994,7 @@
     var x = items[i]; if (!x) return;
     clearHover();
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
-    drawMode = false; document.body.classList.remove('ct-drawing');
+    stopDraw();
     if (!isCamera()) {
       overviewScroll = scrollY;
       overviewBarH = bar.offsetHeight;
@@ -1717,6 +2045,7 @@
     try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
   }
   function cameraBack() {
+    stopDraw();
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     function done() {
@@ -1901,7 +2230,7 @@
     var from = mode === 'overview' ? x.item.getBoundingClientRect() : null;
     var headFrom = x.id !== 'header' ? items[0].item.getBoundingClientRect() : null;
     if (x.id === 'header') restoreHeader();
-    drawMode = false; document.body.classList.remove('ct-drawing');
+    stopDraw();
     mode = 'zoomed'; current = i;
     clearFoldAnimation();
     if (isPhoneFold(x)) { x.phoneOpen = true; syncPhoneFold(x); }
@@ -1943,11 +2272,17 @@
         if (t - t0 < 620) sceneRaf = requestAnimationFrame(follow);
       })(t0);
     }
+    if (!instant && !reduced() && from) {
+      /* the card is still flying in; its chalk lands with it */
+      if (cardCanvas) cardCanvas.hidden = true;
+      setTimeout(function () { if (mode === 'zoomed' && !inv) sizeCardMarks(); }, 620);
+    } else sizeCardMarks();
     try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
   }
 
   function overview() {
     if (isCamera()) { cameraBack(); return; }
+    stopDraw();
     var x = items[current];
     var from = x ? x.item.getBoundingClientRect() : null;
     layout();
@@ -2600,6 +2935,7 @@
     x.item.style.top = top + 'px';
     x.item.style.transform = 'scale(' + k + ')';
     invSpacer.style.height = (top + h * k + (inv.phone ? 24 : 14)) + 'px';
+    inv.k = k; sizeCardMarks();
     invOverlay.dataset.look = JSON.stringify({ id: x.id,
       scale: +k.toFixed(4), layoutW: inv.layoutW, h: h, label: label,
       cap: inv.cap > 90 ? null : +inv.cap.toFixed(4),
@@ -2642,6 +2978,7 @@
         headStyle: items[0].item.getAttribute('style'),
         headScaleStyle: items[0].scale.getAttribute('style'),
         headTab: items[0].item.tabIndex } };
+    if (invDraw) invDraw.textContent = phone ? 'Chalk' : 'Draw with chalk';
     invOverlay.hidden = false;
     document.body.classList.add('ct-investigating');
     invStage.appendChild(x.item);
@@ -2693,6 +3030,7 @@
      the same container re-zoomed instead of forcing stale
      geometry onto it. */
   function closeInvestigate(after) {
+    stopDraw();
     if (!inv) { if (after) after(); return; }
     if (inv.closing) { if (after) inv.after = after; return; }
     inv.closing = true; inv.after = after || null;
@@ -2738,7 +3076,10 @@
     function style(node, v) {
       if (v == null) node.removeAttribute('style'); else node.setAttribute('style', v);
     }
-    s.parent.insertBefore(x.item, s.next);
+    /* the chalk tray/canvas may have moved house meanwhile, so a
+       frozen next sibling is only used if it still lives there */
+    s.parent.insertBefore(x.item,
+      s.next && s.next.parentNode === s.parent ? s.next : null);
     x.item.className = s.itemClass;
     style(x.item, s.itemStyle); style(x.scale, s.scaleStyle);
     x.item.tabIndex = s.tabIndex;
@@ -2750,6 +3091,7 @@
       layout();
       if (i >= 0) zoom(i, true);
       scrolls.forEach(function (q) { q[0].scrollTop = q[1]; q[0].scrollLeft = q[2]; });
+      if (!cardPhase() && cardCanvas) cardCanvas.hidden = true;
       if (s.after) s.after();
       return;
     }
@@ -2762,7 +3104,8 @@
     style(stage, sc.stageStyle); style(view, sc.viewStyle); style(bar, sc.barStyle);
     var head = items[0];
     if (head !== x) {
-      sc.headParent.insertBefore(head.item, sc.headNext);
+      sc.headParent.insertBefore(head.item,
+        sc.headNext && sc.headNext.parentNode === sc.headParent ? sc.headNext : null);
       head.item.className = sc.headClass;
       style(head.item, sc.headStyle); style(head.scale, sc.headScaleStyle);
       head.item.tabIndex = sc.headTab;
@@ -2780,6 +3123,10 @@
        it lands back (the donation card does on a phone), and the
        lines must match the card that is actually there */
     setTimeout(function () { if (!inv && headSide) sideStrings(); }, 90);
+    /* the chalk comes back with the container: board canvas on a
+       PC, the card canvas re-mapped on a phone */
+    if (cardPhase()) sizeCardMarks();
+    else if (cardCanvas) { cardCanvas.hidden = true; cardMap = null; redrawMarks(); }
     var look = x.item.querySelector('.ct-look');
     if (look && !s.after) { try { look.focus({ preventScroll: true }); } catch (e) {} }
     if (s.after) s.after();
@@ -2796,41 +3143,7 @@
     straight.href = location.pathname + '?straight';
     if (mode === 'overview' && drawMode) {
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));
-      CHALK.forEach(function (c) {
-        var b = el('button', 'ctStick');
-        b.type = 'button'; b.dataset.chalk = c[0];
-        b.style.setProperty('--stick', c[2]);
-        b.setAttribute('aria-pressed', drawTool === c[0] ? 'true' : 'false');
-        b.setAttribute('aria-label', c[1] + ' chalk');
-        b.appendChild(el('i')); b.appendChild(document.createTextNode(c[1]));
-        b.addEventListener('click', function () {
-          drawTool = c[0]; document.body.dataset.chalk = drawTool; drawBar();
-        });
-        bar.appendChild(b);
-      });
-      CHALK_SIZES.forEach(function (z) {
-        var b = el('button', 'ctSize', z[1]);
-        b.type = 'button'; b.dataset.size = z[0];
-        b.setAttribute('aria-pressed', drawSize === z[0] ? 'true' : 'false');
-        b.setAttribute('aria-label', z[1] + ' chalk');
-        b.addEventListener('click', function () {
-          drawSize = z[0]; document.body.dataset.chalkSize = drawSize; drawBar();
-        });
-        bar.appendChild(b);
-      });
-      var eraser = el('button', 'ctTool', 'Eraser'); eraser.type = 'button';
-      eraser.dataset.chalk = 'eraser';
-      eraser.setAttribute('aria-pressed', drawTool === 'eraser' ? 'true' : 'false');
-      eraser.addEventListener('click', function () {
-        drawTool = 'eraser'; document.body.dataset.chalk = drawTool; drawBar();
-      });
-      var clear = el('button', 'ctTool', 'Clear marks'); clear.type = 'button';
-      clear.addEventListener('click', function () {
-        marks = { desktop: [], phone: [] }; saveMarks(); redrawMarks();
-      });
-      var done = el('button', 'ctDone', 'Done'); done.type = 'button';
-      done.addEventListener('click', function () { setDrawMode(false); });
-      bar.appendChild(eraser); bar.appendChild(clear); bar.appendChild(done);
+      appendDrawControls(bar, drawBar);
     } else if (mode === 'overview') {
       bar.appendChild(el('span', 'ctSay', 'The evidence board — tap a section'));
       var draw = el('button', 'ctDraw', phone ? 'Draw chalk' : 'Draw with chalk'); draw.type = 'button';
@@ -2849,9 +3162,13 @@
       next.setAttribute('aria-label', 'Next section');
       next.title = 'Next section';
       next.addEventListener('click', function () { zoom(1 + (current % (items.length - 1))); });
+      var chalkBtn = el('button', 'ctDraw', phone ? 'Chalk' : 'Draw with chalk');
+      chalkBtn.type = 'button';
+      chalkBtn.addEventListener('click', function () { setDrawMode(true); });
       var controls = el('div', 'ctControls');
       controls.appendChild(back); controls.appendChild(prev);
-      controls.appendChild(next); controls.appendChild(straight);
+      controls.appendChild(next); controls.appendChild(chalkBtn);
+      controls.appendChild(straight);
       bar.appendChild(controls);
     }
     bar.classList.toggle('ctZoomBar', mode !== 'overview');
