@@ -24,13 +24,13 @@
      View switches are real navigations, so Back lands on the right one too. -->
 <script>(function(){var v=new URLSearchParams(location.search).has('straight')?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-chalkboard.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-chalkboard.png"></noscript>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=20261213d">
 <!-- View chosen before first paint: ?straight is the authentic
      Cutting Table/workbench page (style.css only); otherwise the
      chalkboard. No-JS keeps the chalkboard default. -->
 <style>html.cp-loading{background:#202925}html.cp-loading body{visibility:hidden}</style>
-<script>if(!new URLSearchParams(location.search).has('straight')){document.documentElement.classList.add('cp-loading');setTimeout(function(){document.documentElement.classList.remove('cp-loading')},5000);document.write('<link rel="stylesheet" href="/chalk-pages.css?v=20261212f">')}</script>
-<noscript><link rel="stylesheet" href="/chalk-pages.css?v=20261212f"></noscript>
+<script>if(!new URLSearchParams(location.search).has('straight')){document.documentElement.classList.add('cp-loading');setTimeout(function(){document.documentElement.classList.remove('cp-loading')},5000);document.write('<link rel="stylesheet" href="/chalk-pages.css?v=20261213d">')}</script>
+<noscript><link rel="stylesheet" href="/chalk-pages.css?v=20261213d"></noscript>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script>
 </head>
 <body id="top" class="chalk chalk-bitcoin">
@@ -38,12 +38,14 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="decay"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter><filter id="wear" x="-4%" y="-18%" width="108%" height="136%"><feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4"/></filter><filter id="wearsoft" x="-4%" y="-18%" width="108%" height="136%"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.9"/></filter></svg>
 
 <header class="site wrap">
-  <a class="homelink" href="https://beyougene.com/" aria-label="BeYouGene Photographic Studio — beyougene.com"><div class="logo" aria-hidden="true"><span class="lt" style="color:#ff9e2c;transform:rotate(-3deg)">B</span><span class="lt" style="color:#f0563f;transform:rotate(2deg)">e</span><span class="lt" style="color:#f5d67e;transform:rotate(-2deg)">Y</span><span class="lt" style="color:#7fc4dc;transform:rotate(3deg)">o</span><span class="lt" style="color:#a3d173;transform:rotate(-1deg)">u</span><span class="lt" style="color:#c389cc;transform:rotate(2deg)">G</span><span class="lt" style="color:#dda15c;transform:rotate(-3deg)">e</span><span class="lt" style="color:#ff9e2c;transform:rotate(1deg)">n</span><span class="lt" style="color:#f0563f;transform:rotate(-2deg)">e</span></div>
+  <a class="homelink" href="/" aria-label="BeYouGene Photographic Studio — beyougene.com"><div class="logo" aria-hidden="true"><span class="lt" style="color:#ff9e2c;transform:rotate(-3deg)">B</span><span class="lt" style="color:#f0563f;transform:rotate(2deg)">e</span><span class="lt" style="color:#f5d67e;transform:rotate(-2deg)">Y</span><span class="lt" style="color:#7fc4dc;transform:rotate(3deg)">o</span><span class="lt" style="color:#a3d173;transform:rotate(-1deg)">u</span><span class="lt" style="color:#c389cc;transform:rotate(2deg)">G</span><span class="lt" style="color:#dda15c;transform:rotate(-3deg)">e</span><span class="lt" style="color:#ff9e2c;transform:rotate(1deg)">n</span><span class="lt" style="color:#f0563f;transform:rotate(-2deg)">e</span></div>
   <div class="sub">Photographic Studio by B. Eugene</div></a>
 </header>
 <nav class="main wrap" aria-label="Main">
     <a href="/#work">Work</a>
     <a href="/#schedule">Schedule</a>
+    <a href="/shows.html">Show History</a>
+    <a href="/awards.html">Awards</a>
     <a href="/#about">About</a>
     <a href="/#contact">Contact</a>
     <a href="/bitcoin/" aria-current="page">Bitcoin</a>
