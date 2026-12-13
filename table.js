@@ -105,7 +105,7 @@
     if (Array.isArray(savedMarks.desktop)) marks.desktop = savedMarks.desktop;
     if (Array.isArray(savedMarks.phone)) marks.phone = savedMarks.phone;
   } catch (e) {}
-  var userMoved = false;
+  var userMoved = false, layoutW = 0, layoutH = 0;
   ['wheel', 'touchmove'].forEach(function (t) {
     addEventListener(t, function () { userMoved = true; }, { passive: true, once: true });
   });
@@ -539,7 +539,7 @@
       else if (ev.key === 'Escape' && mode === 'zoomed') overview();
     });
     var rt;
-    addEventListener('resize', function () {
+    function onViewportChange() {
       /* Full screen is a resize too. Never let it relayout the board
          underneath: refit the one container, and ignore the resize
          that simply returns the window to its old size on exit. */
@@ -552,7 +552,26 @@
         layout();
         if (i >= 0) zoom(i, true);
       }, 150);
+    }
+    addEventListener('resize', onViewportChange);
+    /* Ctrl-wheel browser zoom (B, 2026-12-12, 133% and "all the
+       way to 175%") is a viewport change too, but not every
+       browser reports it the same way: some only move the visual
+       viewport or the pixel ratio. Listen to all three -- the
+       debounce above folds duplicates into one relayout, and
+       zoom() below rechecks the size before it trusts a layout,
+       so a click that lands before any of them fire still gets
+       geometry solved for the window actually on screen. PC
+       only: a phone's visual viewport moves with its URL bar. */
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () {
+      if (innerWidth > 640) onViewportChange();
     });
+    (function watchDpr() {
+      var q = matchMedia('(resolution: ' + (devicePixelRatio || 1) + 'dppx)');
+      var f = function () { watchDpr(); if (innerWidth > 640) onViewportChange(); };
+      if (q.addEventListener) q.addEventListener('change', f, { once: true });
+      else if (q.addListener) q.addListener(f);
+    })();
   }
 
 
@@ -885,6 +904,7 @@
   };
 
   function layout() {
+    layoutW = innerWidth; layoutH = innerHeight;
     clearHover();
     clearTimeout(camTimer); clearFoldAnimation();
     mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
@@ -1620,7 +1640,13 @@
   function zoom(i, instant) {
     var x = items[i]; if (!x) return;
     clearHover();
-    if (innerWidth > 640) { cameraZoom(i, instant); return; }
+    if (innerWidth > 640) {
+      /* never solve a zoom from a stale window: if browser zoom
+         changed the CSS viewport and no resize has relaid the
+         board yet, do it now, before the camera is measured */
+      if (layoutW !== innerWidth || layoutH !== innerHeight) layout();
+      cameraZoom(i, instant); return;
+    }
     cancelAnimationFrame(sceneRaf);
     if (mode === 'overview') overviewScroll = scrollY;
     var from = mode === 'overview' ? x.item.getBoundingClientRect() : null;
@@ -1893,7 +1919,26 @@
     widths.push(190, 184, 176, 168, 160, 152, 144);
     var gaps = [6,14,26,45,75,120,190];
     var target = Math.min(cap / normal, 1.10);
-    for (var vs = target; vs >= .30 && !best; vs -= .005) {
+    /* SHORT WINDOWS / BROWSER ZOOM 2026-12-12 (B: 133%, then
+       "fix it all the way to 175%"). The first pass is the old
+       hard rules exactly, only allowed to walk smaller than the
+       old .30 floor, so every layout that already worked is
+       byte-for-byte the same landing. Only when no size can give
+       both neighbours a 64px beginning on empty slate do the
+       later passes trade neighbour depth, then empty slate --
+       never the whole container, never the header in bounds,
+       never its red line. The old fallback parked the oval in
+       the top-left corner at these sizes; it is now a last
+       resort the passes should never reach on a PC. */
+    var passes = [
+      { begin: 64, over: 25, floor: .16 },
+      { begin: 40, over: 25, floor: .16 },
+      { begin: 20, over: 9000, floor: .14 },
+      { begin: 0, over: 1e9, floor: .12 }
+    ];
+    for (var pi = 0; pi < passes.length && !best; pi++) {
+    var pass = passes[pi];
+    for (var vs = target; vs >= pass.floor && !best; vs -= .005) {
       var s = normal * vs;
       var kx = myRect.x*s, kr = myRect.r*s;
       var ky = myRect.cy*s, kb = myRect.cb*s, kt = myRect.y*s;
@@ -1928,13 +1973,13 @@
           var gt = Math.min(kt, hy), gb = Math.max(kb, hy+hh);
           if (gr-gl > vw-16 || gb-gt > vh-16) return;
           var over = overlap(hx,hy,hw,hh,0,0,s);
-          if (over >= 25) return;                /* empty slate only */
+          if (over >= pass.over) return;          /* empty slate, unless no size has any */
           /* BOTH NEIGHBOURS, HARD: intersect every translation that
              keeps card+label+oval whole with the translations that
              leave at least 64px of each neighbouring card itself
              in frame, each way. Shifting is free; shrinking is not,
              so this runs before the scale walk may step down. */
-          var BEGIN = 64;
+          var BEGIN = pass.begin;
           var xlo = 8-gl, xhi = vw-8-gr, ylo = 8-gt, yhi = vh-8-gb;
           neighbours.forEach(function (q) {
             xlo = Math.max(xlo, BEGIN - q.r*s);
@@ -1953,13 +1998,14 @@
           var offC = Math.hypot((kx+kr)/2+dx-vw/2, (kt+kb)/2+dy-vh/2);
           var depth = nv.reduce(function(a,q){return a+Math.min(q.w,150)+Math.min(q.h,150);},0);
           /* middle first, then a bigger oval close along its line */
-          var score = -offC + hw*.035 - gap*.18 + depth*.003;
+          var score = -offC + hw*.035 - gap*.18 + depth*.003 - (pi > 1 ? Math.min(over, 30000)*.01 : 0);
           cands.push({hx:hx+dx,hy:hy+dy,hw:hw,hh:hh,r:{name:'red-line'},s:s,
             camx:dx,camy:dy,over:over,score:score,nv:nv,neighboursOk:neighboursOk,
-            side:side,gap:gap,off:0,centerOff:Math.round(offC)});
+            side:side,gap:gap,off:0,centerOff:Math.round(offC),pass:pi});
         }); });
       });
       if (cands.length) best = cands.sort(function (a,b) { return b.score-a.score; })[0];
+    }
     }
     if (!best) { /* no empty pocket at any size: smallest card, centred */
       var s2 = Math.min(cap, (vw-16)/bw, (vh-16)/bh) * .6;
@@ -1974,7 +2020,7 @@
       headerSide: conn[0] + (best.side === conn[0] ? '' : ' via ' + best.side),
       sideGap: best.gap, sideOff: best.off, centerOff: best.centerOff,
       cardRect: r.name, header: [Math.round(hw), Math.round(hh)],
-      headerOverlap: Math.round(best.over),
+      headerOverlap: Math.round(best.over), layoutPass: best.pass || 0,
       neighbours: best.nv.map(function(q){return q.id+':'+Math.round(q.w)+'x'+Math.round(q.h);}),
       direction: [+ux.toFixed(3), +uy.toFixed(3)] };
     var lay = {
@@ -1989,9 +2035,39 @@
     cancelAnimationFrame(sceneRaf);
     var fromCam = { x: cam.x, y: cam.y, s: cam.s };
     var fromHead = headState ? { cx: headState.cx, cy: headState.cy, w: headState.w, rot: headState.rot } : null;
+    /* HEADER IN BOUNDS, EVERY FRAME (B, 2026-12-12: at Ctrl-wheel
+       133% "the center header goes out of bounds when a container
+       is clicked", then "fix it all the way to 175%"). The landed
+       layout was always clamped by the solver; the flight was
+       not. The camera eases straight to the clicked container
+       while the oval travels board space back to the centre and
+       out the new red line, so for a bottom container the centre
+       itself is carried far above the window -- measured header
+       top -269px at 1435x623 and -345px at 1090x474, the whole
+       oval off screen mid-click, worse the shorter the window.
+       The oval still follows its line in board space, but its
+       screen centre is clamped so the whole rotated oval stays
+       below the bar and inside the window: it rides the edge
+       instead of leaving, the strings redraw to where it
+       actually is, and the clamp releases by itself as the line
+       comes back into frame. Final landings were already inside,
+       so they are unchanged. A user pan is not clamped -- the
+       oval still rides the board they are dragging. */
+    function inBounds(h) {
+      if (!h || innerWidth <= 640) return h;
+      var head = items[0], hh = h.w * head.h / head.bw0;
+      var a = Math.abs(h.rot || 0) * Math.PI / 180;
+      var bw = h.w * Math.cos(a) + hh * Math.sin(a);
+      var bh = hh * Math.cos(a) + h.w * Math.sin(a);
+      var top = view.getBoundingClientRect().top, m = 6;
+      function cl(v, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); }
+      return { cx: cl(h.cx, bw/2 + m, innerWidth - bw/2 - m),
+               cy: cl(h.cy, top + bh/2 + m, innerHeight - bh/2 - m),
+               w: h.w, rot: h.rot };
+    }
     function put(c, h) {
       cam = c; applyCam(false);
-      if (h) setHeaderState(h);
+      if (h) setHeaderState(inBounds(h));
       sideStrings();
     }
     if (instant || reduced()) { stage.style.willChange = 'auto'; put(toCam, toHead); if (done) done(); return; }
