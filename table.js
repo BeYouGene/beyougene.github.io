@@ -1093,7 +1093,7 @@
     var svg=document.getElementById('ctString'); if(!svg||mode!=='overview')return;
     svg.setAttribute('viewBox','0 0 '+stage.offsetWidth+' '+stage.offsetHeight); svg.innerHTML='';
     function rnd(k,n){var v=Math.sin(k*127.1+n*311.7)*43758.5453;return v-Math.floor(v);}
-    function chalk(pts,k,link){ /* hand-wobbled polyline through pts */
+    function chalk(pts,k,link,mask){ /* hand-wobbled polyline through pts */
       var d='';
       for(var s=0;s<pts.length-1;s++){var a=pts[s],b=pts[s+1];
         var dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy)||1,px=-dy/dist,py=dx/dist;
@@ -1106,15 +1106,17 @@
         var p=document.createElementNS('http://www.w3.org/2000/svg','path');
         p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',st[1]);
         p.setAttribute('stroke-width',st[0]);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
-        p.setAttribute('filter','url(#chalkLine)');p.dataset.link=link;svg.appendChild(p);});}
-    function arrow(tip,from,k,id,scale){
+        p.setAttribute('filter','url(#chalkLine)');p.dataset.link=link;
+        if(mask)p.setAttribute('mask',mask);svg.appendChild(p);});}
+    function arrow(tip,from,k,id,scale,mask){
       var d=arrowD(tip,from,Math.max(14,stage.offsetWidth*.021*(scale||1)),k);
       [[5.2,'rgba(196,52,42,.34)'],[3.4,'rgba(230,82,64,.95)'],[1.3,'rgba(255,150,128,.6)']].forEach(function(st){
         var q=document.createElementNS('http://www.w3.org/2000/svg','path');
         q.setAttribute('d',d);q.setAttribute('fill','none');q.setAttribute('stroke',st[1]);
         q.setAttribute('stroke-width',st[0]);q.setAttribute('stroke-linecap','round');q.setAttribute('stroke-linejoin','round');
-        q.setAttribute('filter','url(#chalkLine)');q.dataset.arrow=id;svg.appendChild(q);});}
-    function circle(a,k,id){ /* small red anchor circle, gone over twice */
+        q.setAttribute('filter','url(#chalkLine)');q.dataset.arrow=id;
+        if(mask)q.setAttribute('mask',mask);svg.appendChild(q);});}
+    function circle(a,k,id,mask){ /* small red anchor circle, gone over twice */
       for(var j=0;j<2;j++){
         var c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
         c.setAttribute('cx',a[0]+(j?2:-1));c.setAttribute('cy',a[1]+(j?-1:2));
@@ -1122,7 +1124,7 @@
         c.setAttribute('transform','rotate('+((k*37)%50-25)+' '+a[0]+' '+a[1]+')');
         c.setAttribute('fill','none');c.setAttribute('stroke','rgba(230,82,64,.95)');
         c.setAttribute('stroke-width','3');c.setAttribute('filter','url(#chalkLine)');
-        c.dataset.circle=id;svg.appendChild(c);}}
+        c.dataset.circle=id;if(mask)c.setAttribute('mask',mask);svg.appendChild(c);}}
     var head=items[0], meta=[];
     /* B 2026-12-12: "the string lines should stop at the centers
        boarder". No central knot, nothing inside the header: each
@@ -1138,13 +1140,25 @@
       /* radial ring from B's reference picture. Both ends come from
          the actual hand-chalk paths (or a photo print), never from
          an invisible rectangle around a rotated oval. */
+      /* B 2026-12-12: "i need the connecting lines to go behind
+         the containers that aren't connected to the line". Every
+         line carries its own mask holding every OTHER container's
+         actual silhouette, so it disappears at the chalk border
+         it meets and reappears past it -- never across writing,
+         and never chopped off in empty slate by a rectangle. Its
+         own container is left out, so the line and its small
+         circle still meet that border exactly. */
+      svg.innerHTML=underDefs('ctBoardUnder');
+      updateUnderShapes(svg,'ctBoardUnder',boardPoint);
       var ctr=itemCenterScreen(head);
       items.slice(1).forEach(function(x,k){
         var c=itemCenterScreen(x);
         var aScreen=borderPointScreen(x,ctr);
         var hbScreen=borderPointScreen(head,aScreen);
         var a=boardPoint(aScreen), hb=boardPoint(hbScreen);
-        chalk([hb,a],k,x.id+'-header'); arrow(hb,a,k,x.id); circle(a,k,x.id);
+        var mask='url(#ctBoardUnder-'+x.id+')';
+        fitUnderMask(svg,'ctBoardUnder',x.id,hb,a,56);
+        chalk([hb,a],k,x.id+'-header',mask); arrow(hb,a,k,x.id,1,mask); circle(a,k,x.id,mask);
         meta.push({from:x.id,to:'header',a:a,b:hb,
           angle:Math.round(Math.atan2(c[1]-ctr[1],c[0]-ctr[0])*180/Math.PI),
           radius:Math.round(Math.hypot(c[0]-ctr[0],c[1]-ctr[1]))});});
@@ -1989,14 +2003,71 @@
     if (!shapes.length) shapes.push([[13,13],[W-13,13],[W-13,H-13],[13,H-13]]);
     x.underLocal = shapes; return shapes;
   }
-  function underCardD(x) {
+  function underCardD(x, map) {
     var svg = handSvg(x), m = svg && svg.getScreenCTM(); if (!m) return '';
     return underLocalShapes(x).map(function (pts) {
-      return pts.map(function (q, i) {
-        var r = matrixPoint(m, q[0], q[1]);
+      var thinLast = 0;
+      /* the chalk itself is displaced by its filter, so an outline
+         point every few units buys nothing but mask weight */
+      var thin = pts.filter(function (q, i) {
+        if (!i) return true;
+        var last = pts[thinLast]; if (Math.hypot(q[0]-last[0], q[1]-last[1]) < 16) return false;
+        thinLast = i; return true;
+      });
+      return thin.map(function (q, i) {
+        var r = matrixPoint(m, q[0], q[1]); if (map) r = map(r);
         return (i ? 'L' : 'M') + r[0].toFixed(1) + ' ' + r[1].toFixed(1);
       }).join(' ') + ' Z';
     }).join(' ');
+  }
+  /* LINES BEHIND CONTAINERS 2026-12-12 (B, with a screenshot of a
+     red line drawn across the inside of Show Your Appreciation:
+     "i need the connecting lines to go behind the containers
+     that aren't connected to the line"). One silhouette path per
+     container -- the chalk oval itself, the hand-box sides, or
+     The Work's eight individual prints, so a line may still show
+     in a genuine gap between prints but never across one -- and
+     one mask per line, holding every silhouette except its own
+     container's. The masks share the paths through <use>, so a
+     camera frame only rewrites twelve outlines, not 132 copies.
+     The header and the red case labels stay unmasked: every line
+     already stops on the header's own border, and masking a
+     label's rectangle would chop lines off in empty slate. */
+  function underDefs(prefix) {
+    var ids = items.slice(1).map(function (x) { return x.id; });
+    return '<defs>' + ids.map(function (id) {
+      return '<path id="' + prefix + '-shape-' + id + '"/>';
+    }).join('') + ids.map(function (id) {
+      return '<mask id="' + prefix + '-' + id + '" maskUnits="userSpaceOnUse">' +
+        '<rect fill="#fff"/>' + ids.filter(function (o) { return o !== id; })
+        .map(function (o) {
+          return '<use href="#' + prefix + '-shape-' + o + '" data-under="' + o +
+            '" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>';
+        }).join('') + '</mask>';
+    }).join('') + '</defs>';
+  }
+  /* Each mask covers only its own line, arrow and circle, never
+     the whole board or window: twelve full-screen masks would
+     make the camera drag. */
+  function fitUnderMask(svg, prefix, id, a, b, pad) {
+    var mask = svg.querySelector('#' + prefix + '-' + id); if (!mask) return;
+    var x = Math.min(a[0], b[0]) - pad, y = Math.min(a[1], b[1]) - pad;
+    var w = Math.abs(a[0] - b[0]) + pad * 2, h = Math.abs(a[1] - b[1]) + pad * 2;
+    mask.setAttribute('x', x); mask.setAttribute('y', y);
+    mask.setAttribute('width', w); mask.setAttribute('height', h);
+    var r = mask.querySelector('rect');
+    r.setAttribute('x', x); r.setAttribute('y', y);
+    r.setAttribute('width', w); r.setAttribute('height', h);
+  }
+  function updateUnderShapes(svg, prefix, map) {
+    items.slice(1).forEach(function (x) {
+      var q = svg.querySelector('#' + prefix + '-shape-' + x.id);
+      /* a phone zoom hides the other containers, but a hidden
+         sheet still answers a transform -- its ghost outline
+         would mask the one string that is showing */
+      var r = x.item.getBoundingClientRect();
+      if (q) q.setAttribute('d', r.width && r.height ? underCardD(x, map) : '');
+    });
   }
   function sideStrings() {
     /* never while a container is away full screen: the lines are
@@ -2008,10 +2079,10 @@
     if (!sideSvg) {
       sideSvg = document.createElementNS(NS, 'svg');
       sideSvg.id = 'ctSideStrings';
-      sideSvg.innerHTML = '<defs><mask id="ctUnderCard" maskUnits="userSpaceOnUse" x="0" y="0">' +
-        '<rect fill="#fff"/><path fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></mask></defs>';
+      sideSvg.innerHTML = underDefs('ctSideUnder');
       items.slice(1).forEach(function (x) {
         var g = document.createElementNS(NS, 'g'); g.dataset.string = x.id;
+        g.setAttribute('mask', 'url(#ctSideUnder-' + x.id + ')');
         [[5.2, 'rgba(196,52,42,.34)'], [3.1, 'rgba(224,74,58,.92)'],
          [1.2, 'rgba(255,150,128,.55)']].forEach(function (st, si) {
           var q = document.createElementNS(NS, 'path');
@@ -2046,18 +2117,16 @@
     sideSvg.style.clipPath = 'inset(' + Math.max(0, br.bottom) + 'px 0 0 0)';
     sideSvg.setAttribute('viewBox', '0 0 ' + innerWidth + ' ' + innerHeight);
     var focused = items[current] && items[current].id !== 'header' ? items[current] : null;
-    var f = focused ? focused.item.getBoundingClientRect() : null;
-    /* Other strings pass under the enlarged container, exactly as
-       the board strings do, instead of vanishing or crossing
-       writing. The mask is the container's actual chalk silhouette
-       (oval, hand box, or The Work's prints), so a line runs right
-       up to the border it meets -- the old four rectangles round a
-       bounding box chopped lines off in empty slate. */
-    var mask = sideSvg.querySelector('#ctUnderCard');
-    mask.setAttribute('width', innerWidth); mask.setAttribute('height', innerHeight);
-    var maskRect = mask.querySelector('rect');
-    maskRect.setAttribute('width', innerWidth); maskRect.setAttribute('height', innerHeight);
-    mask.querySelector('path').setAttribute('d', focused ? underCardD(focused) : '');
+    /* Every string passes behind every container it is not
+       connected to -- the enlarged one and the neighbours alike
+       (B's screenshot had a line across Show Your Appreciation
+       while Show History was zoomed). Each mask holds the other
+       containers' actual chalk silhouettes (oval, hand box, or
+       The Work's prints), so a line runs right up to the border
+       it meets -- rectangles round a bounding box chopped lines
+       off in empty slate. Rewritten every frame, so the camera,
+       a pan, a cycle and a resize all keep them behind. */
+    updateUnderShapes(sideSvg, 'ctSideUnder');
     sideSvg.dataset.under = focused ? focused.id : '';
     var hc = itemCenterScreen(items[0]);
     function rnd(k, n) { var v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }
@@ -2078,10 +2147,10 @@
         d += ' L ' + (hb[0] + (a[0] - hb[0]) * u + px * off) + ' ' + (hb[1] + (a[1] - hb[1]) * u + py * off);
       }
       d += ' L ' + a[0] + ' ' + a[1];
+      fitUnderMask(sideSvg, 'ctSideUnder', x.id, hb, a, 48);
       g.dataset.a = a.map(function (v) { return +v.toFixed(1); }).join(',');
       g.dataset.hb = hb.map(function (v) { return +v.toFixed(1); }).join(',');
-      if (isFocused) { g.dataset.focused = '1'; g.removeAttribute('mask'); }
-      else { delete g.dataset.focused; if (f) g.setAttribute('mask', 'url(#ctUnderCard)'); else g.removeAttribute('mask'); }
+      if (isFocused) g.dataset.focused = '1'; else delete g.dataset.focused;
       var ad = arrowD(hb, a, 22, k);
       g.querySelectorAll('path').forEach(function (q) {
         q.setAttribute('d', q.dataset.arrow ? ad : d);
