@@ -229,8 +229,16 @@
           var late = document.exitFullscreen();
           if (late && late.catch) late.catch(function () {});
         }
+      } else if (inv && inv.closing && document.fullscreenElement === invOverlay) {
+        /* native full screen landed after the exit was asked for */
+        var again = document.exitFullscreen && document.exitFullscreen();
+        if (again && again.catch) again.catch(function () {});
       } else if (inv && document.fullscreenElement === invOverlay) {
         inv.native = true; sizeInvestigate();
+      } else if (inv && inv.closing && !document.fullscreenElement) {
+        /* NOW the window is on its way back to its real size: only
+           here may the board be put back and its lines redrawn */
+        finishInvestigateClose();
       } else if (inv && inv.native && !document.fullscreenElement) {
         /* the browser's own Esc: put the container back exactly */
         closeInvestigate();
@@ -307,7 +315,7 @@
 
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a.homelink');
-      if (a && inv) { ev.preventDefault(); closeInvestigate(); overview(); }
+      if (a && inv) { ev.preventDefault(); closeInvestigate(overview); }
       else if (a && headSide) { ev.preventDefault(); overview(); }
     });
     // in-page links (nav tabs, facts pill, see last season) pick sheets
@@ -316,15 +324,15 @@
       if (!a || mode === 'overview') return;
       var id = a.getAttribute('href').slice(1);
       if (id === 'top') {
-        ev.preventDefault(); if (inv) closeInvestigate(); overview(); return;
+        ev.preventDefault(); if (inv) closeInvestigate(overview); else overview(); return;
       }
       var i = items.findIndex(function (x) { return x.id === id; });
       if (i >= 0) {
         ev.preventDefault();
         /* a board link read full screen still travels the board:
            put this container back first, then let the camera go */
-        if (inv) closeInvestigate();
-        zoom(i);
+        if (inv) closeInvestigate(function () { zoom(i); });
+        else zoom(i);
       }
     });
     stage.addEventListener('click', function (ev) {
@@ -340,7 +348,7 @@
       /* Full screen is a resize too. Never let it relayout the board
          underneath: refit the one container, and ignore the resize
          that simply returns the window to its old size on exit. */
-      if (inv) { sizeInvestigate(); return; }
+      if (inv) { if (!inv.closing) sizeInvestigate(); return; }
       if (invClosed && Date.now() - invClosed.at < 700 &&
           innerWidth === invClosed.w && innerHeight === invClosed.h) return;
       clearTimeout(rt);
@@ -1728,7 +1736,11 @@
     sceneRaf = requestAnimationFrame(frame);
   }
   function sideStrings() {
-    if (!headSide) return;
+    /* never while a container is away full screen: the lines are
+       screen-space, and one redraw at full-screen size leaves the
+       SVG viewBox wrong for the window it returns to (B's
+       screenshot: arrows floating clear of the header) */
+    if (!headSide || inv) return;
     var NS = 'http://www.w3.org/2000/svg';
     if (!sideSvg) {
       sideSvg = document.createElementNS(NS, 'svg');
@@ -1882,7 +1894,26 @@
       scrolls: scrolls, scrollX: scrollX, scrollY: scrollY,
       w: innerWidth, h: innerHeight, phone: phone,
       layoutW: layoutW,
-      cap: 99, native: false, closing: false };
+      cap: 99, native: false, closing: false, after: null,
+      /* the whole zoom scene, frozen. Full screen resizes the
+         window under the board; nothing underneath may be
+         relaid out, and the return is this scene verbatim */
+      scene: { cam: { x: cam.x, y: cam.y, s: cam.s },
+        overviewCam: { x: overviewCam.x, y: overviewCam.y, s: overviewCam.s },
+        overviewScroll: overviewScroll, overviewBarH: overviewBarH,
+        mode: mode, current: current, headSide: headSide,
+        headState: headState ? { cx: headState.cx, cy: headState.cy,
+          w: headState.w, rot: headState.rot } : null,
+        bodyClass: document.body.className,
+        stageStyle: stage.getAttribute('style'),
+        viewStyle: view.getAttribute('style'),
+        barStyle: bar.getAttribute('style'),
+        headParent: items[0].item.parentNode,
+        headNext: items[0].item.nextSibling,
+        headClass: items[0].item.className,
+        headStyle: items[0].item.getAttribute('style'),
+        headScaleStyle: items[0].scale.getAttribute('style'),
+        headTab: items[0].item.tabIndex } };
     invOverlay.hidden = false;
     document.body.classList.add('ct-investigating');
     invStage.appendChild(x.item);
@@ -1914,10 +1945,61 @@
       if (req && req.catch) req.catch(function () { sizeInvestigate(); });
     } catch (e) { sizeInvestigate(); }
   }
-  function closeInvestigate() {
-    if (!inv || inv.closing) return;
-    inv.closing = true;
-    var s = inv, x = s.x;
+  /* B's screenshot, 2026-12-12: "when I enlarge the glass and
+     return to the zoom page the lines arrows and the header is
+     all messed up". The old exit put the container back and
+     redrew the red lines WHILE STILL full screen, so the
+     screen-space SVG kept the full-screen viewBox; the resize
+     back to the real window was then deliberately ignored, and
+     every line and arrow rendered scaled and offset from the
+     header and cards. Exit is a sequence now: leave native full
+     screen FIRST (the slate overlay stays up, so no half-sized
+     board ever flashes), wait for the window to reach its old
+     size, restore the frozen zoom scene verbatim -- camera,
+     header state and place, stage/view/bar styles, classes,
+     scroll -- and only then redraw the lines at the size the
+     visitor is actually looking at. The browser's own Esc
+     arrives here already out of full screen and takes the same
+     settled path. If the window genuinely changed size while
+     away (a phone turned sideways), the board is relaid out and
+     the same container re-zoomed instead of forcing stale
+     geometry onto it. */
+  function closeInvestigate(after) {
+    if (!inv) { if (after) after(); return; }
+    if (inv.closing) { if (after) inv.after = after; return; }
+    inv.closing = true; inv.after = after || null;
+    if (document.fullscreenElement === invOverlay && document.exitFullscreen) {
+      var out;
+      try { out = document.exitFullscreen(); } catch (e) {}
+      if (out && out.catch) out.catch(function () { finishInvestigateClose(); });
+      /* fullscreenchange finishes the close; this only covers a
+         browser that drops full screen without telling us */
+      setTimeout(function () {
+        if (inv && inv.closing && !document.fullscreenElement)
+          finishInvestigateClose();
+      }, 1200);
+    } else finishInvestigateClose();
+  }
+  function finishInvestigateClose() {
+    if (!inv || !inv.closing || inv.finishing) return;
+    inv.finishing = true;
+    var s = inv, t0 = Date.now();
+    function frame(fn) { /* rAF, but never hostage to a throttled tab */
+      var done = false;
+      function go() { if (!done) { done = true; fn(); } }
+      requestAnimationFrame(go); setTimeout(go, 60);
+    }
+    (function settle() {
+      var back = innerWidth === s.w && innerHeight === s.h;
+      if (!back && Date.now() - t0 < 700) { frame(settle); return; }
+      /* two frames at the final size, so rects are the real ones */
+      frame(function () { frame(function () {
+        restoreInvestigate(s, innerWidth === s.w && innerHeight === s.h);
+      }); });
+    })();
+  }
+  function restoreInvestigate(s, sameSize) {
+    var x = s.x, sc = s.scene;
     /* reading done full screen carries back: keep the list scroll
        as it is now, not as it was when the container left */
     var scrolls = [];
@@ -1925,25 +2007,54 @@
       scrolls.push([n, n.scrollTop, n.scrollLeft]);
     });
     inv = null;
+    function style(node, v) {
+      if (v == null) node.removeAttribute('style'); else node.setAttribute('style', v);
+    }
     s.parent.insertBefore(x.item, s.next);
     x.item.className = s.itemClass;
-    if (s.itemStyle == null) x.item.removeAttribute('style');
-    else x.item.setAttribute('style', s.itemStyle);
-    if (s.scaleStyle == null) x.scale.removeAttribute('style');
-    else x.scale.setAttribute('style', s.scaleStyle);
+    style(x.item, s.itemStyle); style(x.scale, s.scaleStyle);
     x.item.tabIndex = s.tabIndex;
-    scrolls.forEach(function (q) { q[0].scrollTop = q[1]; q[0].scrollLeft = q[2]; });
-    document.body.classList.remove('ct-investigating');
+    if (!sameSize) {
+      document.body.classList.remove('ct-investigating');
+      invOverlay.hidden = true;
+      invClosed = { at: Date.now(), w: innerWidth, h: innerHeight };
+      var i = sc.mode === 'zoomed' ? sc.current : -1;
+      layout();
+      if (i >= 0) zoom(i, true);
+      scrolls.forEach(function (q) { q[0].scrollTop = q[1]; q[0].scrollLeft = q[2]; });
+      if (s.after) s.after();
+      return;
+    }
+    /* the frozen scene, verbatim */
+    cam = sc.cam; overviewCam = sc.overviewCam;
+    overviewScroll = sc.overviewScroll; overviewBarH = sc.overviewBarH;
+    mode = sc.mode; current = sc.current;
+    headSide = sc.headSide; headState = sc.headState;
+    document.body.className = sc.bodyClass;
+    style(stage, sc.stageStyle); style(view, sc.viewStyle); style(bar, sc.barStyle);
+    var head = items[0];
+    if (head !== x) {
+      sc.headParent.insertBefore(head.item, sc.headNext);
+      head.item.className = sc.headClass;
+      style(head.item, sc.headStyle); style(head.scale, sc.headScaleStyle);
+      head.item.tabIndex = sc.headTab;
+    }
+    items.forEach(function (y, i) {
+      y.item.classList.toggle('ct-on', mode === 'zoomed' && i === current);
+    });
     invOverlay.hidden = true;
     invClosed = { at: Date.now(), w: s.w, h: s.h };
     scrollTo({ left: s.scrollX, top: s.scrollY, behavior: 'instant' });
+    scrolls.forEach(function (q) { q[0].scrollTop = q[1]; q[0].scrollLeft = q[2]; });
     if (headSide) sideStrings();
+    sizeLookIcons();
+    /* one late redraw: a container can settle a few pixels after
+       it lands back (the donation card does on a phone), and the
+       lines must match the card that is actually there */
+    setTimeout(function () { if (!inv && headSide) sideStrings(); }, 90);
     var look = x.item.querySelector('.ct-look');
-    if (look) { try { look.focus({ preventScroll: true }); } catch (e) {} }
-    if (document.fullscreenElement === invOverlay && document.exitFullscreen) {
-      var out = document.exitFullscreen();
-      if (out && out.catch) out.catch(function () {});
-    }
+    if (look && !s.after) { try { look.focus({ preventScroll: true }); } catch (e) {} }
+    if (s.after) s.after();
   }
 
 
