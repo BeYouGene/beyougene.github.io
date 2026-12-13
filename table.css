@@ -1437,3 +1437,34 @@ body.ct-investigating{overflow:hidden!important}
   body.ct .ct-item[data-id=header] nav.main a{font-size:13.5px!important;padding:6px 7px 7px!important}
   body.ct .ct-item[data-id=header] .sub{font-size:10.5px!important}
 }
+
+/* COLLAPSIBLE LISTS ON A PHONE 2026-12-12 (B: "on mobile: make
+   the show history and awards containers collapsible"). Only the
+   phone overview ever shows the fold or hides the years: a zoom,
+   the glass and full screen always carry the whole container, and
+   PC and the Cutting Table have no fold button at all. Collapsed
+   keeps the container's own chalk box, EVIDENCE word, kicker,
+   title and counts, then one full-width crooked chalk target. */
+.ct-fold-btn{display:none}
+@media (max-width:640px){
+  body.ct-overview .ct-fold-btn{display:flex;align-items:center;
+   justify-content:center;width:100%;min-height:54px;margin:18px 0 2px;
+   padding:7px 16px 9px;background:rgba(24,31,29,.45);
+   color:var(--chalk2)!important;font-size:20px;line-height:1.2;
+   letter-spacing:.03em;-webkit-text-stroke:.7px currentColor;
+   border:3px solid color-mix(in srgb,var(--chalk) 82%,transparent);
+   border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+   box-shadow:inset 0 0 0 2px rgba(224,82,64,.28);
+   transform:rotate(-.5deg);cursor:pointer;pointer-events:auto}
+  body.ct-overview .ct-item[data-id=awards] .ct-fold-btn{
+   border-radius:15px 225px 15px 255px/255px 15px 225px 15px;
+   transform:rotate(.5deg)}
+  body.ct-overview .ct-fold-btn:focus-visible{
+   outline:3px dashed #e9c46f;outline-offset:5px}
+  /* the years are their own taps in the overview too, not a zoom */
+  body.ct-overview .ct-item[data-id=show-history] summary,
+  body.ct-overview .ct-item[data-id=awards] summary{pointer-events:auto}
+  body.ct-overview .ct-phone-collapsed section .sub ~ .sub,
+  body.ct-overview .ct-phone-collapsed .sh-scroll,
+  body.ct-overview .ct-phone-collapsed .sh-scrollhint{display:none!important}
+}

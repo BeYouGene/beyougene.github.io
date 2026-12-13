@@ -138,6 +138,145 @@
     return Math.max(-.5, Math.min(.5, x.rot * .18));
   }
 
+  /* COLLAPSIBLE LISTS ON A PHONE 2026-12-12 (B: "on mobile: make
+     the show history and awards containers collapsible"). Those
+     two readable, real-width lists were most of the phone board's
+     length, so on the phone overview each starts as its chalk box,
+     title, counts and one big hand-chalked tap target. Opening one
+     in place reveals the same folded years -- still in the page
+     scroll, never a box scrolling inside it -- and the containers
+     below travel with it. A hash, a header tag, a board link,
+     Prev/Next or any other zoom always opens the whole container
+     first, so the glass and full screen can only ever show it
+     whole. The button is only ever made on a phone and the class
+     only ever applies to the phone overview: PC and the Cutting
+     Table never see any of this. */
+  var PHONE_FOLDS = { 'show-history': 1, awards: 1 }, foldToken = 0;
+  function isPhoneFold(x) { return !!PHONE_FOLDS[x.id]; }
+  function syncPhoneFold(x) {
+    if (!isPhoneFold(x)) return;
+    x.item.classList.toggle('ct-phone-collapsed',
+      innerWidth <= 640 && mode === 'overview' && !x.phoneOpen);
+    if (x.foldBtn) {
+      x.foldBtn.textContent = x.phoneOpen ?
+        'Close the years \u25be' : 'Open the years \u25b8';
+      x.foldBtn.setAttribute('aria-expanded', x.phoneOpen ? 'true' : 'false');
+      x.foldBtn.setAttribute('aria-label',
+        (x.phoneOpen ? 'Close ' : 'Open ') + x.label);
+    }
+  }
+  function phoneOrder() {
+    var order = items.slice();
+    order.splice(1, 0, order.splice(order.findIndex(function (x) {
+      return x.id === 'work';
+    }), 1)[0]);
+    return order;
+  }
+  function positionPhone() {
+    var y = 106; /* room for ARTIST OF INTEREST above */
+    phoneOrder().forEach(function (x, i) {
+      var w = phoneSheetW(x);
+      var left = 32 + (i && i % 3 === 2 ? 5 : 0);
+      x.pos = { x: left, y: y, w: w, h: x.h, rot: phoneRot(x) };
+      x.item.style.left = left + 'px'; x.item.style.top = y + 'px';
+      x.item.style.width = w + 'px'; x.item.style.height = x.h + 'px';
+      x.item.style.transform = 'rotate(' + x.pos.rot + 'deg)';
+      x.scale.style.transform = 'none'; x.lookScale = 1;
+      y += x.h + 68;
+    });
+    stage.style.width = innerWidth + 'px';
+    stage.style.height = (y - 68 + 34) + 'px';
+  }
+  function settlePhoneFold(x) {
+    x.h = x.scale.offsetHeight;
+    drawHand(x, items.indexOf(x));
+    positionPhone(); sizeLookIcons(); drawString(); sizeMarks();
+  }
+  function clearFoldAnimation() {
+    foldToken++;
+    items.forEach(function (x) {
+      x.folding = false;
+      if (x.foldSection) {
+        x.foldSection.style.height = ''; x.foldSection.style.overflow = '';
+      }
+    });
+  }
+  function togglePhoneFold(x, open) {
+    if (innerWidth > 640 || mode !== 'overview' || x.folding ||
+        !!x.phoneOpen === !!open) return;
+    var section = x.foldSection; if (!section) return;
+    var startH = x.scale.offsetHeight;
+    var pad = startH - section.offsetHeight;
+    x.phoneOpen = open; syncPhoneFold(x);
+    var endH = x.scale.offsetHeight;
+    if (reduced() || startH === endH) { settlePhoneFold(x); return; }
+    /* The years stay on the slate while the box travels: clip the
+       section (never the sheet, whose case word sits outside it),
+       move every container below by the same chalk, and redraw
+       the hand box and red spine at the height being looked at. */
+    x.item.classList.remove('ct-phone-collapsed');
+    section.style.height = (startH - pad) + 'px';
+    section.style.overflow = 'hidden';
+    var order = phoneOrder(), at = order.indexOf(x);
+    var tops = order.map(function (y) { return y.pos.y; });
+    var stageH = parseFloat(stage.style.height) || stage.offsetHeight;
+    var delta = endH - startH, token = ++foldToken, t0 = performance.now();
+    x.folding = true;
+    (function frame(t) {
+      if (token !== foldToken) return;
+      var p = Math.min(1, (t - t0) / 420);
+      p = 1 - Math.pow(1 - p, 3);
+      var h = startH + delta * p;
+      section.style.height = (h - pad) + 'px';
+      x.h = h; x.pos.h = h; x.item.style.height = h + 'px';
+      order.forEach(function (y, i) {
+        if (i <= at) return;
+        y.pos.y = tops[i] + delta * p;
+        y.item.style.top = y.pos.y + 'px';
+      });
+      stage.style.height = (stageH + delta * p) + 'px';
+      drawHand(x, items.indexOf(x)); drawString();
+      if (p < 1) { requestAnimationFrame(frame); return; }
+      x.folding = false;
+      section.style.height = ''; section.style.overflow = '';
+      syncPhoneFold(x); settlePhoneFold(x);
+    })(t0);
+  }
+  function ensurePhoneFold(x) {
+    if (!isPhoneFold(x)) return;
+    if (!x.foldBtn) {
+      var section = x.scale.querySelector('section');
+      var counts = section && section.querySelector('.sub');
+      if (!section || !counts) return;
+      x.foldSection = section;
+      var btn = el('button', 'ct-fold-btn');
+      btn.type = 'button';
+      counts.after(btn); x.foldBtn = btn;
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        togglePhoneFold(x, !x.phoneOpen);
+      });
+      /* a year opening grows the real container, so its chalk box
+         and everything below it have to travel too -- in the
+         overview, in a zoom and full screen alike */
+      section.querySelectorAll('details').forEach(function (d) {
+        d.addEventListener('toggle', function () {
+          requestAnimationFrame(function () {
+            if (innerWidth > 640) return;
+            if (inv && inv.x === x) {
+              drawHand(x, items.indexOf(x)); sizeInvestigate();
+            } else if (mode === 'overview' && !x.folding) {
+              settlePhoneFold(x);
+            } else if (mode === 'zoomed' && items[current] === x) {
+              drawHand(x, items.indexOf(x)); sideStrings();
+            }
+          });
+        });
+      });
+    }
+    syncPhoneFold(x);
+  }
+
   /* The brass glass is a corner control, not writing on the board,
      so it does not shrink to a stamp on the opening or balloon in
      a camera zoom. Each sheet has its own board scale; this keeps
@@ -333,6 +472,17 @@
         if (innerWidth <= 640 && mode === 'overview' &&
             ev.target.closest && ev.target.closest('nav.main a')) return;
         var i = +item.dataset.i;
+        /* phone lists: the fold button and the years are their own
+           taps, and a tap anywhere on a collapsed box opens it in
+           place instead of zooming a title */
+        if (innerWidth <= 640 && mode === 'overview' && isPhoneFold(items[i])) {
+          if (ev.target.closest &&
+              ev.target.closest('.ct-fold-btn, summary')) return;
+          if (!items[i].phoneOpen) {
+            ev.preventDefault(); ev.stopPropagation();
+            togglePhoneFold(items[i], true); return;
+          }
+        }
         if (mode === 'overview') {
           ev.preventDefault(); ev.stopPropagation(); zoom(i);
         } else if (document.body.classList.contains('ct-camera') && i !== current) {
@@ -347,7 +497,11 @@
         if (ev.target !== item || drawMode) return;
         if ((ev.key === 'Enter' || ev.key === ' ') &&
             (mode === 'overview' || document.body.classList.contains('ct-camera'))) {
-          ev.preventDefault(); zoom(+item.dataset.i);
+          ev.preventDefault();
+          var x = items[+item.dataset.i];
+          if (innerWidth <= 640 && mode === 'overview' &&
+              isPhoneFold(x) && !x.phoneOpen) togglePhoneFold(x, true);
+          else zoom(+item.dataset.i);
         }
       });
     });
@@ -647,6 +801,8 @@
   function measure() {
     var phone = innerWidth <= 640;
     items.forEach(function (x, xi) {
+      if (phone) ensurePhoneFold(x);
+      else x.item.classList.remove('ct-phone-collapsed');
       var w = phone ? phoneSheetW(x) : x.bw0;
       x.scale.style.width = w + 'px';
       x.scale.style.transform = 'none';
@@ -728,7 +884,7 @@
   };
 
   function layout() {
-    clearTimeout(camTimer);
+    clearTimeout(camTimer); clearFoldAnimation();
     mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
     document.body.classList.add('ct-overview');
     document.body.classList.remove('ct-zoomed', 'ct-camera');
@@ -773,24 +929,7 @@
        at real reading width down one tall slate, a margin kept
        at the left for the red spine back to the header. Tapping
        a container still focuses it alone with its glass. */
-    var bx = 32, by = 106; /* room for ARTIST OF INTEREST above */
-    var order = items.slice();
-    order.splice(1, 0, order.splice(order.findIndex(function (x) {
-      return x.id === 'work';
-    }), 1)[0]);
-    var y = by;
-    order.forEach(function (x, i) {
-      var w = phoneSheetW(x);
-      var left = bx + (i && i % 3 === 2 ? 5 : 0);
-      x.pos = { x: left, y: y, w: w, h: x.h, rot: phoneRot(x) };
-      x.item.style.left = left + 'px'; x.item.style.top = y + 'px';
-      x.item.style.width = w + 'px'; x.item.style.height = x.h + 'px';
-      x.item.style.transform = 'rotate(' + x.pos.rot + 'deg)';
-      x.scale.style.transform = 'none'; x.lookScale = 1;
-      y += x.h + 68;
-    });
-    stage.style.width = tw + 'px';
-    stage.style.height = (y - 68 + 34) + 'px';
+    positionPhone();
     sizeLookIcons(); capturePhotos();
     /* Draw now, not only in a deferred frame: a hash link zooms
          in the same turn, and that frame used to find mode='zoomed'
@@ -1405,6 +1544,8 @@
     if (x.id === 'header') restoreHeader();
     drawMode = false; document.body.classList.remove('ct-drawing');
     mode = 'zoomed'; current = i;
+    clearFoldAnimation();
+    if (isPhoneFold(x)) { x.phoneOpen = true; syncPhoneFold(x); }
     document.body.classList.remove('ct-overview');
     document.body.classList.add('ct-zoomed');
     items.forEach(function (y) { y.item.classList.toggle('ct-on', y === x); y.item.style.display = ''; });
@@ -1999,6 +2140,7 @@
     if (inv || !x || drawMode || !invOverlay) return;
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
     var phone = innerWidth <= 640, scrolls = [];
+    if (phone && isPhoneFold(x)) { x.phoneOpen = true; syncPhoneFold(x); }
     var layoutW = phone ? x.scale.offsetWidth : x.bw0;
     if (!layoutW) return; /* a hidden phone card has no layout to show */
     x.item.querySelectorAll('.sh-scroll').forEach(function (n) {
