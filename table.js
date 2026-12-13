@@ -903,6 +903,41 @@
     'footer':        [150,1292, 340, -1.0]
   };
 
+  /* ADJUST TO THE DISPLAY 2026-12-12 (B: "is there a reason why
+     the with of the website is small?" -- "yes, adjust it to the
+     display being used to view the site"). The ring above is
+     almost square, so a wide, short screen fitted it by height
+     and left empty slate at both sides. Three hand-placed rings
+     now, same containers at the same sizes and tilts, same order
+     round the header, the header at the exact centre of each:
+     the square original, a middle ring, and a wide ring that
+     spreads the columns out and flattens the top and bottom
+     rows. The display picks whichever ring opens BIGGEST in the
+     slate below the bar -- never a stretch (cards, photos and
+     writing keep their shape), never a crop, never a scroll.
+     Every card stays in its own direction from the header with
+     empty slate on its red line, because the zoom solver lands
+     the oval on that line and demands the two nearest neighbours'
+     beginnings; the wide ring was checked card by card for that,
+     not just for the opening. A straight interpolation between
+     rings was tried first and overlapped cards midway, so the
+     rings are hand-placed and the choice is by fitted size. */
+  var RINGS = [
+    { w: 1600, h: 1460, at: null }, /* RING itself */
+    { w: 2050, h: 1320, at: {
+      'header':[765,536], 'lead':[370,65], 'work':[820,26],
+      'schedule':[1360,50], 'notes':[95,300], 'about':[1680,345],
+      'recent-awards':[55,525], 'track':[1640,740], 'contact':[70,860],
+      'donate':[820,985], 'show-history':[1190,945],
+      'awards':[1690,985], 'footer':[430,1180] } },
+    { w: 2360, h: 1180, at: {
+      'header':[920,466], 'lead':[610,32], 'work':[1260,30],
+      'schedule':[1740,40], 'notes':[160,95], 'about':[2080,110],
+      'recent-awards':[50,320], 'track':[2040,520], 'contact':[65,660],
+      'donate':[1150,840], 'show-history':[1560,770],
+      'awards':[2050,750], 'footer':[510,1015] } }
+  ];
+
   function layout() {
     layoutW = innerWidth; layoutH = innerHeight;
     clearHover();
@@ -927,12 +962,19 @@
          The camera then moves in from this fitted overview. */
       /* no 320 floor: at real 175% the view can be shorter,
          and a floored stage simply clipped the board's foot */
-      tw = Math.min(tw, Math.max(120, innerHeight - bar.offsetHeight - 2) * 1600 / 1460);
-      var k = tw / 1600;
-      stage.style.width = tw + 'px'; stage.style.height = (1460 * k) + 'px';
+      var availH = Math.max(120, innerHeight - bar.offsetHeight - 2);
+      var ring = RINGS[0], k = 0;
+      RINGS.forEach(function (q) {
+        var s2 = Math.min(tw / q.w, availH / q.h);
+        if (s2 > k) { k = s2; ring = q; }
+      });
+      tw = ring.w * k;
+      stage.style.width = tw + 'px'; stage.style.height = (ring.h * k) + 'px';
+      stage.dataset.ring = ring.w + 'x' + ring.h;
       items.forEach(function (x) {
-        var r = RING[x.id], w = r[2] * k, sc = w / x.bw0;
-        x.pos = { x: r[0] * k, y: r[1] * k, w: w, h: x.h * sc, rot: r[3] };
+        var r = RING[x.id], at = ring.at ? ring.at[x.id] : r;
+        var w = r[2] * k, sc = w / x.bw0;
+        x.pos = { x: at[0] * k, y: at[1] * k, w: w, h: x.h * sc, rot: r[3] };
         x.rot = r[3];
         x.item.style.left = x.pos.x + 'px'; x.item.style.top = x.pos.y + 'px';
         x.item.style.width = w + 'px'; x.item.style.height = x.pos.h + 'px';
