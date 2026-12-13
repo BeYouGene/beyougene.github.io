@@ -1233,6 +1233,11 @@ body.ct .ct-look-glass{display:block;width:100%;height:100%;max-width:none;
 body.ct .ct-look:hover .ct-look-glass,
 body.ct .ct-look:focus-visible .ct-look-glass{transform:scale(1.09) rotate(-3deg)}
 body.ct .ct-look:focus-visible{outline:3px dashed #e9c46f;outline-offset:3px}
+/* B: "no glass when in this view" -- the main/opening chalkboard
+   carries no magnifying glasses at all. A PC camera zoom keeps the
+   overview layout class, so exclude the camera/zoomed states here;
+   in those, only the focused container keeps its glass. */
+body.ct-overview:not(.ct-camera):not(.ct-zoomed) .ct-look{display:none}
 body.ct-camera .ct-item:not(.ct-on) .ct-look,
 body.ct-zoomed .ct-item:not(.ct-on) .ct-look{display:none}
 @media (prefers-reduced-motion:reduce){
