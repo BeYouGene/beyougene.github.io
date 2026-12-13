@@ -6,8 +6,16 @@
   var q = new URLSearchParams(location.search);
   /* Crossing phone / 641-980 straight / desktop board reloads into
      that layout instead of stranding the old one at a new width.
-     Explicit Cutting Table (?straight) stays put. */
-  function widthCat(){ return innerWidth<=640?'p':innerWidth<=980?'m':'d'; }
+     Explicit Cutting Table (?straight) stays put.
+     2026-12-13, B's phone and foldable: width alone called a
+     landscape phone and an unfolded fold a narrow PC window and
+     dropped both on the Cutting Table. A coarse (touch) pointer
+     up to 980 is the readable phone board, either way round; only
+     a narrow mouse window in 641-980 reads straight. Rotation and
+     unfolding stay in the phone category and simply relayout. */
+  function coarse(){ return matchMedia('(pointer:coarse)').matches; }
+  function isPhone(){ return innerWidth<=640 || (innerWidth<=980 && coarse()); }
+  function widthCat(){ return isPhone()?'p':innerWidth<=980?'m':'d'; }
   var widthCat0 = widthCat();
   if (!q.has('straight')) addEventListener('resize', function(){
     if (widthCat() !== widthCat0) { widthCat0 = widthCat(); location.reload(); }
@@ -27,7 +35,7 @@
       a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
     });
   }
-  if (q.has('straight') || (innerWidth > 640 && innerWidth <= 980)) { /* IMPROVED: no tiny board 641-980 */
+  if (q.has('straight') || (!isPhone() && innerWidth <= 980)) { /* no tiny board in a narrow mouse window; touch keeps the board */
     keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
@@ -38,7 +46,7 @@
       'padding:3px 14px 5px;text-decoration:none;transform:rotate(-1.6deg);' +
       'box-shadow:3px 4px 8px rgba(0,0,0,.65);-webkit-text-stroke:.7px currentColor';
     a.className = 'ctViewBtn';
-    if (innerWidth>640 && innerWidth<=980 && !q.has('straight')) a.style.display='none'; /* no board at this width */
+    if (!isPhone() && innerWidth<=980 && !q.has('straight')) a.style.display='none'; /* no board at this mouse width */
     /* Phone: the way back is one more tag in the nav's own row
        (style.css), never a fixed tag parked over Schedule. A PC
        keeps the fixed corner tag exactly as it was. */
@@ -128,7 +136,7 @@
     if (text) e.textContent = text;
     return e;
   }
-  function base() { return Math.min(976, innerWidth - (innerWidth <= 640 ? 28 : 64)); }
+  function base() { return Math.min(976, innerWidth - (isPhone() ? 28 : 64)); }
   /* PHONE AT REAL WIDTH 2026-12-12 (B approved fixing the phone
      problems). A phone sheet is laid out at the width it is read
      at, never a desktop sheet scaled to half size -- that scale
@@ -139,7 +147,10 @@
   var PHONE_W = { lead: .98, notes: .97, track: .98,
     'recent-awards': .97, donate: .97 };
   function phoneSheetW(x) {
-    return Math.round((innerWidth - 42) * (PHONE_W[x.id] || 1));
+    var w = Math.round((innerWidth - 42) * (PHONE_W[x.id] || 1));
+    /* an unfolded fold is wide enough to stretch the header oval
+       into a racetrack; it keeps a header's proportions instead */
+    return x.id === 'header' ? Math.min(w, 640) : w;
   }
   function phoneRot(x) {
     /* a tall readable card at the board's 3 degrees would swing
@@ -165,7 +176,7 @@
   function syncPhoneFold(x) {
     if (!isPhoneFold(x)) return;
     x.item.classList.toggle('ct-phone-collapsed',
-      innerWidth <= 640 && mode === 'overview' && !x.phoneOpen);
+      isPhone() && mode === 'overview' && !x.phoneOpen);
     if (x.foldBtn) {
       x.foldBtn.textContent = x.phoneOpen ?
         'Close the years \u25be' : 'Open the years \u25b8';
@@ -185,7 +196,7 @@
     var y = 106; /* room for ARTIST OF INTEREST above */
     phoneOrder().forEach(function (x, i) {
       var w = phoneSheetW(x);
-      var left = 32 + (i && i % 3 === 2 ? 5 : 0);
+      var left = x.id === 'header' ? Math.max(32, Math.round((innerWidth - w) / 2)) : 32 + (i && i % 3 === 2 ? 5 : 0);
       x.pos = { x: left, y: y, w: w, h: x.h, rot: phoneRot(x) };
       x.item.style.left = left + 'px'; x.item.style.top = y + 'px';
       x.item.style.width = w + 'px'; x.item.style.height = x.h + 'px';
@@ -211,7 +222,7 @@
     });
   }
   function togglePhoneFold(x, open) {
-    if (innerWidth > 640 || mode !== 'overview' || x.folding ||
+    if (!isPhone() || mode !== 'overview' || x.folding ||
         !!x.phoneOpen === !!open) return;
     var section = x.foldSection; if (!section) return;
     var startH = x.scale.offsetHeight;
@@ -271,7 +282,7 @@
       section.querySelectorAll('details').forEach(function (d) {
         d.addEventListener('toggle', function () {
           requestAnimationFrame(function () {
-            if (innerWidth > 640) return;
+            if (!isPhone()) return;
             if (inv && inv.x === x) {
               drawHand(x, items.indexOf(x)); sizeInvestigate();
             } else if (mode === 'overview' && !x.folding) {
@@ -296,7 +307,7 @@
   function sizeLookIcons() {
     items.forEach(function (x) {
       if (!x.look) return;
-      var phone = innerWidth <= 640;
+      var phone = isPhone();
       var desired = phone ? (mode === 'zoomed' ? 44 : 34)
         : Math.min(50, 28 * Math.pow(Math.max(1, cam.s), .65));
       var effective = (x.lookScale || 1) * (phone ? 1 : cam.s);
@@ -484,7 +495,7 @@
         /* phone lists: the fold button and the years are their own
            taps, and a tap anywhere on a collapsed box opens it in
            place instead of zooming a title */
-        if (innerWidth <= 640 && mode === 'overview' && isPhoneFold(items[i])) {
+        if (isPhone() && mode === 'overview' && isPhoneFold(items[i])) {
           if (ev.target.closest &&
               ev.target.closest('.ct-fold-btn, summary')) return;
           if (!items[i].phoneOpen) {
@@ -508,7 +519,7 @@
             (mode === 'overview' || document.body.classList.contains('ct-camera'))) {
           ev.preventDefault();
           var x = items[+item.dataset.i];
-          if (innerWidth <= 640 && mode === 'overview' &&
+          if (isPhone() && mode === 'overview' &&
               isPhoneFold(x) && !x.phoneOpen) togglePhoneFold(x, true);
           else zoom(+item.dataset.i);
         }
@@ -572,11 +583,11 @@
        geometry solved for the window actually on screen. PC
        only: a phone's visual viewport moves with its URL bar. */
     if (window.visualViewport) visualViewport.addEventListener('resize', function () {
-      if (innerWidth > 640) onViewportChange();
+      if (!isPhone()) onViewportChange();
     });
     (function watchDpr() {
       var q = matchMedia('(resolution: ' + (devicePixelRatio || 1) + 'dppx)');
-      var f = function () { watchDpr(); if (innerWidth > 640) onViewportChange(); };
+      var f = function () { watchDpr(); if (!isPhone()) onViewportChange(); };
       if (q.addEventListener) q.addEventListener('change', f, { once: true });
       else if (q.addListener) q.addListener(f);
     })();
@@ -603,7 +614,7 @@
        draws the same ovals squarer (still one wobbly pass, no
        scallops) and keeps box overshoots on the slate. PC drawing
        is byte-for-byte the old path. */
-    var phoneHand = innerWidth <= 640;
+    var phoneHand = isPhone();
     var cs = getComputedStyle(x.item);
     var chalk = (cs.getPropertyValue('--chalk') || '#e6d9bd').trim();
     var chalk2 = (cs.getPropertyValue('--chalk2') || '#dbc06d').trim();
@@ -827,7 +838,7 @@
   }
 
   function measure() {
-    var phone = innerWidth <= 640;
+    var phone = isPhone();
     items.forEach(function (x, xi) {
       if (phone) ensurePhoneFold(x);
       else x.item.classList.remove('ct-phone-collapsed');
@@ -1136,7 +1147,7 @@
     restoreHeader();
     drawBar();
     var b = measure();
-    var phone = innerWidth <= 640;
+    var phone = isPhone();
     var tw = innerWidth; /* no frame: slate edge to edge */
     if (!phone) {
       /* B: "it will open the entire board but the header is the
@@ -1394,7 +1405,7 @@
     if(!stringInv)return;
     function boardPoint(q){return matrixPoint(stringInv,q[0],q[1]);}
     function screenPoint(q){return matrixPoint(stringCtm,q[0],q[1]);}
-    if(innerWidth>640){
+    if(!isPhone()){
       /* radial ring from B's reference picture. Both ends come from
          the actual hand-chalk paths (or a photo print), never from
          an invisible rectangle around a rotated oval. */
@@ -1447,7 +1458,7 @@
      separately for the desktop ring and phone column, so a resize
      redraws them in the right places. Eraser strokes are stored
      too, so erased chalk stays erased. */
-  function marksLayout() { return innerWidth <= 640 ? 'phone' : 'desktop'; }
+  function marksLayout() { return isPhone() ? 'phone' : 'desktop'; }
   function saveMarks() {
     try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (e) {}
   }
@@ -1511,7 +1522,7 @@
     var dpr = Math.min(2, devicePixelRatio || 1);
     /* the readable phone board is tall; keep its chalk canvas
        inside phone canvas limits instead of losing it whole */
-    if (innerWidth <= 640)
+    if (isPhone())
       dpr = Math.min(dpr, Math.sqrt(12000000 /
         Math.max(1, stage.offsetWidth * stage.offsetHeight)));
     marksCanvas.width = Math.round(stage.offsetWidth * dpr);
@@ -1529,7 +1540,7 @@
     drawBar();
     /* draw controls make the bar taller: refit the whole board
        under it on a PC (marks are normalized, so they stay put) */
-    if (innerWidth > 640) layout();
+    if (!isPhone()) layout();
     else if (drawMode) sizeMarks();
   }
   function setupMarks() {
@@ -1740,7 +1751,7 @@
      were; the reaction is cleared before any zoom, layout or draw. */
   var hot = null, hotLineEls = [];
   function hoverOK() {
-    return innerWidth > 640 && mode === 'overview' && !drawMode && !inv &&
+    return !isPhone() && mode === 'overview' && !drawMode && !inv &&
       !isCamera() && matchMedia('(hover:hover) and (pointer:fine)').matches;
   }
   function clearHover() {
@@ -1862,14 +1873,15 @@
       (from.top - to.top) + 'px) scale(' + k + ')';
     x.item.getBoundingClientRect(); // settle
     x.item.style.transition = 'transform .55s cubic-bezier(.22,.9,.3,1)';
-    x.item.style.transform = mode === 'overview' ? 'rotate(' + x.rot + 'deg)' : 'none';
+    x.item.style.transform = mode === 'overview' ?
+      'rotate(' + (x.pos ? x.pos.rot : x.rot) + 'deg)' : 'none';
     setTimeout(function () { x.item.style.transition = ''; }, 600);
   }
 
   function zoom(i, instant) {
     var x = items[i]; if (!x) return; dismissHint();
     clearHover();
-    if (innerWidth > 640) {
+    if (!isPhone()) {
       /* never solve a zoom from a stale window: if browser zoom
          changed the CSS viewport and no resize has relaid the
          board yet, do it now, before the camera is measured */
@@ -1895,7 +1907,7 @@
          side in its column is above the card, so the same smaller
          oval sits in the scroll there, strung to the card and
          never covering its writing. */
-      var head = items[0], hw = innerWidth - 28;
+      var head = items[0], hw = Math.min(innerWidth - 28, 640);
       headSide = true; document.body.classList.add('ct-head-side');
       head.item.classList.remove('ct-head-side'); head.item.classList.add('ct-head-flow');
       head.item.tabIndex = -1;
@@ -2288,7 +2300,7 @@
        so they are unchanged. A user pan is not clamped -- the
        oval still rides the board they are dragging. */
     function inBounds(h) {
-      if (!h || innerWidth <= 640) return h;
+      if (!h || isPhone()) return h;
       var head = items[0], hh = h.w * head.h / head.bw0;
       var a = Math.abs(h.rot || 0) * Math.PI / 180;
       var bw = h.w * Math.cos(a) + hh * Math.sin(a);
@@ -2588,7 +2600,7 @@
   function openInvestigate(x) {
     if (inv || !x || drawMode || !invOverlay) return;
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
-    var phone = innerWidth <= 640, scrolls = [];
+    var phone = isPhone(), scrolls = [];
     if (phone && isPhoneFold(x)) { x.phoneOpen = true; syncPhoneFold(x); }
     var layoutW = phone ? x.scale.offsetWidth : x.bw0;
     if (!layoutW) return; /* a hidden phone card has no layout to show */
@@ -2771,7 +2783,7 @@
     bar.innerHTML = '';
     /* phone tags say it shorter so the solid bar stays one row of
        full-size targets; PC wording is B's, unchanged */
-    var phone = innerWidth <= 640;
+    var phone = isPhone();
     var straight = el('a', 'ctBtn ctAlt', phone ? 'Cutting table' : 'Cutting table view'); /* B final: Chalkboard / Cutting Table */
     straight.href = location.pathname + '?straight';
     if (mode === 'overview' && drawMode) {
@@ -2852,7 +2864,7 @@
       /* PC layout() already fits the entire board below the bar,
          header at its center; just start at the top. Hash links
          above win, phone keeps its header-first column. */
-      if (innerWidth > 640 && !userMoved && !id) scrollTo({ top: 0, behavior: 'instant' });
+      if (!isPhone() && !userMoved && !id) scrollTo({ top: 0, behavior: 'instant' });
     }
     clearTimeout(window.__ctGate);
     document.documentElement.classList.remove('ct-loading');
