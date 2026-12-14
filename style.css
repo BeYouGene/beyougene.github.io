@@ -1,7 +1,15 @@
 /* BeYouGene — weathered charcoal on a black cutting mat (sample 15, approved 2026-12-10)
    Hand-maintained: edit this file and the HTML directly.
    Coming Soon is self-hosted; license in assets/coming-soon-LICENSE.txt */
-@font-face{font-family:'Coming Soon';src:url(assets/B-Eugene-Hand.woff2) format('woff2');font-display:swap;size-adjust:112%}
+/* B, 2026-12-14: "I just need the ( ) symbols replaced" with
+   something similar and more legible -- his own ( read as a c and
+   his ) sat well under his capitals. Only U+0028/U+0029 change,
+   everywhere on the site: the self-hosted Coming Soon hand
+   (Apache 2.0, license beside it in assets/) supplies those two
+   symbols, sized so they stand just over B's capitals; every
+   other glyph is still B-Eugene-Hand, file untouched. */
+@font-face{font-family:'Coming Soon';src:url(assets/B-Eugene-Hand.woff2) format('woff2');font-display:swap;size-adjust:112%;unicode-range:U+0000-0027,U+002A-10FFFF}
+@font-face{font-family:'Coming Soon';src:url(assets/coming-soon.woff2) format('woff2');font-display:swap;size-adjust:104%;unicode-range:U+0028-0029}
 *{box-sizing:border-box}
 html{background:#957b5b;scroll-behavior:smooth}
 img{max-width:100%}

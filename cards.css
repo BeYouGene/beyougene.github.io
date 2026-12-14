@@ -2636,3 +2636,64 @@ html.ct-table #ct-head nav.main{margin-top:18px!important;gap:11px;
  justify-content:center}
 html.ct-table #ct-head nav.main a{font-size:33px!important;
  padding:5px 17px 8px!important}
+
+/* B, 2026-12-14: "need all the links to light up when cursor
+   hovers over the links" and "have all the cards move and get
+   brighter when a cursor hovers over it" -- desktop table, a real
+   mouse only, so touch never gets a sticky hover and the phone
+   column and the Evidence Board (neither is ct-table) never see
+   it. The lift is the separate translate property, never
+   transform: every card keeps its own crooked angle, its left/top
+   on the table never change, so nothing in the layout jumps and
+   dragging, the lock, zoom and full screen work exactly as
+   before. Knife in hand the paper holds still, so the line you
+   draw is the line that cuts; full screen the card is being read,
+   not picked off the table. Locked paper still lifts to the
+   cursor -- looks only, it cannot be moved. */
+@media (hover:hover) and (pointer:fine){
+ html.ct-table main>section,html.ct-table main>.ct-piece{
+  transition:translate .18s ease,filter .18s ease}
+ html.ct-table main>.ct-piece{
+  filter:brightness(1) saturate(1)
+   drop-shadow(3px 5px 4px rgba(28,18,8,.55))
+   drop-shadow(12px 20px 18px rgba(28,18,8,.42))}
+ /* picked a little way up off the mat: in the whole-table view
+    the table is scaled well down, so the lift is table-sized to
+    read on screen; zoomed in, a smaller lift is plenty. The
+    drop shadow follows the paper's own shape, circles, ovals
+    and cut edges included, and the hovered card comes to the
+    top of the paper (the knife, at 60, stays over it). */
+ html.ct-table:not(.ct-knife):not(.ct-full) main>section:hover{
+  translate:0 -26px;z-index:55!important;
+  filter:brightness(1.13) saturate(1.09)
+   drop-shadow(10px 24px 17px rgba(28,18,8,.46))}
+ html.ct-table:not(.ct-knife):not(.ct-full) main>.ct-piece:hover{
+  translate:0 -26px;z-index:55!important;
+  filter:brightness(1.13) saturate(1.09)
+   drop-shadow(6px 12px 7px rgba(28,18,8,.48))
+   drop-shadow(24px 40px 30px rgba(28,18,8,.44))}
+ html.ct-table.ct-zoomed:not(.ct-knife):not(.ct-full) main>section:hover,
+ html.ct-table.ct-zoomed:not(.ct-knife):not(.ct-full) main>.ct-piece:hover{
+  translate:0 -10px}
+ /* all seven header tags light up, plainly: the charcoal scrap
+    goes lit gold with dark writing and a glow round it, and the
+    worn-ink filter comes off so the glow is not clipped to the
+    tag. Keyboard focus gets the same light. */
+ html.ct-table #ct-head nav.main a{
+  transition:background-color .15s ease,color .15s ease,
+   border-color .15s ease,box-shadow .15s ease,translate .15s ease}
+ html.ct-table #ct-head nav.main a:hover,
+ html.ct-table #ct-head nav.main a:focus-visible{
+  background-color:#ffd36b!important;background-image:none!important;
+  color:#2b1708!important;border-color:#fff0bd!important;
+  filter:none;text-shadow:none;translate:0 -6px;
+  box-shadow:0 0 0 3px rgba(255,211,107,.95),
+   0 0 30px 10px rgba(255,190,64,.9),
+   5px 9px 12px rgba(20,12,4,.55)}
+}
+@media (prefers-reduced-motion:reduce){
+ html.ct-table main>section,html.ct-table main>.ct-piece,
+ html.ct-table #ct-head nav.main a{transition:none}
+ html.ct-table main>section:hover,html.ct-table main>.ct-piece:hover,
+ html.ct-table #ct-head nav.main a:hover{translate:none}
+}
