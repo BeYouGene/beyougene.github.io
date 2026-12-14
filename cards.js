@@ -527,7 +527,9 @@
      picked up or cut with, but a tap still zooms and the years,
      form, links and full screen all still work. The lock itself is
      remembered beside the visitor's arrangement, on every display
-     shape; put 'em back restores the table and unlocks it. */
+     shape. It stays locked until unlocked (B, 2026-12-14) --
+     only the unlock button unlocks it; put 'em back restores the
+     default table and leaves the lock exactly as it was. */
   var LOCK_KEY='bygCuttingTableV8-locked', locked=false;
   try{locked=localStorage.getItem(LOCK_KEY)==='1'}catch(e){}
   var lockBtn=document.createElement('button'); lockBtn.type='button';
@@ -1195,8 +1197,14 @@
 
   reset.addEventListener('click',function(){
     try{localStorage.removeItem(key())}catch(e){}
-    /* put 'em back means the default table, free to rearrange */
-    setKnife(false); setLocked(false); layout(); /* whole cards again, whole table */
+    /* put 'em back means the default table -- never an unlock (B,
+       2026-12-14: "the lock should work even when you press the
+       put em all back" / "it should stay locked until unlocked").
+       Locked stays locked on the default arrangement, reload
+       included (the lock key is untouched, the arrangement key
+       is gone); unlocked stays unlocked. Only the padlock changes
+       the lock. */
+    setKnife(false); layout(); paintLock(); /* whole cards again, whole table */
   });
 
   var rt;
