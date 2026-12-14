@@ -1698,3 +1698,10 @@ body.ct-drawing #ctCardMarks{pointer-events:auto;touch-action:none}
    can stay by its own container instead of trading spots */
 .ct-map-label.stacked .ct-map-name{font-size:15px}
 .ct-map-label.stacked .ct-map-sub{font-size:12px;height:14px}
+
+/* 2026-12-14 balanced rings: the compact middle/wide boards hold
+   less slate over the oval, so ARTIST OF INTEREST sits a little
+   closer there -- clear of The Work's prints, still well above
+   the red loops. The square original keeps its farther spot. */
+#ctStage[data-ring="2360x1180"] .ct-item[data-id=header] .ct-case{top:-158px}
+#ctStage[data-ring="2000x1300"] .ct-item[data-id=header] .ct-case{top:-200px}

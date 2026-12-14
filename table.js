@@ -959,18 +959,27 @@
      rings are hand-placed and the choice is by fitted size. */
   var RINGS = [
     { w: 1600, h: 1460, at: null }, /* RING itself */
-    { w: 2050, h: 1320, at: {
-      'header':[765,536], 'lead':[370,65], 'work':[820,26],
-      'schedule':[1360,50], 'notes':[95,300], 'about':[1680,345],
-      'recent-awards':[55,525], 'track':[1640,740], 'contact':[70,860],
-      'donate':[820,985], 'show-history':[1190,945],
-      'awards':[1690,985], 'footer':[430,1180] } },
+    /* BALANCED 2026-12-14 (B: "move the containers so the big
+       gaps are filled. it needs to look more balanced"). The
+       middle and wide rings had spread the same cards to the
+       edges of a bigger board, leaving the slate in pools --
+       worst bottom-left, where the short footer sat low under a
+       hole. Every row is
+       spread at near-even centres, and the footer rises into
+       the bottom row between Contact and Appreciation. The
+       square original already balanced and is untouched. */
+    { w: 2000, h: 1300, at: {
+      'header':[740,526], 'lead':[420,30], 'work':[820,20],
+      'schedule':[1320,30], 'notes':[35,140], 'about':[1665,120],
+      'recent-awards':[35,380], 'track':[1620,560], 'contact':[55,760],
+      'donate':[780,940], 'show-history':[1190,890],
+      'awards':[1630,870], 'footer':[410,1010] } },
     { w: 2360, h: 1180, at: {
-      'header':[920,466], 'lead':[610,32], 'work':[1260,30],
-      'schedule':[1740,40], 'notes':[160,95], 'about':[2080,110],
-      'recent-awards':[50,320], 'track':[2040,520], 'contact':[65,660],
-      'donate':[1150,840], 'show-history':[1560,770],
-      'awards':[2050,750], 'footer':[510,1015] } }
+      'header':[920,466], 'lead':[500,25], 'work':[950,18],
+      'schedule':[1500,28], 'notes':[50,70], 'about':[2000,60],
+      'recent-awards':[35,310], 'track':[1980,470], 'contact':[55,650],
+      'donate':[860,840], 'show-history':[1320,770],
+      'awards':[1940,770], 'footer':[440,885] } }
   ];
 
 
