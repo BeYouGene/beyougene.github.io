@@ -894,9 +894,27 @@
       root.classList.toggle('ct-zoomed',!!focused);
       root.classList.toggle('ct-canfull',canFull(focused));
       mountFullBtn(focused);
-      applyCam(true)}
+      /* the donation poster may have grown full screen; the frozen
+         camera would crop its foot, so that one card refits */
+      if(focused&&focused.id==='appreciation')zoomTo(focused,false);
+      else applyCam(true)}
   }
   fullBtn.addEventListener('click',function(){if(focused)enterFull(focused)});
+  /* DONATION POSTER TRAVELS WITH ITS WORDS 2026-12-14 (B's board
+     screenshot: the border was hiding the fresh-address note).
+     Here the poster already grows with its contents -- CSS border
+     and all -- but the camera that framed the any-amount card
+     cropped the taller generated/custom states. Any height change
+     refits the card being looked at, full screen included; the
+     overview keeps B's arrangement, the poster simply taller.
+     Phone column reflows by itself. Donation logic untouched. */
+  (function(){var c=byId('appreciation'); if(!c||!window.ResizeObserver)return;
+    var t,h=c.offsetHeight;
+    new ResizeObserver(function(){clearTimeout(t); t=setTimeout(function(){
+      if(!c.offsetHeight||c.offsetHeight===h)return; h=c.offsetHeight;
+      if(full===c)fitFull(false);
+      else if(focused===c&&!knife)zoomTo(c,false);
+    },80)}).observe(c)})();
   fullClose.addEventListener('click',exitFull);
   document.addEventListener('fullscreenchange',function(){
     if(document.fullscreenElement){

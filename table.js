@@ -558,6 +558,7 @@
     });
 
     setupHover();
+    watchDonate();
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a.homelink');
       if (a && inv) { ev.preventDefault(); closeInvestigate(overview); }
@@ -885,6 +886,76 @@
       drawHand(x, xi);
     });
     return 976;
+  }
+
+  /* DONATION CARD TRAVELS WITH ITS WORDS 2026-12-14 (B's
+     screenshot: "is the boarder hiding words?" -- yes). The board
+     was measured once, in the any-amount state, but picking an
+     amount swaps in two QR panes, a Back button and the
+     fresh-address note (and Other adds its input, a Lightning
+     limit adds title lines), so the real card grew straight
+     through the bottom chalk stroke, which covered the note.
+     The card is watched now: any height change re-chalks its
+     box at the height actually there and carries the geometry
+     with it -- the phone column reflows everything below, a
+     zoomed PC card is refitted whole in frame by the same
+     solver, full screen refits, and on the opening the card
+     only eases up the few px a tall state needs to stay on the
+     slate, returning to its ring place when the words shrink
+     back. Donation logic itself is untouched. */
+  var donateTimer = 0;
+  function redrawHandInPlace(x) {
+    /* drawHand reads heading rects in the sheet's own coordinates,
+       so the camera/item/sheet transforms come off for the one
+       synchronous redraw (no paint in between) and go back on */
+    var keep = [[stage, stage.style.transform, stage.style.transition],
+      [x.item, x.item.style.transform, x.item.style.transition],
+      [x.scale, x.scale.style.transform, x.scale.style.transition]];
+    keep.forEach(function (q) { q[0].style.transition = 'none'; q[0].style.transform = 'none'; });
+    drawHand(x, items.indexOf(x));
+    keep.forEach(function (q) { q[0].style.transform = q[1]; q[0].style.transition = q[2]; });
+  }
+  function donateBoardPos(x) {
+    if (!x.pos) return;
+    x.pos.h = x.h * (x.pos.w / x.bw0);
+    var ringY = x.ringY != null ? x.ringY : x.pos.y;
+    x.pos.y = Math.max(0, Math.min(ringY, stage.offsetHeight - x.pos.h - 8));
+  }
+  function syncDonate(force) {
+    var x = items.find(function (y) { return y.id === 'donate'; });
+    if (!x || !x.scale.offsetHeight) return;
+    var h = x.scale.offsetHeight, hand = x.scale.querySelector('.ct-hand');
+    if (!force && h === x.h && hand && hand.viewBox.baseVal.height === h) return;
+    x.h = h;
+    if (inv && inv.x === x) {
+      if (!inv.phone) donateBoardPos(x); /* board geometry ready for the return */
+      redrawHandInPlace(x); sizeInvestigate(); return;
+    }
+    if (isPhone()) {
+      redrawHandInPlace(x);
+      if (mode === 'overview') { positionPhone(); sizeLookIcons(); drawString(); sizeMarks(); }
+      else { sideStrings(); if (cardPhase()) sizeCardMarks(); }
+      return;
+    }
+    if (!x.pos) return;
+    donateBoardPos(x);
+    x.item.style.top = x.pos.y + 'px';
+    x.item.style.height = x.pos.h + 'px';
+    redrawHandInPlace(x);
+    layoutCache = {}; /* every solver rect that knew the old card is stale */
+    if (isCamera()) {
+      if (items[current] === x) cameraZoom(current, true);
+      else sideStrings();
+    } else { drawString(); positionMapLabels(); }
+    sizeLookIcons();
+  }
+  function watchDonate() {
+    var x = items.find(function (y) { return y.id === 'donate'; });
+    if (!x || !window.ResizeObserver) return;
+    new ResizeObserver(function () {
+      clearTimeout(donateTimer);
+      donateTimer = setTimeout(function () { syncDonate(false); }, 80);
+    }).observe(x.scale);
   }
 
   /* masonry: each sheet goes on the shortest pile, a little crooked.
@@ -1280,6 +1351,8 @@
         var r = RING[x.id], at = ring.at ? ring.at[x.id] : r;
         var w = r[2] * k, sc = w / x.bw0;
         x.pos = { x: at[0] * k, y: at[1] * k, w: w, h: x.h * sc, rot: r[3] };
+        x.ringY = x.pos.y;
+        if (x.id === 'donate') donateBoardPos(x);
         x.rot = r[3];
         x.item.style.left = x.pos.x + 'px'; x.item.style.top = x.pos.y + 'px';
         x.item.style.width = w + 'px'; x.item.style.height = x.pos.h + 'px';
@@ -3219,6 +3292,7 @@
        PC, the card canvas re-mapped on a phone */
     if (cardPhase()) sizeCardMarks();
     else if (cardCanvas) { cardCanvas.hidden = true; cardMap = null; redrawMarks(); }
+    if (x.id === 'donate') syncDonate(true); /* it may have grown in there */
     var look = x.item.querySelector('.ct-look');
     if (look && !s.after) { try { look.focus({ preventScroll: true }); } catch (e) {} }
     if (s.after) s.after();
