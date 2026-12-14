@@ -2622,3 +2622,13 @@ html.ct-phoneflow main>section{scroll-margin-top:88px!important}
  html.ct-phoneflow main>section{scroll-margin-top:50px!important}
 }
 html.ct-phone-full .ct-phone-bar{display:none!important}
+
+/* B, 2026-12-14: "since the links are at the top of the site you
+   can remove them from the header, on the phone version" -- the
+   sticky tabs are the phone's links, so the header poster drops
+   its duplicate row and tightens up, a little of the street scene
+   kept under the name. ct-phoneflow only exists when cards.js
+   ran, so no-JS keeps its links, and the PC table header (no
+   sticky bar) keeps its tags exactly as they were. */
+html.ct-phoneflow #ct-head nav.main{display:none!important}
+html.ct-phoneflow #ct-head{padding-bottom:86px}

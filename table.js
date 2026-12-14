@@ -60,6 +60,19 @@
        keeps the fixed corner tag exactly as it was. */
     var nav = document.querySelector('nav.main');
     function placeViewBtn() {
+      /* Once cards.js has the Cutting Table (html.ct-zoom) the link
+         is its furniture -- a tab in the phone bar, the corner tag
+         on a PC -- and this older placement must never touch it
+         again. It did: scrolling a phone collapses the browser
+         toolbar, that fires resize, and this handler stole the
+         link out of the tab bar into the header card's nav, where
+         style.css makes it static, so it scrolled away and never
+         came back (B, 2026-12-14: "why does the evidence link
+         disappear when scrolling and it doesnt come back?").
+         Sideways it dumped it on the body, parked over the tabs.
+         The plain straight pages (no ct-zoom) keep this placement
+         exactly as it was. */
+      if (document.documentElement.classList.contains('ct-zoom')) return;
       var home = innerWidth <= 640 && nav ? nav : document.body;
       if (a.parentNode !== home) {
         if (home === nav) nav.insertBefore(a, nav.firstChild); else home.appendChild(a);
