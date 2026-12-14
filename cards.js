@@ -357,10 +357,11 @@
      a map you must tap before anything reads. Header first, then
      The Work and the loose prints up front (chalkboard order),
      then the posters. Years open in the page scroll, no box
-     scrolling inside it; header tags go where they say; every
-     container but The Work and the prints keeps its fullscreen
-     icon, on the card. What the phone drops, plainly: dragging,
-     the knife, cutting and the lock -- a scrolling column has no
+     scrolling inside it; header tags go where they say. What the
+     phone drops, plainly: dragging, the knife, cutting, the lock
+     and (B, later 2026-12-14: "don't need the enlargment function
+     on phone mode either") the fullscreen enlargement -- the
+     posters already read at real width. A scrolling column has no
      arrangement to rearrange or lock, and a knife drag would fight
      every scroll. Those stay desktop/table things, Desktop site
      included. Unfolded stays here too, adapted to its width: the
@@ -384,45 +385,6 @@
     if(vb)bar.appendChild(vb);
     stage.parentNode.insertBefore(bar,stage);
     function barH(){return bar.offsetHeight+6}
-    /* fullscreen: the real card moves into a solid overlay and
-       scrolls there, state and all, then goes back to its place
-       and the page to its scroll. Native full screen where the
-       browser allows it, the same view where it doesn't. */
-    var overlay=document.createElement('div'); overlay.className='ct-phone-overlay';
-    overlay.hidden=true;
-    var ovClose=document.createElement('button'); ovClose.type='button';
-    ovClose.className='ct-phone-close'; ovClose.textContent='✕ close';
-    ovClose.setAttribute('aria-label','Close full screen');
-    var ovInner=document.createElement('div'); ovInner.className='ct-phone-ovinner';
-    overlay.appendChild(ovClose); overlay.appendChild(ovInner);
-    document.body.appendChild(overlay);
-    var pFull=null,pHome=null,pScroll=0,pNative=false;
-    function pEnter(c){
-      if(!c||c.id==='work'||c.classList.contains('ct-print')||pFull)return;
-      pFull=c; pHome=document.createComment('ct-home');
-      c.parentNode.insertBefore(pHome,c); pScroll=scrollY;
-      ovInner.appendChild(c); overlay.hidden=false; overlay.scrollTop=0;
-      root.classList.add('ct-phone-full');
-      try{var q=root.requestFullscreen&&root.requestFullscreen();
-        if(q&&q.catch)q.catch(function(){})}catch(e){}}
-    function pExit(){
-      if(!pFull)return;
-      pHome.parentNode.insertBefore(pFull,pHome); pHome.remove();
-      pFull=null; pHome=null; pNative=false; overlay.hidden=true;
-      root.classList.remove('ct-phone-full');
-      if(document.fullscreenElement&&document.exitFullscreen){
-        try{var q=document.exitFullscreen(); if(q&&q.catch)q.catch(function(){})}catch(e){}}
-      scrollTo(0,pScroll)}
-    ovClose.addEventListener('click',pExit);
-    document.addEventListener('fullscreenchange',function(){
-      if(document.fullscreenElement){if(pFull)pNative=true}
-      else if(pFull&&pNative)pExit()});
-    addEventListener('keydown',function(e){if(e.key==='Escape')pExit()});
-    overlay.addEventListener('click',function(e){
-      var a=e.target.closest('a[href^="#"]'); if(!a)return;
-      var t=byId(a.getAttribute('href').slice(1)); if(!t)return;
-      e.preventDefault(); pExit();
-      t.scrollIntoView({behavior:'smooth',block:'start'})});
     /* header tags go where they say, at once -- a smooth scroll
        down a 13,000px column is a journey, and Chrome's anchor
        landing drifted */
@@ -438,14 +400,6 @@
       e.preventDefault();
       try{history.replaceState(null,'',a.getAttribute('href'))}catch(err){}
       scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'})});
-    cards.forEach(function(c){
-      if(c.id==='work'||c.classList.contains('ct-print'))return;
-      var b=document.createElement('button'); b.type='button';
-      b.className='ct-phone-fullbtn';
-      b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 6H6v12M30 6h12v12M42 30v12H30M18 42H6V30" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      b.title='Full screen'; b.setAttribute('aria-label','Full screen');
-      b.addEventListener('click',function(){pEnter(c)});
-      c.appendChild(b)});
     /* crossing to/from the desktop table reloads into that layout,
        like the chalkboard; rotating or unfolding within the phone
        category simply reflows */
@@ -454,9 +408,8 @@
     window.__ctTable={zoomTo:function(id){var t=byId(id);
         if(t)t.scrollIntoView({block:'start'})},
       overview:function(){scrollTo(0,0)},
-      full:function(id){pEnter(byId(id))},closeFull:pExit,
       cam:function(){return {s:1,x:0,y:0,mode:'phoneflow',focused:null,
-        full:pFull&&pFull.id,locked:false}}};
+        full:null,locked:false}}};
     return;
   }
 

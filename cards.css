@@ -2499,33 +2499,6 @@ html.ct-phoneflow .dnc-ab span{font-size:15px}
 html.ct-phoneflow .dnc-cap{font-size:15.5px}
 html.ct-phoneflow #ct-footer footer.bygft p{font-size:16px}
 html.ct-phoneflow #ct-footer footer.bygft{padding-bottom:20px}
-/* fullscreen icon on every container card (not The Work, not prints) */
-.ct-phone-fullbtn{display:flex;position:absolute;z-index:60;top:10px;right:10px;
- width:48px;height:48px;align-items:center;justify-content:center;
- padding:0;margin:0;cursor:pointer;color:#2b2118;background:none;border:0;
- touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.ct-phone-fullbtn::before{content:"";position:absolute;inset:9%;
- background:#f4e9d2;border:4px solid #2b2118;border-radius:50%;
- box-shadow:0 0 0 3px rgba(244,233,210,.8),4px 6px 9px rgba(20,12,4,.55)}
-.ct-phone-fullbtn svg{display:block;position:relative;width:52%;height:52%;pointer-events:none}
-html.ct-phoneflow .ct-diecut .ct-phone-fullbtn{top:7%;right:9%}
-html.ct-phoneflow #track .ct-phone-fullbtn{top:6%;right:8%}
-/* the fullscreen overlay: solid bench, the real card, its own scroll */
-.ct-phone-overlay{position:fixed;inset:0;z-index:1400;overflow-y:auto;overflow-x:hidden;
- background-color:#957b5b;background-image:url(assets/bench.webp);
- background-size:900px 520px;padding:68px 10px 36px}
-.ct-phone-overlay[hidden]{display:none!important}
-.ct-phone-ovinner{display:flex;justify-content:center}
-.ct-phone-ovinner>section{position:relative!important;width:min(100%,680px);
- transform:none!important;cursor:auto;touch-action:auto}
-.ct-phone-ovinner .ct-phone-fullbtn{display:none}
-.ct-phone-close{position:fixed;z-index:1450;right:calc(12px + env(safe-area-inset-right,0px));
- top:10px;min-height:50px;padding:6px 18px 9px;cursor:pointer;font:inherit;
- font-size:19px;line-height:1.1;color:#2b2118;background:#efe3cb;
- border:3px solid #2b2118;border-radius:7px;-webkit-tap-highlight-color:transparent;
- touch-action:manipulation;box-shadow:3px 5px 7px rgba(20,12,4,.6)}
-html.ct-phone-full,html.ct-phone-full body{overflow:hidden}
-html.ct-phone-full .ruler,html.ct-phone-full .ctViewBtn{display:none!important}
 /* sideways and unfolded: use the width, keep phone writing */
 @media (min-width:641px){
  html.ct-phoneflow .ct-phone-prints{gap:24px 18px}
@@ -2548,7 +2521,6 @@ html.ct-phoneflow #track{width:min(100%,430px)!important;height:auto;aspect-rati
  min-height:440px;border-radius:46% 46% 46% 46%/38% 38% 38% 38%;padding:64px 26px 58px}
 html.ct-phoneflow #track .stats>div{padding:7px 3px 8px}
 html.ct-phoneflow #track .more{max-width:300px}
-html.ct-phoneflow .ct-phone-fullbtn{position:absolute!important;z-index:60!important}
 html.ct-phoneflow #bitcoin .btc-head{gap:12px}
 html.ct-phoneflow #bitcoin .btc-coin{width:64px;height:64px;font-size:34px}
 html.ct-phoneflow #bitcoin h2{font-size:38px}
@@ -2566,7 +2538,6 @@ html.ct-phoneflow #work{align-self:center}
 html.ct-phoneflow .dnc-qr{width:210px;height:210px;box-sizing:border-box}
 html.ct-phoneflow .sub span{font-size:15px!important}
 html.ct-phoneflow .dnc-ctext{font-size:15px}
-html.ct-phoneflow #track .ct-phone-fullbtn{top:9%;right:11%}
 html.ct-phoneflow .ctViewBtn{z-index:1350!important;font-size:15px!important}
 html.ct-phoneflow #schedule .kick{margin-bottom:16px;position:relative;z-index:2}
 html.ct-phoneflow #about{padding-top:132px}
@@ -2621,7 +2592,6 @@ html.ct-phoneflow main>section{scroll-margin-top:88px!important}
  html.ct-phoneflow .ct-stage{padding-top:60px}
  html.ct-phoneflow main>section{scroll-margin-top:50px!important}
 }
-html.ct-phone-full .ct-phone-bar{display:none!important}
 
 /* B, 2026-12-14: "since the links are at the top of the site you
    can remove them from the header, on the phone version" -- the
@@ -2632,3 +2602,14 @@ html.ct-phone-full .ct-phone-bar{display:none!important}
    sticky bar) keeps its tags exactly as they were. */
 html.ct-phoneflow #ct-head nav.main{display:none!important}
 html.ct-phoneflow #ct-head{padding-bottom:86px}
+
+/* B, 2026-12-14: "on the phone in vertical: By B. Eugene needs
+   to be on it's own line" -- it was wrapping as "BY / B. EUGENE".
+   The credit is its own span; upright in the phone column it
+   takes its own line under Photographic Studio, same size as
+   the rest of the line (the .sub span rule above is for the
+   history cards). Sideways, PC and the board keep one line. */
+html.ct-phoneflow #ct-head .sub .sub-by{font-size:inherit!important}
+@media (orientation:portrait){
+ html.ct-phoneflow #ct-head .sub .sub-by{display:block}
+}
