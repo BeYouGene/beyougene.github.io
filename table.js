@@ -978,7 +978,7 @@
       'header':[920,466], 'lead':[500,25], 'work':[950,18],
       'schedule':[1500,28], 'notes':[50,70], 'about':[2000,60],
       'recent-awards':[35,310], 'track':[1980,470], 'contact':[55,650],
-      'donate':[860,840], 'show-history':[1320,770],
+      'donate':[812,840], 'show-history':[1358,770], /* eased apart 2026-12-14 so both labels fit on their lines */
       'awards':[1940,770], 'footer':[440,885] } }
   ];
 
@@ -1050,14 +1050,41 @@
     function rel(e){ var r=e.getBoundingClientRect();
       return {x:r.left-sr.left, y:r.top-sr.top, r:r.right-sr.left, b:r.bottom-sr.top}; }
     var cards = {}; items.forEach(function(x){ cards[x.id]=rel(x.item); });
-    var hard = [cards.header];
+    /* Ovals are ovals, not their empty bounding corners: a label
+       riding its line into the slate beside the header loops is
+       outside the visible chalk, so those obstacles shrink to
+       roughly the chalk itself. Rectangular cards keep full size. */
+    function inset(a,fx,fy){ var dx=(a.r-a.x)*fx, dy=(a.b-a.y)*fy;
+      return {x:a.x+dx,y:a.y+dy,r:a.r-dx,b:a.b-dy}; }
+    var obs={}; Object.keys(cards).forEach(function(k){ obs[k]=cards[k]; });
+    obs.header=inset(cards.header,.09,.15);
+    ['lead','recent-awards','track'].forEach(function(k){
+      if(cards[k]) obs[k]=inset(cards[k],.12,.12); });
+    var hard = [obs.header];
     var aoi = items[0].item.querySelector('.ct-case');
-    if (aoi) hard.push(rel(aoi));
+    if (aoi) hard.push(inset(rel(aoi),.03,.06));
     function area(a,b){ var w=Math.min(a.r,b.r)-Math.max(a.x,b.x),
       h=Math.min(a.b,b.b)-Math.max(a.y,b.y); return w>0&&h>0 ? w*h : 0; }
     function grow(a,n){ return {x:a.x-n,y:a.y-n,r:a.r+n,b:a.b+n}; }
     function distRect(cx,cy,a){ var dx=Math.max(a.x-cx,0,cx-a.r),
       dy=Math.max(a.y-cy,0,cy-a.b); return Math.hypot(dx,dy); }
+    /* B 2026-12-14: "the labels need to be with the line that's
+       connected to the container". drawString runs first and
+       leaves every red line's real endpoints (actual chalk border
+       to header oval) in stage pixels, so a label is placed
+       along ITS line -- on it, or beside it with the line at its
+       edge -- never in whatever slate happened to be free. */
+    var lines={};
+    try { JSON.parse(document.getElementById('ctString').dataset.links||'[]')
+      .forEach(function(l){ lines[l.from]=l; }); } catch(e){}
+    function segAt(cx,cy,L){ var vx=L.b[0]-L.a[0], vy=L.b[1]-L.a[1];
+      var t=Math.max(0,Math.min(1,((cx-L.a[0])*vx+(cy-L.a[1])*vy)/((vx*vx+vy*vy)||1)));
+      return [Math.hypot(cx-L.a[0]-vx*t,cy-L.a[1]-vy*t),t]; }
+    function segRect(a,L){ var best=1e9;
+      for (var i=0;i<=24;i++){ var t=i/24;
+        best=Math.min(best,distRect(L.a[0]+(L.b[0]-L.a[0])*t,
+                                    L.a[1]+(L.b[1]-L.a[1])*t,a)); }
+      return best; }
     var NUDGE = { work:[58,10], lead:[-72,42], schedule:[10,14], notes:[6,-6],
       about:[-24,4], 'recent-awards':[36,0], track:[-45,2], contact:[36,-4],
       donate:[-24,-8], 'show-history':[8,-8], awards:[-16,-6] };
@@ -1082,19 +1109,33 @@
          wandering across the board. A label now stays by its
          own container: no candidate farther than this is
          ever eligible, whatever it would avoid. */
-      var oc=cards[id], ogx=Math.max(oc.x-a.r,a.x-oc.r),
-        ogy=Math.max(oc.y-a.b,a.y-oc.b);
-      if ((ogx>0&&ogy>0 ? Math.hypot(ogx,ogy) : Math.max(ogx,ogy)) > 80) return 1e12;
-      /* B: "Appreciation needs to be over the qr code" -- and
-         Show History over its own card, Schedule under its own,
-         not wherever slate happens to be free. */
-      if ((id==='donate'||id==='show-history') &&
-          (a.b > oc.y-2 || a.b < oc.y-40 || cx < oc.x || cx > oc.r)) return 1e12;
-      if (id==='schedule' && (a.y < oc.b+2 || a.y > oc.b+40 || cx < oc.x-24 || cx > oc.r+24)) return 1e12;
-      var s=Math.hypot(cx-m.ax,cy-m.ay)*300 + distRect(cx,cy,cards[id])*45;
+      var oc=cards[id];
+      /* The line governs the exact spot now (B, above), in place
+         of the earlier over/under rules: Appreciation's line runs
+         up from the QR card, Show History's from its top edge,
+         Schedule's from its lower corner, so following each line
+         keeps every one of those associations. The line must
+         touch the label, its centre stays close to the line, and
+         the label rides the card end of the line, not the knot
+         at the header where every line meets. */
+      var L=lines[id], s=0;
+      if (L) {
+        var sg=segAt(cx,cy,L), rd=segRect(a,L);
+        s += sg[0]*900 + Math.max(0,rd-4)*380000
+           + Math.abs(sg[1]-.30)*70000
+           + (sg[1]>.78 ? (sg[1]-.78)*500000 : 0);
+        /* and no other container's line may claim this label */
+        Object.keys(lines).forEach(function(k){
+          if (k===id || !MAP_LABELS[k]) return;
+          var od=segAt(cx,cy,lines[k])[0];
+          if (od < sg[0]+10) s += (sg[0]+10-od)*6500;
+        });
+      } else {
+        s = Math.hypot(cx-m.ax,cy-m.ay)*300 + distRect(cx,cy,cards[id])*45;
+      }
       var g=grow(a,2);
-      hard.forEach(function(o){ s+=area(g,o)*4000; });
-      labelIds.forEach(function(k){ if(k!==id&&placed[k]) s+=area(g,placed[k])*4000; });
+      hard.forEach(function(o){ s+=area(g,o)*14000; });
+      labelIds.forEach(function(k){ if(k!==id&&placed[k]) s+=area(g,placed[k])*14000; });
       var own=distRect(cx,cy,cards[id]);
       cardIds.forEach(function(k){
         if(k==='header') return;
@@ -1103,7 +1144,7 @@
            smudge and hover line included, with a tilt margin.
            A label also must not read as another container's name
            by hugging that container instead. */
-        s+=area(grow(a,3),cards[k])*4000;
+        s+=area(grow(a,3),obs[k])*((k==='lead'||k==='recent-awards'||k==='track')?9000:45000);
         if(k!==id){ var od=distRect(cx,cy,cards[k]); if(od < own-6) s+=(own-6-od)*35+600; }
       });
       return s;
@@ -1111,13 +1152,25 @@
     function place(id){
       var m=meta[id], c=cards[id], best=null, bs=1e18;
       function tryAt(cx,cy){ var s=score(id,cx,cy); if(s<bs){bs=s;best=[cx,cy];} }
-      tryAt(m.ax,m.ay);
       if (placed[id]) tryAt((placed[id].x+placed[id].r)/2,(placed[id].y+placed[id].b)/2);
-      for (var cx=c.x-300; cx<=c.r+300; cx+=6)
-        for (var cy=c.y-240; cy<=c.b+240; cy+=6) tryAt(cx,cy);
-      /* settle on the exact best nearby, not the grid's luck */
+      var L=lines[id];
+      if (L) {
+        /* every spot along its own red line, on it and either
+           side of it; nowhere else is even offered */
+        var vx=L.b[0]-L.a[0], vy=L.b[1]-L.a[1], ll=Math.hypot(vx,vy)||1;
+        for (var t=0; t<=1.001; t+=Math.max(.015,5/ll))
+          for (var o=-126; o<=126; o+=6)
+            tryAt(L.a[0]+vx*t-vy/ll*o, L.a[1]+vy*t+vx/ll*o);
+      } else {
+        tryAt(m.ax,m.ay);
+        for (var cx=c.x-300; cx<=c.r+300; cx+=6)
+          for (var cy=c.y-240; cy<=c.b+240; cy+=6) tryAt(cx,cy);
+      }
+      /* settle on the exact best nearby, not the grid's luck --
+         anchored, or the walk itself wanders off the line */
+      var bx=best[0], by=best[1];
       for (var dx=-6; dx<=6; dx+=2) for (var dy=-6; dy<=6; dy+=2)
-        tryAt(best[0]+dx,best[1]+dy);
+        tryAt(bx+dx,by+dy);
       placed[id]={x:best[0]-m.w/2,y:best[1]-m.h/2,r:best[0]+m.w/2,b:best[1]+m.h/2};
       var lab=mapLabels[id];
       lab.style.left=best[0]+'px'; lab.style.top=best[1]+'px';

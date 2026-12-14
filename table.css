@@ -1705,3 +1705,9 @@ body.ct-drawing #ctCardMarks{pointer-events:auto;touch-action:none}
    the red loops. The square original keeps its farther spot. */
 #ctStage[data-ring="2360x1180"] .ct-item[data-id=header] .ct-case{top:-158px}
 #ctStage[data-ring="2000x1300"] .ct-item[data-id=header] .ct-case{top:-200px}
+
+/* 2026-12-14 labels with their lines: ARTIST OF INTEREST steps
+   a touch left on the compact rings, so The Work's label can sit
+   with its own vertical line instead of being pushed off it. */
+#ctStage[data-ring="2360x1180"] .ct-item[data-id=header] .ct-case{left:-72px}
+#ctStage[data-ring="2000x1300"] .ct-item[data-id=header] .ct-case{left:-36px}
