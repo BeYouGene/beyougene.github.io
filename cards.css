@@ -1,0 +1,2590 @@
+/* CUTTING TABLE CARDS — SAMPLE 2026-12-13 (B: "lay out the containers
+   like they're cards laid out on a cutting table, both vertical and
+   horizontal card"). Scoped to html.ct-cards, which the head gate only
+   adds for ?straight / a narrow mouse window, so the Evidence Board
+   never sees a line of this. The containers keep B's own charcoal
+   paper sheets; what changes is that they are cut to card shapes —
+   horizontal where the content runs wide (2027 season, The Work,
+   Field Notes, Track Record), vertical where it runs down (Schedule,
+   Statement, Show History, Awards, Latest Honors, Contact,
+   Appreciation) — and spread crooked across the bench with real
+   shadows (no tape — B, 2026-12-14). Still the readable straight view: normal scroll,
+   live text sizes, nothing clipped, photos never past their cap. */
+
+/* Show History and Awards join the table as folded cards (they are
+   hidden in today's straight view, behind page links). Condensed
+   2026-12-14 at B's ask: the closed years are little dashed slips
+   two across instead of one tall list, headings tightened, nothing
+   dropped. Opening a year spreads it across the whole card at full
+   reading size and grows the card, no inner scroll. */
+html.ct-cards .sh-board,html.ct-cards .aw-board{display:block}
+html.ct-cards .sh-scrollhint{display:none}
+html.ct-cards #show-history,html.ct-cards #awards{
+ background:none;background-color:#3a332d;color:#efe5d1;
+ border:18px solid transparent;border-image-slice:52 fill;border-image-width:18px;
+ border-image-repeat:stretch;padding:4px 12px 10px}
+html.ct-cards #show-history{border-image-source:url(assets/paper3.webp)}
+html.ct-cards #awards{border-image-source:url(assets/paper8.webp)}
+html.ct-cards #show-history .kick,html.ct-cards #awards .kick{font-size:17px;margin:0 0 3px}
+html.ct-cards #show-history .sub,html.ct-cards #awards .sub{
+ font-size:15.5px;line-height:1.35;color:#c8b9a0;transform:none;margin:3px 0 0}
+html.ct-cards #show-history .sub b,html.ct-cards #awards .sub b{
+ color:#c9ab7d;font-weight:400;font-size:18px;-webkit-text-stroke:.7px currentColor}
+html.ct-cards #show-history h2,html.ct-cards #awards h2{font-size:26px;line-height:1.14;margin:0}
+html.ct-cards #show-history .sub+.sub,html.ct-cards #awards .sub+.sub{margin-top:3px!important}
+html.ct-cards .sh-scroll{margin-top:10px;display:grid;
+ grid-template-columns:1fr 1fr;gap:7px;align-items:start}
+html.ct-cards #show-history details,html.ct-cards #awards details{
+ position:relative;margin:0;padding:4px 9px 5px;
+ border:2px dashed rgba(201,171,125,.38);background:rgba(20,15,11,.25)}
+/* an opened year gets the full width of the card to read */
+html.ct-cards #show-history details[open],html.ct-cards #awards details[open]{
+ grid-column:1/-1;transform:none;padding:6px 12px 8px}
+html.ct-cards #show-history details:nth-child(even),html.ct-cards #awards details:nth-child(even){transform:rotate(.25deg)}
+html.ct-cards #show-history details:nth-child(odd),html.ct-cards #awards details:nth-child(odd){transform:rotate(-.2deg)}
+html.ct-cards #show-history details[open]:nth-child(n),
+html.ct-cards #awards details[open]:nth-child(n){transform:none}
+html.ct-cards #show-history summary,html.ct-cards #awards summary{
+ display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;
+ padding:1px 1px 2px;min-height:34px}
+html.ct-cards #show-history summary::-webkit-details-marker,
+html.ct-cards #awards summary::-webkit-details-marker{display:none}
+html.ct-cards #show-history summary .y,html.ct-cards #awards summary .y{
+ font-size:22px;color:#c9ab7d;-webkit-text-stroke:.8px currentColor;line-height:1.12}
+html.ct-cards #show-history summary .n,html.ct-cards #awards summary .n{
+ color:#c8b9a0;font-size:14.5px;line-height:1.15;white-space:nowrap}
+html.ct-cards #show-history summary::after,html.ct-cards #awards summary::after{
+ content:"\25B8";color:#c99062;margin-left:auto}
+html.ct-cards #show-history details[open] summary::after,
+html.ct-cards #awards details[open] summary::after{content:"\25BE"}
+html.ct-cards #show-history ul,html.ct-cards #awards ul{list-style:none;margin:4px 0 0;padding:0 2px 4px}
+html.ct-cards #show-history li,html.ct-cards #awards li{
+ font-size:16.5px;line-height:1.5;padding:7px 0;
+ border-top:1px dashed rgba(201,171,125,.3);overflow-wrap:break-word;text-align:left}
+html.ct-cards #show-history li .w,html.ct-cards #awards li .w{color:#c8b9a0}
+html.ct-cards #show-history li .d{color:#c9ab7d;white-space:nowrap}
+html.ct-cards #show-history li .d:not(:empty)::before{content:" · "}
+html.ct-cards #awards li .a{color:#c9ab7d}
+@media (max-width:980px){
+ /* narrower cards: the count sits under its year on the slip, so
+    two across still fits and the tap target stays honest */
+ html.ct-cards #show-history summary,html.ct-cards #awards summary{
+  flex-direction:column;align-items:flex-start;gap:0;padding:2px 18px 3px 1px;min-height:46px}
+ html.ct-cards #show-history summary::after,html.ct-cards #awards summary::after{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}
+ html.ct-cards #show-history details[open] summary,html.ct-cards #awards details[open] summary{
+  flex-direction:row;align-items:center;gap:8px;padding-right:1px;min-height:36px}
+ html.ct-cards #show-history details[open] summary::after,
+ html.ct-cards #awards details[open] summary::after{position:static;transform:none;margin-left:auto}
+}
+
+/* ---- the cards themselves ---------------------------------------- */
+html.ct-cards main.wrap{display:flex;flex-wrap:wrap;align-items:flex-start;
+ justify-content:center;max-width:1760px;padding:34px 36px 10px;gap:58px 46px}
+html.ct-cards main>section{margin:0;position:relative;flex:0 1 auto;
+ /* a card lying on the bench: contact shadow + soft cast shadow,
+    heavier on the side away from the light */
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5),
+  22px 34px 54px rgba(28,18,8,.34)}
+html.ct-cards .lead{overflow:visible}
+
+/* reading order on the table */
+html.ct-cards .lead{order:1} html.ct-cards #track{order:2}
+html.ct-cards #work{order:3} html.ct-cards .ct-print{order:4}
+html.ct-cards #schedule{order:5} html.ct-cards #about{order:6} html.ct-cards #notes{order:7}
+html.ct-cards #show-history{order:8} html.ct-cards #awards{order:9} html.ct-cards #recent-awards{order:10}
+html.ct-cards #contact{order:11} html.ct-cards section.donate{order:12}
+
+/* crooked, but only a little — text has to stay easy */
+html.ct-cards .lead{transform:rotate(-.7deg)}
+html.ct-cards #track{transform:rotate(.9deg) translateY(16px)}
+html.ct-cards #work{transform:rotate(.45deg)}
+html.ct-cards #schedule{transform:rotate(1deg)}
+html.ct-cards #about{transform:rotate(-1.1deg) translateY(22px)}
+html.ct-cards #notes{transform:rotate(.7deg) translateY(6px)}
+html.ct-cards #show-history{transform:rotate(-.8deg)}
+html.ct-cards #awards{transform:rotate(.8deg) translateY(18px)}
+html.ct-cards #recent-awards{transform:rotate(-1.3deg) translateY(40px)}
+html.ct-cards #contact{transform:rotate(.7deg)}
+html.ct-cards section.donate{transform:rotate(-1deg) translateY(26px)}
+
+/* ---- the prints, loose on the table (B, 2026-12-14: "separate
+   the photos from the sheet") — white print paper, caption in his
+   hand on the border, watermark as it was, no tape. cards.js lifts
+   them off the sheet; The Work stays as a small label card. Photos
+   never past their live normal size, no zoom, no lightbox. ------- */
+html.ct-cards #work{width:236px;padding:12px 14px 14px;align-self:flex-start}
+html.ct-cards #work .kick{font-size:31px;line-height:1.1;margin:0;text-align:center}
+html.ct-cards .ct-print{width:fit-content;background:#f3ecdc;padding:10px 10px 4px}
+html.ct-cards .ct-print figure{margin:0;text-align:center}
+html.ct-cards .ct-print img{display:block;width:auto;height:auto;max-width:212px;
+ max-height:180px;margin:0 auto;box-shadow:none}
+html.ct-cards .ct-print figcaption{font-size:17.5px;line-height:1.2;color:#2b2118;
+ text-align:center;padding:6px 2px 5px;-webkit-text-stroke:.6px currentColor}
+html.ct-cards .ct-print.p1{transform:rotate(-2.4deg)}
+html.ct-cards .ct-print.p2{transform:rotate(1.6deg) translateY(10px)}
+html.ct-cards .ct-print.p3{transform:rotate(-.9deg)}
+html.ct-cards .ct-print.p4{transform:rotate(2.3deg) translateY(8px)}
+html.ct-cards .ct-print.p5{transform:rotate(1.8deg)}
+html.ct-cards .ct-print.p6{transform:rotate(-2.1deg) translateY(9px)}
+html.ct-cards .ct-print.p7{transform:rotate(.8deg)}
+html.ct-cards .ct-print.p8{transform:rotate(-1.6deg) translateY(7px)}
+@media (max-width:640px){
+ /* same per-print widths the live phone sheet uses, caps and all */
+ html.ct-cards .ct-print img{max-width:209px;max-height:none}
+ html.ct-cards .ct-print.p1 img,html.ct-cards .ct-print.p3 img,
+ html.ct-cards .ct-print.p4 img,html.ct-cards .ct-print.p5 img,
+ html.ct-cards .ct-print.p8 img{width:208px}
+ html.ct-cards .ct-print.p2 img{width:138px}
+ html.ct-cards .ct-print.p6 img{width:207px}
+ html.ct-cards .ct-print.p7 img{width:209px}
+ html.ct-cards .ct-print figcaption{font-size:16.5px}
+}
+
+/* vertical cards read down one column */
+html.ct-cards #schedule ul.shows{grid-template-columns:1fr;gap:0}
+html.ct-cards #schedule ul.shows .d{flex-basis:96px;white-space:nowrap}
+html.ct-cards #about .byg,html.ct-cards #contact .byg{max-width:none}
+html.ct-cards #contact .byg form{max-width:none}
+html.ct-cards section.donate .dnc{max-width:none}
+
+/* ---- PC: the whole bench ----------------------------------------- */
+@media (min-width:1500px){
+ html.ct-cards .lead{width:826px}              /* horizontal */
+ html.ct-cards #track{width:748px}             /* horizontal */
+ html.ct-cards #schedule{width:452px}          /* vertical */
+ html.ct-cards #about{width:474px}             /* vertical */
+ html.ct-cards #notes{width:646px}             /* horizontal */
+ html.ct-cards #show-history{width:542px}      /* tall vertical */
+ html.ct-cards #awards{width:542px}            /* tall vertical */
+ html.ct-cards #recent-awards{width:434px}     /* vertical */
+ html.ct-cards #contact{width:562px}           /* vertical */
+ html.ct-cards section.donate{width:502px}     /* vertical */
+ html.ct-cards .lead h1{font-size:47px}
+ /* prints spread wide enough that Schedule stays off their row */
+ html.ct-cards .ct-print{margin:0 28px}
+}
+/* ---- smaller PC / landscape: two cards across where they fit ----- */
+@media (min-width:981px) and (max-width:1499px){
+ html.ct-cards main.wrap{max-width:1240px;gap:52px 40px;padding:30px 30px 8px}
+ html.ct-cards .lead{width:100%;max-width:920px}
+ html.ct-cards #track{width:100%;max-width:760px}
+ html.ct-cards #schedule,html.ct-cards #about,html.ct-cards #show-history,
+ html.ct-cards #awards,html.ct-cards #contact,html.ct-cards section.donate{width:calc(50% - 24px)}
+ html.ct-cards #notes{width:100%;max-width:860px}
+ html.ct-cards #recent-awards{width:calc(50% - 24px)}
+}
+/* ---- unfolded / tablet ------------------------------------------- */
+@media (min-width:641px) and (max-width:980px){
+ html.ct-cards main.wrap{max-width:880px;gap:48px 34px;padding:28px 24px 8px}
+ html.ct-cards .lead,html.ct-cards #notes,html.ct-cards #track{width:100%}
+ html.ct-cards #schedule,html.ct-cards #about,html.ct-cards #show-history,
+ html.ct-cards #awards,html.ct-cards #recent-awards,html.ct-cards #contact,
+ html.ct-cards section.donate{width:calc(50% - 20px)}
+ html.ct-cards #notes .notes{grid-template-columns:repeat(3,1fr)}
+ html.ct-cards #show-history h2,html.ct-cards #awards h2{font-size:24px}
+}
+/* ---- phone: one card to a line, barely crooked ------------------- */
+@media (max-width:640px){
+ html.ct-cards main.wrap{padding:26px 16px 6px;gap:44px 0}
+ html.ct-cards main>section{width:100%}
+ html.ct-cards main>section.ct-print,html.ct-cards main>section#work{width:fit-content}
+ html.ct-cards .lead{transform:rotate(-.5deg)}
+ html.ct-cards #track{transform:rotate(.5deg)}
+ html.ct-cards #work{transform:rotate(.35deg)}
+ html.ct-cards #schedule{transform:rotate(-.5deg)}
+ html.ct-cards #about{transform:rotate(.5deg)}
+ html.ct-cards #notes{transform:rotate(-.4deg)}
+ html.ct-cards #show-history{transform:rotate(.45deg)}
+ html.ct-cards #awards{transform:rotate(-.45deg)}
+ html.ct-cards #recent-awards{transform:rotate(.5deg)}
+ html.ct-cards #contact{transform:rotate(-.35deg)}
+ html.ct-cards section.donate{transform:rotate(.4deg)}
+ html.ct-cards #show-history,html.ct-cards #awards{border-width:12px;border-image-width:12px}
+ html.ct-cards #show-history,html.ct-cards #awards{padding:8px 8px 12px}
+ html.ct-cards #show-history h2,html.ct-cards #awards h2{font-size:24px}
+ /* all seven tags show, wrapping — no sideways slide (B, 2026-12-13) */
+ html.ct-cards body:not(.ct):not(.chalk) nav.main{flex-wrap:wrap;overflow:visible;
+  justify-content:center;row-gap:7px}
+ html.ct-cards body:not(.ct):not(.chalk) section{scroll-margin-top:150px}
+}
+@media (prefers-reduced-motion:reduce){html.ct-cards{scroll-behavior:auto}}
+/* crooked cards must never make a sideways scrollbar */
+html.ct-cards,html.ct-cards body{overflow-x:clip}
+
+/* ---- TOP-DOWN TABLE, CARDS YOU CAN REARRANGE (B, 2026-12-14) ------
+   cards.js measures the spread above, then pins each card where it
+   lay, free on the bench (html.ct-table). The bench photo is already
+   straight overhead — his grid, his ruler along the top edge — so
+   the page is one long table seen from above, scrolled at readable
+   size, cards lying flat with contact shadows. No tape. */
+html.ct-table main.wrap{display:block;position:relative}
+html.ct-table main>section{cursor:grab;touch-action:auto}
+html.ct-table main>section a,html.ct-table main>section button,
+html.ct-table main>section summary,html.ct-table main>section label{cursor:pointer}
+html.ct-table main>section input,html.ct-table main>section textarea{cursor:text}
+html.ct-table main>section img{-webkit-user-drag:none;user-select:none}
+html.ct-table main>section.ct-dragging{cursor:grabbing;
+ /* picked up off the bench: shadow drops away and softens */
+ box-shadow:4px 8px 8px rgba(28,18,8,.4),18px 30px 38px rgba(28,18,8,.48),
+  38px 58px 80px rgba(28,18,8,.4)}
+html.ct-grabbing,html.ct-grabbing *{cursor:grabbing!important;user-select:none!important}
+html.ct-table nav.main{z-index:500}
+/* the "move" corner — the touch handle, so scrolling never fights it */
+.ct-grip{display:none}
+html.ct-table .ct-grip{display:block;position:absolute;top:-19px;right:18px;z-index:5;
+ padding:5px 13px 7px;font-size:15.5px;line-height:1;color:#c9ab7d;opacity:.92;
+ background-color:#3f3832;background-image:var(--char,none);background-size:850px 650px;
+ background-position:-420px -200px;box-shadow:2px 2px 4px rgba(28,18,8,.5);
+ -webkit-text-stroke:.6px currentColor;transform:rotate(2deg);cursor:grab;
+ touch-action:none;user-select:none;-webkit-user-select:none;
+ border-bottom:2px dashed rgba(201,171,125,.55)}
+html.ct-table .ct-grip:hover{opacity:1}
+/* the tools on the near edge of the table: hint, the knife itself,
+   put 'em back. The knife used to be a small tan word on a charcoal
+   scrap — same colours as the cards under it, 25px tall on a phone,
+   and B couldn't see it (2026-12-14). Now it is a real craft knife
+   on a solid plaque with a cream edge, always on top, big to tap. */
+.ct-tabletag{display:none}
+html.ct-table .ct-tabletag{display:flex;align-items:flex-end;gap:10px;
+ position:fixed;z-index:1200;pointer-events:none;
+ right:calc(14px + env(safe-area-inset-right,0px));
+ bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+html.ct-table .ct-tabletag>*{pointer-events:auto}
+html.ct-table .ct-tablehint{padding:8px 15px 10px;color:#efe5d1;font-size:17px;
+ line-height:1.2;white-space:nowrap;transform:rotate(-1.2deg);
+ background-color:#3f3832;background-image:var(--char,none);background-size:850px 650px;
+ background-position:-300px -160px;box-shadow:2px 3px 5px rgba(28,18,8,.55),9px 14px 24px rgba(28,18,8,.45)}
+html.ct-table .ct-knife-btn{display:flex;align-items:center;gap:9px;order:3;
+ min-height:62px;padding:7px 16px 8px 12px;cursor:pointer;font:inherit;
+ color:#2b2118;background:#efe3cb;border:3px solid #2b2118;border-radius:7px;
+ box-shadow:0 0 0 2px rgba(239,227,203,.75),3px 5px 7px rgba(20,12,4,.6),12px 18px 28px rgba(20,12,4,.5);
+ transform:rotate(-1deg);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.ct-table .ct-knife-art{width:88px;height:27px;flex:0 0 auto;
+ filter:drop-shadow(2px 3px 2px rgba(43,33,24,.45))}
+html.ct-table .ct-knife-word{font-size:24px;line-height:1;white-space:nowrap;
+ -webkit-text-stroke:.8px currentColor}
+html.ct-table .ct-knife-btn:hover{background:#f7edd8}
+html.ct-table .ct-knife-btn:active{transform:rotate(-1deg) translateY(2px)}
+html.ct-table .ct-reset{order:2;min-height:54px;padding:6px 15px 8px;cursor:pointer;
+ font:inherit;font-size:18px;line-height:1.1;color:#efe5d1;white-space:nowrap;
+ background-color:#332b24;background-image:var(--char,none);background-size:850px 650px;
+ background-position:-300px -160px;border:2px solid rgba(239,229,209,.85);border-radius:7px;
+ box-shadow:3px 5px 7px rgba(20,12,4,.6),10px 15px 24px rgba(20,12,4,.45);
+ transform:rotate(.8deg);-webkit-text-stroke:.6px currentColor;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.ct-table .ct-reset:hover{color:#fff6e2}
+@media (max-width:640px){
+ /* a little table showing round each card, so it can shift sideways too */
+ html.ct-cards main>section{width:94%}
+ html.ct-table .ct-grip{font-size:16.5px;padding:8px 15px 9px;top:-23px;opacity:1}
+ /* tools spread across the near edge, clear of the phone's own bars */
+ html.ct-table .ct-tabletag{left:calc(8px + env(safe-area-inset-left,0px));
+  right:calc(8px + env(safe-area-inset-right,0px));
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  justify-content:space-between;gap:8px}
+ html.ct-table .ct-tablehint{display:none}
+ html.ct-table .ct-knife-btn{min-height:66px;padding:7px 13px 8px 9px;gap:7px}
+ html.ct-table .ct-knife-art{width:86px;height:26px}
+ html.ct-table .ct-knife-word{font-size:22px}
+ /* his handwriting runs wide: reset wraps to two lines so the knife
+    keeps its size and both stay on a 360px screen */
+ html.ct-table .ct-reset{min-height:62px;width:116px;white-space:normal;
+  font-size:17px;line-height:1.15;padding:5px 8px 7px}
+}
+
+/* ---- the craft knife (B, 2026-12-14: "could we be able to cut
+   the cards") — straight ruler cuts, pieces are real paper ------- */
+html.ct-knife main,html.ct-knife main *{cursor:crosshair!important}
+html.ct-knife main,html.ct-knife main *{touch-action:none!important}
+/* knife in hand: the plaque goes copper and says done */
+html.ct-table .ct-knife-btn.on{background:#c2672a;color:#fff3df;border-color:#2b1708}
+html.ct-table .ct-knife-btn.on:hover{background:#cd7132}
+html.ct-knife .ct-tablehint{color:#2b2118;background:#efe3cb;background-image:none;
+ border:2px solid #2b2118;-webkit-text-stroke:.6px currentColor}
+/* cut size, only while the knife is up: thin / regular / wide on
+   a cream plaque above the tools, the bar showing the strip */
+.ct-cutsize{display:none}
+html.ct-knife .ct-cutsize{display:flex;gap:6px;position:absolute;right:0;
+ bottom:calc(100% + 10px);padding:6px;background:#efe3cb;
+ border:3px solid #2b2118;border-radius:7px;transform:rotate(-.6deg);
+ box-shadow:0 0 0 2px rgba(239,227,203,.75),3px 5px 7px rgba(20,12,4,.6),
+  12px 18px 28px rgba(20,12,4,.5)}
+html.ct-table .ct-size-btn{display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:5px;min-height:54px;min-width:76px;padding:6px 10px 7px;
+ cursor:pointer;font:inherit;font-size:18px;line-height:1;color:#2b2118;
+ background:transparent;border:2px solid rgba(43,33,24,.45);border-radius:6px;
+ -webkit-text-stroke:.6px currentColor;-webkit-tap-highlight-color:transparent;
+ touch-action:manipulation}
+html.ct-table .ct-size-btn .ct-size-bar{display:block;width:38px;background:#2b2118}
+html.ct-table .ct-size-btn .bar-thin{height:2px}
+html.ct-table .ct-size-btn .bar-regular{height:7px}
+html.ct-table .ct-size-btn .bar-wide{height:15px}
+html.ct-table .ct-size-btn.on{background:#c2672a;color:#fff3df;border-color:#2b1708}
+html.ct-table .ct-size-btn.on .ct-size-bar{background:#fff3df}
+@media (max-width:640px){
+ /* the instruction pops up above the size plaque, where it can't
+    be missed and covers neither the knife nor put 'em back */
+ html.ct-knife .ct-tablehint{display:block;position:absolute;right:0;
+  bottom:calc(100% + 92px);font-size:18px;padding:9px 15px 11px}
+ html.ct-table .ct-size-btn{min-height:58px;min-width:72px;font-size:17.5px;padding:6px 8px 7px}
+}
+.ct-cutline{position:absolute;left:0;top:0;z-index:400;pointer-events:none}
+.ct-cutline .cut-strip{stroke:rgba(194,103,42,.45);stroke-linecap:round}
+.ct-cutline .ruler-edge{stroke:rgba(210,205,195,.45);stroke-width:9;stroke-linecap:round}
+.ct-cutline .blade{stroke:#f2e9d4;stroke-width:2;stroke-dasharray:7 5;stroke-linecap:round}
+.ct-piece{position:absolute;pointer-events:none;cursor:grab;touch-action:none;
+ /* shadow follows the cut shape, not the old rectangle */
+ filter:drop-shadow(3px 5px 4px rgba(28,18,8,.55)) drop-shadow(12px 20px 18px rgba(28,18,8,.42))}
+.ct-piece.ct-dragging{cursor:grabbing;
+ filter:drop-shadow(5px 9px 6px rgba(28,18,8,.42)) drop-shadow(22px 36px 30px rgba(28,18,8,.45))}
+.ct-piece>section{pointer-events:auto}
+/* a cut piece is paper — its links and fields are done until reset */
+.ct-piece section a,.ct-piece section button,.ct-piece section input,
+.ct-piece section textarea,.ct-piece section summary,.ct-piece section label{pointer-events:none}
+.ct-freshedge{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ct-freshedge line{stroke:#e9dcbf;stroke-width:2.6;stroke-linecap:round;opacity:.95}
+
+/* ---- MIXED MEDIA (B, 2026-12-14: "each container has it's separate
+   own design, kind of mixed media") — real things on a cutting
+   table, one material apiece, his palette and handwriting
+   throughout, ink adapted to every surface. No tape.
+     2027 Season .... a piece of slate, chalked
+     Track Record ... stamped copper plate, riveted
+     The Work ....... a wood offcut label (the prints stay prints)
+     Schedule ....... a cream calendar card
+     Statement ...... canvas on wood, his own process
+     Field Notes .... a torn notebook page
+     Show History ... an aged ledger
+     Awards ......... charcoal with a gold-foiled edge
+     Latest Honors .. kraft card, gold seal pressed in the corner
+     Contact ........ a postcard
+     Appreciation ... blackened steel plate                        */
+html.ct-cards .lead,html.ct-cards #track,html.ct-cards #work,
+html.ct-cards #schedule,html.ct-cards #about,html.ct-cards #notes,
+html.ct-cards #show-history,html.ct-cards #awards,
+html.ct-cards #recent-awards,html.ct-cards #contact,
+html.ct-cards section.donate{border-image:none;padding:24px 28px 26px}
+
+/* slate */
+html.ct-cards .lead{border:3px solid #20242a;border-radius:4px;color:#f2eee2;
+ background-color:#2e333b;
+ background-image:radial-gradient(ellipse 340px 90px at 78% 18%,rgba(240,238,228,.10),transparent 70%),
+  radial-gradient(ellipse 260px 70px at 16% 86%,rgba(240,238,228,.08),transparent 70%),
+  linear-gradient(rgba(24,28,34,.42),rgba(24,28,34,.42)),url(assets/chalkboard-slate.jpg);
+ background-size:auto,auto,auto,900px 600px;background-position:0 0,0 0,0 0,-120px -80px}
+html.ct-cards .lead h1{color:#f6f2e6}
+html.ct-cards .lead .kick,html.ct-cards .lead .note{color:#dfa26c}
+html.ct-cards .lead .facts{color:#e8b07c;border-color:#e8b07c}
+
+/* stamped copper plate */
+html.ct-cards #track{border:2px solid #4a2c17;border-radius:6px;color:#f7e8d2;
+ background-color:#74482a;
+ background-image:
+  radial-gradient(circle 7px at 20px 20px,#e6c096 0 2px,#8a5a34 3px 5px,#3d2513 6px,transparent 7px),
+  radial-gradient(circle 7px at calc(100% - 20px) 20px,#e6c096 0 2px,#8a5a34 3px 5px,#3d2513 6px,transparent 7px),
+  radial-gradient(circle 7px at 20px calc(100% - 20px),#e6c096 0 2px,#8a5a34 3px 5px,#3d2513 6px,transparent 7px),
+  radial-gradient(circle 7px at calc(100% - 20px) calc(100% - 20px),#e6c096 0 2px,#8a5a34 3px 5px,#3d2513 6px,transparent 7px),
+  radial-gradient(ellipse 300px 130px at 86% 90%,rgba(96,122,102,.38),transparent 70%),
+  radial-gradient(ellipse 240px 110px at 8% 6%,rgba(58,34,18,.5),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(255,220,180,.05) 0 2px,transparent 2px 5px),
+  linear-gradient(128deg,#8a5a34,#6b4125 42%,#7d5130 68%,#5d3820)}
+html.ct-cards #track .kick{color:#f0c491}
+html.ct-cards #track h2{color:#f9ecd8;text-shadow:1px 1px 0 rgba(40,22,10,.65)}
+html.ct-cards #track .stats .n,html.ct-cards #track .stats>div:nth-child(2) .n,
+html.ct-cards #track .stats>div:nth-child(3) .n{color:#f9e3c2;
+ text-shadow:1px 2px 0 rgba(40,22,10,.7)}
+html.ct-cards #track .stats .l{color:#eed3ae}
+html.ct-cards #track .more a{color:#ffd9a3}
+
+/* wood offcut */
+html.ct-cards #work{border:2px solid #5d4126;border-radius:3px;padding:20px 14px 22px;
+ background-color:#a87f52;
+ background-image:radial-gradient(ellipse 60px 16px at 80% 70%,rgba(80,52,26,.55),rgba(80,52,26,.18) 55%,transparent 75%),
+  repeating-linear-gradient(93deg,rgba(80,52,26,.20) 0 2px,transparent 2px 9px,rgba(255,226,180,.12) 9px 11px,transparent 11px 19px),
+  linear-gradient(96deg,#b38a5a,#9a7247 55%,#ac8153)}
+html.ct-cards #work .kick{color:#33200e}
+
+/* --- the light surfaces: dark ink, every line of it --------------- */
+html.ct-cards #schedule,html.ct-cards #about,html.ct-cards #notes,
+html.ct-cards #show-history,html.ct-cards #recent-awards,
+html.ct-cards #contact{color:#2b2118}
+html.ct-cards #schedule h2,html.ct-cards #about h2,html.ct-cards #notes h2,
+html.ct-cards #show-history h2,html.ct-cards #recent-awards h2,
+html.ct-cards #contact h2{color:#241a12;text-shadow:none}
+html.ct-cards #schedule .kick,html.ct-cards #about .kick,html.ct-cards #notes .kick,
+html.ct-cards #show-history .kick,html.ct-cards #recent-awards .kick{color:#83491c}
+html.ct-cards #schedule a,html.ct-cards #about a,html.ct-cards #notes a,
+html.ct-cards #show-history a,html.ct-cards #recent-awards a,
+html.ct-cards #contact a{color:#6e3d15}
+
+/* calendar card */
+html.ct-cards #schedule{border:2px solid #a3906f;border-radius:5px;padding-top:34px;
+ background-color:#f1e7d0;
+ background-image:linear-gradient(#9c5a2c 0 15px,#7c4520 15px 18px,transparent 18px),
+  radial-gradient(circle 6px at 50% 9px,#3a2c1c 0 4px,transparent 5px),
+  repeating-linear-gradient(90deg,transparent 0 63px,rgba(120,96,64,.10) 63px 64px),
+  radial-gradient(ellipse 280px 160px at 92% 96%,rgba(160,120,70,.20),transparent 70%),
+  linear-gradient(#f4ead4,#eadfc4)}
+html.ct-cards #schedule ul.shows li{border-bottom:1.5px solid rgba(120,96,64,.35)}
+html.ct-cards #schedule ul.shows .d{color:#83491c}
+html.ct-cards #schedule ul.shows li:nth-child(4n+2) .d{color:#4c5f4a}
+html.ct-cards #schedule ul.shows li:nth-child(4n+3) .d{color:#6e3d15}
+html.ct-cards #schedule ul.shows li:nth-child(4n+4) .d{color:#44586a}
+html.ct-cards #schedule ul.shows .v span{color:#5a4a38}
+html.ct-cards #schedule .legend{color:#6e3d15}
+
+/* canvas on wood */
+html.ct-cards #about{border:14px solid #6f4f2e;padding:20px 22px 22px;
+ background-color:#e9dfc9;
+ background-image:repeating-linear-gradient(0deg,rgba(120,98,68,.13) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(120,98,68,.13) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse 320px 200px at 50% 42%,rgba(255,250,235,.55),transparent 75%),
+  linear-gradient(#ece1cb,#e0d2b2);
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5),
+  22px 34px 54px rgba(28,18,8,.34),inset 0 0 0 2px rgba(70,48,24,.55),
+  inset 0 0 34px rgba(120,90,50,.28)}
+html.ct-cards #about .byg .q{color:#6e3d15;border-left-color:#9c5a2c}
+html.ct-cards #about .byg .sign .motto{color:#83491c}
+html.ct-cards #about .byg .sign .name{color:#5a4a38}
+
+/* torn notebook page */
+html.ct-cards #notes{border:1.5px solid #b3a284;padding-left:52px;
+ background-color:#f3ecd9;
+ background-image:radial-gradient(circle 8px at 22px 50%,#8a7a5e 0 5px,#cfc0a0 6px 7px,transparent 8px),
+  linear-gradient(90deg,transparent 40px,rgba(156,90,44,.55) 40px 42px,transparent 42px),
+  repeating-linear-gradient(0deg,transparent 0 29px,rgba(90,110,130,.30) 29px 30px),
+  radial-gradient(ellipse 260px 140px at 96% 4%,rgba(160,120,70,.18),transparent 70%),
+  linear-gradient(#f5efdd,#ece1c6);
+ background-size:44px 86px,auto,auto,auto,auto;
+ background-repeat:repeat-y,no-repeat,repeat,no-repeat,no-repeat}
+html.ct-cards #notes .notes div{color:#2b2118;background:rgba(255,252,240,.42);
+ border:1.5px dashed rgba(110,84,50,.5)}
+html.ct-cards #notes .notes div:nth-child(2){color:#33402f}
+html.ct-cards #notes .notes div:nth-child(3){color:#3a2a1c}
+
+/* aged ledger */
+html.ct-cards #show-history{border:2px solid #7d6a4c;padding:18px 24px 20px;
+ background-color:#e3d3ae;
+ background-image:linear-gradient(90deg,transparent 30px,rgba(140,70,40,.5) 30px 32px,transparent 32px 36px,rgba(140,70,40,.28) 36px 37px,transparent 37px),
+  repeating-linear-gradient(0deg,transparent 0 27px,rgba(96,116,92,.34) 27px 28px),
+  radial-gradient(ellipse 300px 190px at 4% 98%,rgba(140,100,55,.30),transparent 70%),
+  radial-gradient(ellipse 220px 130px at 98% 2%,rgba(140,100,55,.24),transparent 70%),
+  linear-gradient(#e7d8b4,#dcc79c)}
+html.ct-cards #show-history .sub{color:#57462e}
+html.ct-cards #show-history .sub b{color:#6e3d15}
+html.ct-cards #show-history details{border:1.5px dashed rgba(96,76,44,.55);
+ background:rgba(255,248,228,.38)}
+html.ct-cards #show-history summary .y{color:#6e3d15}
+html.ct-cards #show-history summary .n{color:#57462e}
+html.ct-cards #show-history summary::after{color:#83491c}
+html.ct-cards #show-history li{border-top:1.5px dashed rgba(96,76,44,.4)}
+html.ct-cards #show-history li .w{color:#5f5040}
+html.ct-cards #show-history li .d{color:#6e3d15}
+
+/* charcoal, gold-foiled edge */
+html.ct-cards #awards{border:3px solid #c9a45c;padding:18px 24px 20px;color:#f3e9d2;
+ background-color:#322c26;
+ background-image:radial-gradient(ellipse 280px 150px at 88% 6%,rgba(201,164,92,.16),transparent 70%),
+  var(--char);background-size:auto,850px 650px;background-position:0 0,-260px -140px;
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5),
+  22px 34px 54px rgba(28,18,8,.34),inset 0 0 0 2px #322c26,
+  inset 0 0 0 3.5px rgba(201,164,92,.75)}
+html.ct-cards #awards .kick{color:#d9b877}
+html.ct-cards #awards h2{color:#f6e8c8}
+html.ct-cards #awards summary .y,html.ct-cards #awards .sub b{color:#d9b877}
+
+/* kraft card, gold seal */
+html.ct-cards #recent-awards{border:2px solid #6f5232;border-radius:4px;
+ background-color:#b28a5c;
+ background-image:radial-gradient(circle 42px at calc(100% - 56px) calc(100% - 52px),
+   rgba(217,184,119,.95) 0 24px,rgba(170,132,66,.95) 25px 31px,rgba(120,90,40,.6) 32px 36px,transparent 42px),
+  repeating-linear-gradient(0deg,rgba(90,64,36,.07) 0 1px,transparent 1px 4px),
+  radial-gradient(ellipse 280px 170px at 6% 4%,rgba(255,230,190,.22),transparent 70%),
+  linear-gradient(120deg,#b99064,#a67e52 60%,#b08658)}
+html.ct-cards #recent-awards .kick{color:#5d3a16}
+html.ct-cards #recent-awards ul.awl li{border-bottom:1.5px dashed rgba(80,56,30,.5)}
+html.ct-cards #recent-awards ul.awl b{color:#5d3a16}
+html.ct-cards #recent-awards .more{padding-right:96px}
+
+/* postcard */
+html.ct-cards #contact{border:2px solid #a3906f;border-radius:5px;
+ background-color:#f2e9d4;
+ background-image:repeating-linear-gradient(45deg,rgba(156,90,44,.65) 0 12px,transparent 12px 24px,rgba(68,88,106,.6) 24px 36px,transparent 36px 48px),
+  radial-gradient(ellipse 280px 170px at 4% 100%,rgba(160,120,70,.18),transparent 70%);
+ background-size:100% 9px,auto;
+ background-position:0 0,0 0;background-repeat:no-repeat}
+html.ct-cards #contact::before{content:"";position:absolute;top:20px;right:20px;
+ width:52px;height:64px;pointer-events:none;transform:rotate(3deg);
+ border:2px dashed rgba(110,84,50,.65);
+ background:radial-gradient(ellipse 30px 22px at 50% 38%,rgba(96,116,92,.55),transparent 72%),
+  linear-gradient(rgba(156,90,44,.30),rgba(156,90,44,.14))}
+html.ct-cards #contact .byg label{color:#5a4630}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ background:rgba(255,252,242,.78);border:1.5px solid rgba(110,84,50,.6);color:#2b2118}
+html.ct-cards #contact .byg input::placeholder,
+html.ct-cards #contact .byg textarea::placeholder{color:#7d6a52}
+html.ct-cards #contact .byg .formmsg.ok{color:#4c5f4a}
+html.ct-cards #contact .byg .formmsg.err{color:#8a3b1c}
+
+/* blackened steel */
+html.ct-cards section.donate{border:2px solid #17191c;border-radius:6px;color:#ece5d4;
+ background-color:#33373c;
+ background-image:
+  radial-gradient(circle 7px at 20px 20px,#c9cdd2 0 2px,#565c63 3px 5px,#14161a 6px,transparent 7px),
+  radial-gradient(circle 7px at calc(100% - 20px) 20px,#c9cdd2 0 2px,#565c63 3px 5px,#14161a 6px,transparent 7px),
+  radial-gradient(circle 7px at 20px calc(100% - 20px),#c9cdd2 0 2px,#565c63 3px 5px,#14161a 6px,transparent 7px),
+  radial-gradient(circle 7px at calc(100% - 20px) calc(100% - 20px),#c9cdd2 0 2px,#565c63 3px 5px,#14161a 6px,transparent 7px),
+  radial-gradient(ellipse 260px 140px at 90% 96%,rgba(156,90,44,.30),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(230,235,240,.045) 0 2px,transparent 2px 5px),
+  linear-gradient(135deg,#3d4249,#2c3036 48%,#363b42 75%,#26292f)}
+html.ct-cards section.donate .dnc{background:rgba(10,12,15,.34);
+ border:1.5px dashed rgba(217,184,119,.55)}
+html.ct-cards section.donate .dnc-t{color:#e3c184}
+
+@media (max-width:640px){
+ html.ct-cards .lead,html.ct-cards #track,html.ct-cards #schedule,
+ html.ct-cards #notes,html.ct-cards #recent-awards,html.ct-cards #contact,
+ html.ct-cards section.donate{padding:20px 18px 22px}
+ html.ct-cards #notes{padding-left:48px}
+ html.ct-cards #about{border-width:11px;padding:17px 16px 19px}
+ html.ct-cards #show-history,html.ct-cards #awards{padding:15px 14px 17px}
+ html.ct-cards #contact::before{width:42px;height:52px;top:16px;right:14px}
+}
+
+/* ---- THE WHOLE TABLE, ZOOMED OUT (B, 2026-12-14: "i want a zoomed
+   out view like the evidence board, but it's top down view") -------
+   cards.js puts every card, print, the header and the footer on one
+   top-down table in table coordinates and moves a camera over it:
+   opening is the whole table, click a card and the camera comes
+   down close. No page scroll, so touch can drag cards directly.
+   The bench itself is the stage background, scaled and moved with
+   the camera in JS, so the table runs on past every edge. */
+html.ct-zoom,html.ct-zoom body{height:100%;overflow:hidden}
+html.ct-zoom .ruler{position:fixed;left:0;right:0;top:0;height:64px;z-index:800;
+ box-shadow:0 5px 12px rgba(28,18,8,.45)}
+.ct-stage{position:fixed;left:0;right:0;top:64px;bottom:0;overflow:hidden;
+ background-color:#957b5b;background-image:url(assets/bench.webp);
+ background-repeat:repeat;touch-action:none}
+html.ct-zoom main.wrap{display:block;position:absolute;left:0;top:0;
+ max-width:none;margin:0;padding:0;transform-origin:0 0}
+html.ct-zoom main.wrap.ct-cam{transition:transform .68s cubic-bezier(.22,.75,.24,1)}
+html.ct-zoom .ct-grip{display:none!important}
+html.ct-zoom main>section{touch-action:none}
+html.ct-zoom:not(.ct-knife) .ct-stage{cursor:grab}
+html.ct-zoom.ct-zoomed:not(.ct-knife) .ct-stage{cursor:grab}
+@media (prefers-reduced-motion:reduce){html.ct-zoom main.wrap.ct-cam{transition:none}}
+@media (max-width:640px){
+ html.ct-zoom .ruler{height:44px}
+ .ct-stage{top:44px}
+}
+/* the header, lying on the table like everything else: his charcoal
+   sheet, logo, and all seven tags on it */
+html.ct-zoom #ct-head{padding:20px 30px 22px;color:#f3ecdb;
+ background-color:#3a332d;border:18px solid transparent;
+ border-image:var(--ct-headpaper,none) 52 fill/18px stretch;
+ border-image-source:url(assets/paper1.webp)}
+html.ct-zoom #ct-head header.site{width:auto;max-width:none;margin:0;padding:0;
+ border:0;border-image:none;background:none;box-shadow:none}
+html.ct-zoom #ct-head nav.main{position:static!important;display:flex;flex-wrap:wrap;
+ width:auto!important;max-width:none!important;height:auto!important;
+ margin:20px 0 0!important;padding:0!important;gap:13px 15px;
+ justify-content:flex-start;align-items:center;align-content:center;
+ transform:none!important;pointer-events:auto;overflow:visible}
+html.ct-zoom #ct-head nav.main a{pointer-events:auto;font-size:24px!important;
+ padding:5px 20px 8px!important;margin:0!important;cursor:pointer}
+html.ct-zoom #ct-footer{padding:0;background:none;box-shadow:none}
+html.ct-zoom #ct-footer footer.bygft{width:100%;max-width:none;margin:0;
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5),
+  22px 34px 54px rgba(28,18,8,.34)}
+html.ct-zoom #ct-footer footer.bygft p{font-size:16px;line-height:1.5}
+/* back to the whole table */
+.ct-back{display:none}
+html.ct-zoomed .ct-back{display:block;position:fixed;z-index:1200;
+ left:calc(14px + env(safe-area-inset-left,0px));top:78px;
+ min-height:52px;padding:6px 18px 9px;cursor:pointer;font:inherit;font-size:20px;
+ line-height:1.1;color:#2b2118;background:#efe3cb;border:3px solid #2b2118;
+ border-radius:7px;transform:rotate(-1.2deg);-webkit-text-stroke:.7px currentColor;
+ box-shadow:0 0 0 2px rgba(239,227,203,.75),3px 5px 7px rgba(20,12,4,.6),
+  10px 15px 24px rgba(20,12,4,.45);touch-action:manipulation}
+html.ct-zoomed .ct-back:hover{background:#f7edd8}
+@media (max-width:640px){html.ct-zoomed .ct-back{top:56px;min-height:50px;font-size:18px}}
+/* the fixed knife plaque only steps in when the table knife is out of
+   frame (zoomed) or in your hand — on the whole table, the real
+   paper knife lying there is the tool */
+html.ct-zoom:not(.ct-zoomed):not(.ct-knife) .ct-knife-btn{display:none}
+html.ct-knife .ct-stage,html.ct-knife .ct-stage *{cursor:crosshair!important}
+
+/* ---- a paper cutting knife on the table (B, 2026-12-14: "you can
+   place a knife on the table" / "use a paper cutting knife") ------
+   X-Acto style, top down: small triangular #11 blade, collet,
+   knurled grip, slim pen-like metal handle, lying at an angle with
+   its own shadow and a little scrap tag so people know it picks up. */
+.ct-table-knife{position:absolute;z-index:60;width:490px;height:86px;
+ padding:0;border:0;background:none;cursor:grab;font:inherit;
+ transform:rotate(-21deg);-webkit-tap-highlight-color:transparent;touch-action:none}
+.ct-table-knife svg{display:block;width:490px;height:64px;overflow:visible;
+ filter:drop-shadow(4px 7px 4px rgba(28,18,8,.55)) drop-shadow(14px 22px 14px rgba(28,18,8,.38));
+ transition:transform .18s ease,filter .18s ease}
+.ct-table-knife .ct-knife-tag{position:absolute;left:196px;top:58px;
+ padding:3px 14px 6px;font-size:21px;line-height:1;color:#2b2118;white-space:nowrap;
+ background:#efe3cb;border:2.5px solid #2b2118;border-radius:5px;
+ transform:rotate(2deg);-webkit-text-stroke:.7px currentColor;
+ box-shadow:2px 3px 5px rgba(20,12,4,.55)}
+.ct-table-knife:hover svg,.ct-table-knife:focus-visible svg{transform:translateY(-7px) rotate(-1.2deg);
+ filter:drop-shadow(6px 13px 6px rgba(28,18,8,.5)) drop-shadow(22px 34px 20px rgba(28,18,8,.4))}
+.ct-table-knife:hover .ct-knife-tag,.ct-table-knife:focus-visible .ct-knife-tag{background:#fff3d8}
+html.ct-knife .ct-table-knife{visibility:hidden} /* in your hand */
+html.ct-table .ct-knife-art{display:block;width:118px;height:22px}
+html.ct-table .ct-knife-art svg{display:block;width:118px;height:22px;overflow:visible}
+@media (max-width:640px){html.ct-table .ct-knife-art,html.ct-table .ct-knife-art svg{width:104px;height:20px}}
+/* table coordinates, not viewport ones: a card is the same card on
+   an unfolded phone as on a PC */
+@media (min-width:641px){
+ html.ct-zoom .lead h1{font-size:47px}
+ html.ct-zoom #show-history summary,html.ct-zoom #awards summary{
+  flex-direction:row;align-items:center;padding:1px 1px 2px;min-height:34px}
+ html.ct-zoom #show-history summary::after,html.ct-zoom #awards summary::after{
+  position:static;transform:none;margin-left:auto}
+ html.ct-zoom #show-history h2,html.ct-zoom #awards h2{font-size:26px}
+ html.ct-zoom #notes .notes{grid-template-columns:repeat(3,1fr)}
+}
+html.ct-zoom .ctViewBtn{position:fixed!important;right:14px;top:10px;z-index:1300}
+@media (max-width:640px){html.ct-zoom .ctViewBtn{top:5px;right:8px;font-size:14px!important;padding:2px 10px 4px!important}}
+html.ct-zoom .totopwrap{display:none} /* no scroll; "whole table" does this job */
+/* the knife in your hand: native cursor gone, blade tip on the point */
+html.ct-knife .ct-stage,html.ct-knife .ct-stage *{cursor:none!important}
+.ct-hand-knife{display:none;position:fixed;z-index:1500;width:0;height:0;
+ pointer-events:none;transform:rotate(-38deg)}
+.ct-hand-knife.on{display:block}
+.ct-hand-art{position:absolute;left:-2.4px;top:-26.9px;width:300px;height:39.2px}
+.ct-hand-art svg{display:block;width:300px;height:39.2px;overflow:visible;
+ filter:drop-shadow(3px 9px 5px rgba(20,12,4,.5)) drop-shadow(10px 20px 12px rgba(20,12,4,.35))}
+
+/* ---- MORE INDIVIDUAL, MORE DECORATIVE (B, 2026-12-14) ------------
+   The mixed-media pass swapped materials; this one makes each
+   container its own handmade OBJECT, readable as such in the
+   zoomed-out overview: a framed slate with its chalk tray, a
+   hammered riveted copper plate, a routed wood plank, a spiral
+   calendar, a stapled canvas, a ring notebook with a coffee ring,
+   a cloth-spined ledger with index tabs, a gold-foiled velvet
+   plaque, a stitched certificate with seal and ribbons, an airmail
+   postcard with stamp and postmark, a riveted steel plate with a
+   copper nameplate, a stitched charcoal header sheet and a
+   perforated ticket footer. Ornament lives in backgrounds and
+   pointer-events:none pseudos inside each section, so a cut piece
+   carries its decoration with it and nothing covers text, links,
+   the form, the QR or the years. No tape, his palette, his hand. */
+html.ct-cards :is(#ct-head,.lead,#track,#work,#schedule,#about,#notes,
+ #show-history,#awards,#recent-awards,#contact,section.donate,#ct-footer)
+ >*:not(.ct-grip){position:relative;z-index:1}
+html.ct-cards :is(#ct-head,.lead,#track,#work,#schedule,#about,#notes,
+ #show-history,#awards,#recent-awards,#contact,section.donate)::before,
+html.ct-cards :is(#ct-head,.lead,#track,#work,#schedule,#about,#notes,
+ #show-history,#awards,#recent-awards,#contact,section.donate)::after{
+ content:"";position:absolute;pointer-events:none}
+html.ct-cards :is(#ct-head,.lead,#track,#work,#schedule,#about,#notes,
+ #show-history,#awards,#recent-awards,#contact,section.donate)::before{z-index:0}
+html.ct-cards :is(#ct-head,.lead,#track,#work,#schedule,#about,#notes,
+ #show-history,#awards,#recent-awards,#contact,section.donate)::after{z-index:2}
+
+/* header — his charcoal sheet, copper stitching all round and a
+   brass screw in every corner */
+html.ct-zoom #ct-head::before{inset:7px;border:3px dashed rgba(201,144,98,.85);
+ border-radius:10px 3px 12px 4px;box-shadow:inset 0 0 0 5px rgba(20,14,9,.25)}
+html.ct-zoom #ct-head::after{inset:0;background:
+ radial-gradient(circle 11px at 24px 24px,#f0d3a0 0 3px,#b07a42 4px 7px,#4a2e16 8px 9px,transparent 11px),
+ radial-gradient(circle 11px at calc(100% - 24px) 24px,#f0d3a0 0 3px,#b07a42 4px 7px,#4a2e16 8px 9px,transparent 11px),
+ radial-gradient(circle 11px at 24px calc(100% - 24px),#f0d3a0 0 3px,#b07a42 4px 7px,#4a2e16 8px 9px,transparent 11px),
+ radial-gradient(circle 11px at calc(100% - 24px) calc(100% - 24px),#f0d3a0 0 3px,#b07a42 4px 7px,#4a2e16 8px 9px,transparent 11px)}
+
+/* 2027 Season — a real slate in a chunky wood frame, chalked
+   double rule inside, chalk tray along the bottom with the sticks
+   and the felt eraser still sitting in it */
+html.ct-cards .lead{border:16px solid #654626;border-radius:7px;
+ padding:16px 26px 34px;outline:3px solid #38240f;outline-offset:-3px;
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5),
+  22px 34px 54px rgba(28,18,8,.34),inset 0 0 0 3px rgba(12,14,18,.8),
+  inset 0 0 46px rgba(10,12,16,.55)}
+html.ct-cards .lead::before{inset:9px;border:3px solid rgba(246,242,230,.55);
+ border-radius:255px 14px 225px 14px/14px 225px 14px 255px;
+ box-shadow:inset 0 0 0 4px rgba(46,51,59,.0),0 0 0 3px rgba(223,162,108,.28);
+ background:radial-gradient(ellipse 200px 54px at 12% 96%,rgba(246,242,230,.16),transparent 70%),
+  radial-gradient(ellipse 150px 44px at 94% 8%,rgba(246,242,230,.13),transparent 70%)}
+html.ct-cards .lead::after{left:26px;right:26px;bottom:5px;height:20px;
+ border-radius:3px;border:2px solid #38240f;
+ background:linear-gradient(90deg,transparent 0 58px,#f6f2e6 58px 128px,transparent 128px 140px,
+   #dfa26c 140px 198px,transparent 198px calc(100% - 118px),#4a4038 calc(100% - 118px) calc(100% - 44px),transparent calc(100% - 44px)) center/100% 8px no-repeat,
+  repeating-linear-gradient(93deg,rgba(56,36,15,.45) 0 2px,transparent 2px 11px),
+  linear-gradient(#8a6438,#5d3f20 55%,#45300f);
+ box-shadow:0 3px 5px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,226,180,.35)}
+html.ct-cards .lead .kick::after{content:"  ✦ ✦ ✦";color:rgba(246,242,230,.75)}
+
+/* Track Record — hammered copper plate: rivets marching round all
+   four edges, engraved double border, patina, and the three numbers
+   stamped into their own inset panels */
+html.ct-cards #track{border:3px solid #3d2513;border-radius:20px;padding:22px 34px 24px;
+ background-image:
+  radial-gradient(ellipse 90px 46px at 18% 22%,rgba(255,220,180,.20),transparent 70%),
+  radial-gradient(ellipse 70px 38px at 62% 78%,rgba(58,34,18,.35),transparent 70%),
+  radial-gradient(ellipse 60px 34px at 84% 26%,rgba(255,220,180,.16),transparent 70%),
+  radial-gradient(ellipse 80px 42px at 38% 92%,rgba(96,122,102,.34),transparent 70%),
+  radial-gradient(ellipse 300px 130px at 92% 96%,rgba(96,122,102,.48),transparent 70%),
+  radial-gradient(ellipse 200px 100px at 4% 4%,rgba(96,122,102,.30),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(255,220,180,.06) 0 2px,transparent 2px 5px),
+  linear-gradient(128deg,#916236,#6b4125 42%,#835632 68%,#5d3820)}
+html.ct-cards #track::before{inset:20px;border:3px solid rgba(61,37,19,.85);
+ border-radius:13px;box-shadow:inset 0 0 0 2px rgba(255,220,180,.35),
+  inset 0 0 0 6px rgba(61,37,19,.0),inset 0 0 0 7px rgba(255,220,180,.22)}
+html.ct-cards #track::after{inset:0;background:
+ radial-gradient(circle 9px at 50% 50%,#f4d8ae 0 2.5px,#a5713e 3.5px 6px,#33200f 7px,transparent 9px) 8px 3px/64px 20px repeat-x,
+ radial-gradient(circle 9px at 50% 50%,#f4d8ae 0 2.5px,#a5713e 3.5px 6px,#33200f 7px,transparent 9px) 8px calc(100% - 3px)/64px 20px repeat-x,
+ radial-gradient(circle 9px at 50% 50%,#f4d8ae 0 2.5px,#a5713e 3.5px 6px,#33200f 7px,transparent 9px) 3px 30px/20px 64px repeat-y,
+ radial-gradient(circle 9px at 50% 50%,#f4d8ae 0 2.5px,#a5713e 3.5px 6px,#33200f 7px,transparent 9px) calc(100% - 3px) 30px/20px 64px repeat-y}
+html.ct-cards #track .stats{gap:14px;margin:12px 0 8px;flex-wrap:nowrap}
+html.ct-cards #track .stats .l{font-size:14.5px;line-height:1.3}
+html.ct-cards #track .stats>div{flex:1 1 0;min-width:0;padding:9px 12px 11px;border:3px solid rgba(61,37,19,.8);
+ border-radius:10px;background:linear-gradient(150deg,rgba(58,34,18,.42),rgba(255,220,180,.10));
+ box-shadow:inset 0 2px 7px rgba(30,17,7,.65),0 1px 0 rgba(255,220,180,.4)}
+html.ct-cards #track .kick{display:inline-block;padding:1px 14px 3px;
+ border:2.5px solid rgba(61,37,19,.85);border-radius:4px;
+ background:rgba(58,34,18,.35);box-shadow:inset 0 1px 5px rgba(30,17,7,.6)}
+
+/* The Work — a routed, burnt-in wood plank sign, nailed at both ends */
+html.ct-cards #work{border:3px solid #45300f;border-radius:9px 4px 11px 5px;
+ padding:18px 16px 20px;
+ background-image:radial-gradient(ellipse 54px 15px at 82% 72%,rgba(70,44,20,.65),rgba(70,44,20,.2) 55%,transparent 76%),
+  radial-gradient(ellipse 34px 11px at 14% 24%,rgba(70,44,20,.5),transparent 72%),
+  repeating-linear-gradient(91deg,rgba(70,44,20,.28) 0 2px,transparent 2px 8px,rgba(255,226,180,.16) 8px 10px,transparent 10px 18px),
+  linear-gradient(96deg,#ba9060,#966e42 55%,#b08252)}
+html.ct-cards #work::before{inset:8px;border:3.5px solid rgba(69,48,15,.8);
+ border-radius:7px;box-shadow:inset 0 2px 3px rgba(40,26,8,.7),0 1px 0 rgba(255,226,180,.45)}
+html.ct-cards #work::after{inset:0;background:
+ radial-gradient(circle 9px at 15px 50%,#d8dde2 0 2.5px,#767c84 3.5px 6.5px,#2c3036 7.5px,transparent 10px),
+ radial-gradient(circle 9px at calc(100% - 15px) 50%,#d8dde2 0 2.5px,#767c84 3.5px 6.5px,#2c3036 7.5px,transparent 10px)}
+html.ct-cards #work .kick{white-space:nowrap;font-size:28px;color:#2e1c08;text-shadow:0 1px 0 rgba(255,226,180,.55)}
+
+/* Schedule — a spiral-bound calendar: copper head band, steel rings
+   through punched holes, tear-off perforation, red-letter Sundays
+   down the date column (his copper, not a pastel) */
+html.ct-cards #schedule{border:2.5px solid #8d795c;border-radius:6px 6px 14px 14px;
+ padding:52px 26px 22px;
+ background-image:linear-gradient(#a35f2e 0 34px,#7c4520 34px 38px,transparent 38px),
+  repeating-linear-gradient(90deg,transparent 0 63px,rgba(120,96,64,.12) 63px 64px),
+  radial-gradient(ellipse 280px 160px at 92% 98%,rgba(160,120,70,.24),transparent 70%),
+  linear-gradient(#f5ebd5,#e9ddc0)}
+html.ct-cards #schedule::before{left:16px;right:16px;top:2px;height:46px;background:
+ radial-gradient(ellipse 11px 20px at 50% 50%,transparent 54%,#3f454d 58% 68%,#d3d8de 72% 80%,#565c63 84%,transparent 90%) 0 0/48px 46px repeat-x,
+ radial-gradient(circle 7px at 50% 78%,#4a3a26 0 5px,rgba(74,58,38,.35) 6px,transparent 7px) 0 0/48px 46px repeat-x}
+html.ct-cards #schedule::after{left:10px;right:10px;top:43px;height:0;
+ border-top:3.5px dashed rgba(110,84,50,.65)}
+html.ct-cards #schedule ul.shows li{border-bottom:2px solid rgba(120,96,64,.4);
+ padding:6px 6px}
+html.ct-cards #schedule ul.shows li:nth-child(odd){background:rgba(255,250,232,.5)}
+html.ct-cards #schedule ul.shows .d{border-right:3px solid rgba(163,95,46,.55);padding-right:8px}
+html.ct-cards #schedule h2{border-bottom:4px double rgba(131,73,28,.65);padding-bottom:5px}
+
+/* Statement — canvas wrapped on a stretcher, staples all round the
+   wrap, copper and sage paint washes dragged in from the corners */
+html.ct-cards #about{border:18px solid #634622;padding:18px 24px 20px;
+ outline:3px solid #38240f;outline-offset:-3px}
+html.ct-cards #about::before{inset:0;background:
+ radial-gradient(ellipse 240px 130px at 0% 0%,rgba(156,90,44,.42),transparent 68%),
+ radial-gradient(ellipse 220px 150px at 100% 12%,rgba(96,116,92,.38),transparent 68%),
+ radial-gradient(ellipse 260px 140px at 96% 100%,rgba(68,88,106,.30),transparent 68%),
+ radial-gradient(ellipse 190px 110px at 2% 100%,rgba(201,164,92,.36),transparent 68%)}
+html.ct-cards #about::after{inset:-13px;background:
+ repeating-linear-gradient(90deg,#d3d8de 0 13px,#565c63 13px 15px,transparent 15px 52px) 22px 3px/calc(100% - 44px) 6px no-repeat,
+ repeating-linear-gradient(90deg,#d3d8de 0 13px,#565c63 13px 15px,transparent 15px 52px) 22px calc(100% - 3px)/calc(100% - 44px) 6px no-repeat,
+ repeating-linear-gradient(0deg,#d3d8de 0 13px,#565c63 13px 15px,transparent 15px 52px) 3px 22px/6px calc(100% - 44px) no-repeat,
+ repeating-linear-gradient(0deg,#d3d8de 0 13px,#565c63 13px 15px,transparent 15px 52px) calc(100% - 3px) 22px/6px calc(100% - 44px) no-repeat}
+html.ct-cards #about .byg .q{border-left:7px solid #9c5a2c;
+ background:linear-gradient(90deg,rgba(156,90,44,.16),transparent 72%);padding:6px 10px 6px 16px}
+html.ct-cards #about h2::after{content:"  ❧";color:#83491c}
+
+/* Field Notes — a ring notebook page: steel spiral down the left,
+   ruled lines, a coffee ring, and the three notes as stitched
+   index cards in sage, cream and dusty blue */
+html.ct-cards #notes{border:2px solid #a08a66;border-radius:4px 16px 18px 5px;
+ padding:22px 24px 24px 62px;
+ background-image:linear-gradient(90deg,transparent 48px,rgba(156,90,44,.65) 48px 51px,transparent 51px),
+  repeating-linear-gradient(0deg,transparent 0 29px,rgba(90,110,130,.38) 29px 30.5px),
+  radial-gradient(ellipse 260px 140px at 98% 2%,rgba(160,120,70,.22),transparent 70%),
+  linear-gradient(#f6f0de,#eadfc2);
+ background-size:auto;background-repeat:repeat}
+html.ct-cards #notes::before{left:2px;top:14px;bottom:14px;width:48px;background:
+ radial-gradient(ellipse 21px 11px at 50% 50%,transparent 52%,#3f454d 57% 68%,#d3d8de 72% 80%,#565c63 84%,transparent 90%) 0 0/48px 52px repeat-y,
+ radial-gradient(circle 7px at 82% 50%,#5a4a34 0 5px,rgba(90,74,52,.35) 6px,transparent 7px) 0 0/48px 52px repeat-y}
+html.ct-cards #notes::after{right:20px;top:12px;width:104px;height:104px;border-radius:50%;
+ border:7px solid rgba(122,78,38,.34);box-shadow:inset 0 0 0 3px rgba(122,78,38,.16),
+  3px 2px 0 rgba(122,78,38,.12);transform:rotate(8deg) scaleY(.94)}
+html.ct-cards #notes .notes div{border:2.5px dashed rgba(80,60,36,.7);border-radius:5px;
+ box-shadow:3px 4px 7px rgba(80,58,30,.30);padding:15px 16px}
+html.ct-cards #notes .notes div:nth-child(1){background:linear-gradient(150deg,#cdd2b4,#aeb696)}
+html.ct-cards #notes .notes div:nth-child(2){background:linear-gradient(150deg,#f3e6c8,#e0cda2)}
+html.ct-cards #notes .notes div:nth-child(3){background:linear-gradient(150deg,#b9c4c6,#93a3a8)}
+
+/* Show History — the hardcover ledger: sage cloth spine with raised
+   bands and gold rules, page block, and copper/sage/dusty index
+   tabs sticking out of the fore-edge */
+html.ct-cards #show-history{border:3px solid #3d4a3c;border-radius:6px 14px 14px 6px;
+ padding:18px 34px 20px 66px;
+ background-image:
+  repeating-linear-gradient(0deg,transparent 0 118px,rgba(217,184,119,.9) 118px 122px,rgba(30,40,30,.85) 122px 132px,transparent 132px 140px),
+  linear-gradient(90deg,#39473a 0 40px,#c9a45c 40px 44px,#2e3a2f 44px 50px,transparent 50px),
+  linear-gradient(90deg,transparent calc(100% - 14px),rgba(120,96,64,.45) calc(100% - 14px) calc(100% - 11px),transparent calc(100% - 11px) calc(100% - 7px),rgba(120,96,64,.4) calc(100% - 7px) calc(100% - 4px),transparent calc(100% - 4px)),
+  linear-gradient(90deg,transparent 58px,rgba(140,70,40,.55) 58px 60.5px,transparent 60.5px 65px,rgba(140,70,40,.3) 65px 66.5px,transparent 66.5px),
+  repeating-linear-gradient(0deg,transparent 0 27px,rgba(96,116,92,.38) 27px 28.5px),
+  radial-gradient(ellipse 300px 190px at 6% 100%,rgba(140,100,55,.32),transparent 70%),
+  linear-gradient(#e9dab6,#dbc59a);
+ background-size:40px 100%,auto,auto,auto,auto,auto,auto;
+ background-repeat:repeat-y,no-repeat,no-repeat,no-repeat,repeat,no-repeat,no-repeat}
+html.ct-cards #show-history::before{right:0;top:70px;bottom:60px;width:22px;background:
+ linear-gradient(#a35f2e,#a35f2e) 0 0/22px 74px no-repeat,
+ linear-gradient(#5d705c,#5d705c) 0 96px/22px 74px no-repeat,
+ linear-gradient(#c9a45c,#c9a45c) 0 192px/22px 74px no-repeat,
+ linear-gradient(#55687a,#55687a) 0 288px/22px 74px no-repeat,
+ linear-gradient(#83491c,#83491c) 0 384px/22px 74px no-repeat;
+ filter:drop-shadow(-2px 2px 2px rgba(70,50,24,.45))}
+html.ct-cards #show-history::after{left:7px;top:50%;width:27px;height:190px;
+ transform:translateY(-50%);border:3px solid rgba(217,184,119,.9);border-radius:4px;
+ background:radial-gradient(circle 8px at 50% 50%,rgba(217,184,119,.95) 0 4px,transparent 8px)}
+html.ct-cards #show-history details{border:2px solid rgba(96,76,44,.55);border-radius:4px;
+ background:rgba(255,248,228,.5);box-shadow:2px 2px 4px rgba(96,72,36,.22)}
+
+/* Awards — a velvet plaque: deep charcoal, double gold foil frame
+   with corner flourishes and a star medallion, years as brass plates */
+html.ct-cards #awards{border:5px solid #a8843e;border-radius:10px;padding:20px 30px 22px;
+ background-image:radial-gradient(ellipse 360px 200px at 50% 0%,rgba(201,164,92,.22),transparent 70%),
+  radial-gradient(ellipse 300px 220px at 50% 108%,rgba(0,0,0,.55),transparent 72%),
+  var(--char)}
+html.ct-cards #awards::before{inset:9px;border:3.5px solid rgba(217,184,119,.95);
+ border-radius:7px;box-shadow:inset 0 0 0 4px rgba(50,44,38,0),
+  inset 0 0 0 5.5px rgba(217,184,119,.55)}
+html.ct-cards #awards::after{inset:0;background:
+ radial-gradient(circle 17px at 26px 26px,transparent 0 8px,rgba(217,184,119,.95) 9px 11px,transparent 13px),
+ radial-gradient(circle 17px at calc(100% - 26px) 26px,transparent 0 8px,rgba(217,184,119,.95) 9px 11px,transparent 13px),
+ radial-gradient(circle 17px at 26px calc(100% - 26px),transparent 0 8px,rgba(217,184,119,.95) 9px 11px,transparent 13px),
+ radial-gradient(circle 17px at calc(100% - 26px) calc(100% - 26px),transparent 0 8px,rgba(217,184,119,.95) 9px 11px,transparent 13px),
+ radial-gradient(circle 7px at 26px 26px,#e8cd8d 0 4px,transparent 7px),
+ radial-gradient(circle 7px at calc(100% - 26px) 26px,#e8cd8d 0 4px,transparent 7px),
+ radial-gradient(circle 7px at 26px calc(100% - 26px),#e8cd8d 0 4px,transparent 7px),
+ radial-gradient(circle 7px at calc(100% - 26px) calc(100% - 26px),#e8cd8d 0 4px,transparent 7px)}
+html.ct-cards #awards .kick,html.ct-cards #awards h2,html.ct-cards #awards .sub{text-align:center}
+html.ct-cards #awards .kick::before{content:"★  ";color:#d9b877}
+html.ct-cards #awards .kick::after{content:"  ★";color:#d9b877}
+html.ct-cards #awards details{border:2.5px solid rgba(201,164,92,.8);border-radius:6px;
+ background:linear-gradient(150deg,rgba(217,184,119,.20),rgba(16,12,9,.5));
+ box-shadow:inset 0 1px 0 rgba(240,214,160,.45),2px 3px 5px rgba(0,0,0,.45)}
+
+/* Latest Honors — a stitched kraft certificate, big embossed gold
+   seal with copper and sage ribbon tails */
+html.ct-cards #recent-awards{border:3px solid #5d4126;border-radius:5px;
+ padding:24px 28px 30px;
+ background-image:repeating-linear-gradient(0deg,rgba(90,64,36,.08) 0 1px,transparent 1px 4px),
+  radial-gradient(ellipse 280px 170px at 4% 2%,rgba(255,230,190,.30),transparent 70%),
+  radial-gradient(ellipse 240px 160px at 100% 100%,rgba(90,60,30,.30),transparent 70%),
+  linear-gradient(120deg,#c09a6c,#a67e52 60%,#b3895c)}
+html.ct-cards #recent-awards::before{inset:11px;border:3.5px dashed rgba(70,48,22,.85);
+ border-radius:5px;box-shadow:inset 0 0 0 5px rgba(255,230,190,.10)}
+html.ct-cards #recent-awards::after{content:"★";right:24px;bottom:24px;
+ width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+ font-size:46px;color:#6e5316;
+ background:radial-gradient(circle at 38% 32%,#f4dfa8 0 18%,#d9b877 42%,#a8843e 68%,#7d6224 88%,#a8843e 100%);
+ border:4px dashed rgba(110,83,22,.85);
+ box-shadow:0 30px 0 -18px #9c5a2c,26px 34px 0 -20px #5d705c,
+  3px 5px 8px rgba(60,40,14,.55),inset 0 0 0 6px rgba(110,83,22,.35)}
+html.ct-cards #recent-awards h2{border-bottom:4px double rgba(93,58,22,.7);padding-bottom:6px}
+html.ct-cards #recent-awards ul.awl li{border-bottom:2.5px dashed rgba(80,56,30,.6)}
+html.ct-cards #recent-awards .more{padding-right:118px}
+html.ct-cards #recent-awards ul.awl li:last-child{padding-right:104px}
+
+/* Contact — the whole postcard: airmail border all round, a real
+   perforated stamp, round postmark and wavy cancellation over it */
+html.ct-cards #contact{border:15px solid transparent;border-radius:8px;
+ padding:16px 24px 20px;background-color:#f2e9d4;
+ background-image:radial-gradient(ellipse 300px 190px at 2% 102%,rgba(160,120,70,.22),transparent 70%),
+  linear-gradient(#f5edda,#ecdfc2),
+  repeating-linear-gradient(45deg,#9c5a2c 0 20px,#f2e9d4 20px 40px,#44586a 40px 60px,#f2e9d4 60px 80px);
+ background-clip:padding-box,padding-box,border-box;
+ background-origin:padding-box,padding-box,border-box;background-size:auto;background-repeat:repeat}
+html.ct-cards #contact::before{top:14px;right:16px;width:74px;height:92px;
+ transform:rotate(3deg);border:4px dashed #f6efdd;outline:2px solid rgba(110,84,50,.6);
+ background:radial-gradient(circle 17px at 72% 24%,rgba(217,184,119,.95) 0 12px,transparent 17px),
+  linear-gradient(168deg,transparent 52%,rgba(57,71,58,.9) 53% 72%,rgba(38,48,40,.95) 73%),
+  linear-gradient(#8fa5ad,#c8c2a4 58%,#7d8b74);
+ box-shadow:2px 3px 6px rgba(80,58,30,.4)}
+html.ct-cards #contact::after{top:18px;right:40px;width:98px;height:98px;border-radius:50%;
+ border:4px solid rgba(52,58,66,.62);box-shadow:inset 0 0 0 5px rgba(242,233,212,0),
+  inset 0 0 0 7px rgba(52,58,66,.45);transform:rotate(-11deg);
+ background:repeating-linear-gradient(0deg,transparent 0 15px,rgba(52,58,66,.4) 15px 18px,transparent 18px 30px);
+ background-size:58px 100%;background-position:right center;background-repeat:no-repeat;
+ -webkit-mask-image:radial-gradient(circle,transparent 0 62%,#000 63%);
+ mask-image:radial-gradient(circle,transparent 0 62%,#000 63%)}
+html.ct-cards #contact h2{letter-spacing:2px;padding-right:70px}
+html.ct-cards #contact .byg>p{padding-right:128px;min-height:92px}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ border:0;border-bottom:3px dotted rgba(110,84,50,.75);border-radius:3px;
+ background:rgba(255,252,242,.72)}
+
+/* Appreciation — a riveted blackened-steel plate: bolts round the
+   rim, rust creeping in, scratches, copper nameplate for the title
+   and the QR sitting in a bolted window */
+html.ct-cards section.donate{border:4px solid #14161a;border-radius:16px;
+ padding:26px 32px 28px;
+ background-image:radial-gradient(ellipse 240px 120px at 0% 100%,rgba(156,90,44,.5),transparent 68%),
+  radial-gradient(ellipse 200px 110px at 100% 6%,rgba(156,90,44,.38),transparent 68%),
+  radial-gradient(ellipse 160px 80px at 88% 100%,rgba(120,66,30,.45),transparent 68%),
+  repeating-linear-gradient(0deg,rgba(230,235,240,.06) 0 2px,transparent 2px 5px),
+  linear-gradient(135deg,#434952,#2c3036 48%,#3a4048 75%,#23262c)}
+html.ct-cards section.donate::before{inset:19px;border:3px solid rgba(12,14,17,.9);
+ border-radius:10px;box-shadow:inset 0 0 0 2px rgba(220,228,236,.20),
+  inset 0 0 34px rgba(0,0,0,.45)}
+html.ct-cards section.donate::after{inset:0;background:
+ radial-gradient(circle 10px at 50% 50%,#e2e7ec 0 2.5px,#767e88 3.5px 6.5px,#101216 7.5px,transparent 10px) 10px 2px/72px 22px repeat-x,
+ radial-gradient(circle 10px at 50% 50%,#e2e7ec 0 2.5px,#767e88 3.5px 6.5px,#101216 7.5px,transparent 10px) 10px calc(100% - 2px)/72px 22px repeat-x,
+ radial-gradient(circle 10px at 50% 50%,#e2e7ec 0 2.5px,#767e88 3.5px 6.5px,#101216 7.5px,transparent 10px) 2px 34px/22px 78px repeat-y,
+ radial-gradient(circle 10px at 50% 50%,#e2e7ec 0 2.5px,#767e88 3.5px 6.5px,#101216 7.5px,transparent 10px) calc(100% - 2px) 34px/22px 78px repeat-y}
+html.ct-cards section.donate .dnc{border:0;background:rgba(8,10,13,.38);
+ box-shadow:inset 0 2px 14px rgba(0,0,0,.65);border-radius:8px}
+html.ct-cards section.donate .dnc-t{color:#f7e3c0;padding:7px 12px 9px;
+ border:3px solid #3d2513;border-radius:7px;
+ background:linear-gradient(128deg,#916236,#6b4125 55%,#7d5130);
+ box-shadow:inset 0 1px 0 rgba(255,220,180,.55),0 3px 7px rgba(0,0,0,.55);
+ text-shadow:1px 1px 0 rgba(40,22,10,.7)}
+html.ct-cards section.donate .dnc-qr{border:5px solid #191c20;outline:2.5px solid rgba(217,184,119,.7)}
+
+/* footer — a perforated ticket stub, copper stitch, punched ends */
+html.ct-zoom #ct-footer footer.bygft{position:relative;border:3px solid rgba(201,144,98,.55);
+ border-radius:8px;padding:22px 52px 18px}
+html.ct-zoom #ct-footer footer.bygft::before{content:"";position:absolute;inset:8px;
+ pointer-events:none;border:3px dashed rgba(201,144,98,.8);border-radius:6px}
+html.ct-zoom #ct-footer footer.bygft::after{content:"";position:absolute;inset:0;
+ pointer-events:none;background:
+ radial-gradient(circle 9px at 50% 50%,rgba(24,17,11,.95) 0 6px,rgba(201,144,98,.5) 7px,transparent 9px) 8px 16px/22px 34px repeat-y,
+ radial-gradient(circle 9px at 50% 50%,rgba(24,17,11,.95) 0 6px,rgba(201,144,98,.5) 7px,transparent 9px) calc(100% - 8px) 16px/22px 34px repeat-y}
+
+@media (max-width:640px){
+ html.ct-cards .lead{border-width:13px;padding:14px 20px 32px}
+ html.ct-cards #track,html.ct-cards section.donate{padding:22px 24px 24px}
+ html.ct-cards #schedule{padding:50px 20px 20px}
+ html.ct-cards #notes{padding:20px 18px 22px 58px}
+ html.ct-cards #about{border-width:14px;padding:16px 18px 18px}
+ html.ct-cards #show-history{padding:16px 30px 18px 62px}
+ html.ct-cards #awards{padding:18px 22px 20px}
+ html.ct-cards #recent-awards{padding:22px 22px 28px}
+ html.ct-cards #contact{border-width:12px;padding:14px 18px 18px}
+ html.ct-cards #contact::before{width:62px;height:78px;top:10px;right:10px}
+ html.ct-cards #contact::after{width:92px;height:92px;top:20px;right:44px}
+ html.ct-zoom #ct-footer footer.bygft{padding:20px 42px 16px}
+}
+
+/* the knife in your hand, a little smaller (B, 2026-12-14): 300px
+   was a touch much, so 238px long. Same drawing, same blade tip at
+   (4,44) of 490x64 — 238/490 = .4857, so the art sits 1.9px left
+   and 21.4px up from the pointer and the tip cannot drift. */
+.ct-hand-art{left:-1.9px;top:-21.4px;width:238px;height:31.1px}
+.ct-hand-art svg{width:238px;height:31.1px}
+
+/* ---- THEY SHOULDN'T MATCH (B, 2026-12-14: "the color scheme and
+   decor shouldn't match") -----------------------------------------
+   The decorative pass made a coordinated cream/copper/charcoal
+   set. These are found objects collected from different places and
+   eras, so every container now has its OWN unrelated hue and its
+   own decor language, and neighbours on the table clash in hue,
+   not just shade. Colour only — no border width, padding or size
+   changes, so the spread cannot move. No neon, no pink/pastel,
+   worn real materials, his hand, no tape, ink adapted per card.
+     header ......... black sheet, red saddle stitching, brass screws
+     2027 Season .... school-green chalkboard, yellow chalk
+     Schedule ....... mustard calendar, red head band
+     Show History ... navy cloth ledger, pale-blue ruled pages
+     Awards ......... burgundy velvet, gold foil
+     Latest Honors .. olive mounting board, gold seal
+     Statement ...... raw unbleached canvas, charcoal only
+     Field Notes .... teal graph paper, clashing index cards
+     Contact ........ white airmail postcard, real red and blue
+     Track Record ... verdigris copper, copper rivets
+     Appreciation ... rusted steel, black enamel nameplate
+     The Work ....... silvered grey weathered plank
+     footer ......... plum ticket stub, cream print               */
+
+/* header — black, red saddle stitching */
+html.ct-zoom #ct-head::before{border-color:rgba(196,52,42,.9)}
+
+/* 2027 Season — school-green chalkboard */
+html.ct-cards .lead{border-color:#7a5a33;outline-color:#3d2a12;
+ background-color:#1e4a38;
+ background-image:radial-gradient(ellipse 340px 90px at 78% 18%,rgba(240,244,228,.13),transparent 70%),
+  radial-gradient(ellipse 260px 70px at 16% 86%,rgba(240,244,228,.10),transparent 70%),
+  linear-gradient(rgba(18,66,48,.82),rgba(14,54,40,.86)),url(assets/chalkboard-slate.jpg)}
+html.ct-cards .lead::before{border-color:rgba(246,248,232,.6);
+ box-shadow:0 0 0 3px rgba(242,208,107,.35)}
+html.ct-cards .lead .kick,html.ct-cards .lead .note{color:#f2d06b}
+html.ct-cards .lead .facts{color:#f2d06b;border-color:#f2d06b}
+html.ct-cards .lead .b{background:#f2d06b;border-color:#f2d06b;color:#173628}
+
+/* Schedule — mustard calendar, red band, black ink */
+html.ct-cards #schedule{border-color:#6e5208;color:#261b04;
+ background-color:#dda92a;
+ background-image:linear-gradient(#a3271f 0 34px,#741a15 34px 38px,transparent 38px),
+  repeating-linear-gradient(90deg,transparent 0 63px,rgba(90,66,8,.18) 63px 64px),
+  radial-gradient(ellipse 280px 160px at 92% 98%,rgba(120,82,10,.35),transparent 70%),
+  radial-gradient(ellipse 220px 130px at 4% 30%,rgba(255,232,160,.35),transparent 70%),
+  linear-gradient(#e5b534,#d29d1f)}
+html.ct-cards #schedule h2{color:#201603;border-bottom-color:rgba(116,26,21,.75)}
+html.ct-cards #schedule .kick,html.ct-cards #schedule .legend{color:#741a15}
+html.ct-cards #schedule a{color:#5f150f}
+html.ct-cards #schedule::after{border-top-color:rgba(90,66,8,.75)}
+html.ct-cards #schedule ul.shows li{border-bottom-color:rgba(90,66,8,.5)}
+html.ct-cards #schedule ul.shows li:nth-child(odd){background:rgba(255,240,190,.38)}
+html.ct-cards #schedule ul.shows .d,html.ct-cards #schedule ul.shows li:nth-child(n) .d{
+ color:#741a15;border-right-color:rgba(116,26,21,.6)}
+html.ct-cards #schedule ul.shows .v span{color:#4a3a10}
+
+/* Show History — navy cloth ledger, pale-blue pages, primary tabs */
+html.ct-cards #show-history{border-color:#14263f;color:#16263d;
+ background-color:#c7d5e6;
+ background-image:
+  repeating-linear-gradient(0deg,transparent 0 118px,rgba(220,184,110,.95) 118px 122px,rgba(10,20,38,.9) 122px 132px,transparent 132px 140px),
+  linear-gradient(90deg,#1d3557 0 40px,#c9a45c 40px 44px,#14263f 44px 50px,transparent 50px),
+  linear-gradient(90deg,transparent calc(100% - 14px),rgba(70,95,130,.5) calc(100% - 14px) calc(100% - 11px),transparent calc(100% - 11px) calc(100% - 7px),rgba(70,95,130,.45) calc(100% - 7px) calc(100% - 4px),transparent calc(100% - 4px)),
+  linear-gradient(90deg,transparent 58px,rgba(163,39,31,.6) 58px 60.5px,transparent 60.5px 65px,rgba(163,39,31,.32) 65px 66.5px,transparent 66.5px),
+  repeating-linear-gradient(0deg,transparent 0 27px,rgba(60,95,145,.42) 27px 28.5px),
+  radial-gradient(ellipse 300px 190px at 6% 100%,rgba(90,115,150,.32),transparent 70%),
+  linear-gradient(#d2deee,#b9c9de)}
+html.ct-cards #show-history::before{background:
+ linear-gradient(#a3271f,#a3271f) 0 0/22px 74px no-repeat,
+ linear-gradient(#dda92a,#dda92a) 0 96px/22px 74px no-repeat,
+ linear-gradient(#2e6b4f,#2e6b4f) 0 192px/22px 74px no-repeat,
+ linear-gradient(#43284e,#43284e) 0 288px/22px 74px no-repeat,
+ linear-gradient(#c05a1e,#c05a1e) 0 384px/22px 74px no-repeat}
+html.ct-cards #show-history h2{color:#14263f}
+html.ct-cards #show-history .kick{color:#a3271f}
+html.ct-cards #show-history .sub{color:#33506f}
+html.ct-cards #show-history .sub b{color:#14263f}
+html.ct-cards #show-history a{color:#1d4e7a}
+html.ct-cards #show-history details{border-color:rgba(40,70,110,.6);
+ background:rgba(244,248,255,.55);box-shadow:2px 2px 4px rgba(30,55,90,.25)}
+html.ct-cards #show-history summary .y{color:#14263f}
+html.ct-cards #show-history summary .n{color:#33506f}
+html.ct-cards #show-history summary::after{color:#a3271f}
+html.ct-cards #show-history li{border-top-color:rgba(40,70,110,.45)}
+html.ct-cards #show-history li .w{color:#3c5878}
+html.ct-cards #show-history li .d{color:#1d4e7a}
+
+/* Awards — burgundy velvet, gold foil */
+html.ct-cards #awards{border-color:#a8843e;color:#f6e8c8;
+ background-color:#4d1622;
+ background-image:radial-gradient(ellipse 360px 200px at 50% 0%,rgba(214,120,110,.20),transparent 70%),
+  radial-gradient(ellipse 300px 220px at 50% 108%,rgba(20,4,9,.65),transparent 72%),
+  repeating-linear-gradient(93deg,rgba(255,200,180,.035) 0 2px,transparent 2px 5px),
+  linear-gradient(150deg,#5d1d2b,#43121e 55%,#521826)}
+html.ct-cards #awards details{background:linear-gradient(150deg,rgba(217,184,119,.18),rgba(24,5,11,.55))}
+html.ct-cards #awards li .w{color:#dcbfae}
+html.ct-cards #awards li .a{color:#e8cd8d}
+
+/* Latest Honors — olive mounting board, cream ink, gold seal */
+html.ct-cards #recent-awards{border-color:#333a1c;color:#f1ecd4;
+ background-color:#5f6a35;
+ background-image:repeating-linear-gradient(0deg,rgba(30,36,16,.14) 0 1px,transparent 1px 4px),
+  radial-gradient(ellipse 280px 170px at 4% 2%,rgba(230,236,180,.26),transparent 70%),
+  radial-gradient(ellipse 240px 160px at 100% 100%,rgba(34,40,18,.45),transparent 70%),
+  linear-gradient(120deg,#6b7740,#525d2c 60%,#5f6a35)}
+html.ct-cards #recent-awards::before{border-color:rgba(241,236,212,.8)}
+html.ct-cards #recent-awards h2{color:#f6f1da;border-bottom-color:rgba(241,236,212,.7)}
+html.ct-cards #recent-awards .kick{color:#e5c95c}
+html.ct-cards #recent-awards a{color:#f2d06b}
+html.ct-cards #recent-awards ul.awl li{border-bottom-color:rgba(241,236,212,.5)}
+html.ct-cards #recent-awards ul.awl b{color:#f2d06b}
+
+/* Statement — raw unbleached canvas, charcoal only, no colour washes */
+html.ct-cards #about{border-color:#4a3826;outline-color:#2a1e12;color:#26221c;
+ background-color:#d9d2c0;
+ background-image:repeating-linear-gradient(0deg,rgba(105,98,84,.16) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(105,98,84,.16) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse 320px 200px at 50% 42%,rgba(252,250,242,.5),transparent 75%),
+  linear-gradient(#ded7c6,#cbc2aa)}
+html.ct-cards #about::before{background:
+ radial-gradient(ellipse 220px 120px at 0% 0%,rgba(50,46,40,.28),transparent 68%),
+ radial-gradient(ellipse 240px 130px at 100% 100%,rgba(50,46,40,.24),transparent 68%)}
+html.ct-cards #about h2{color:#1e1b16}
+html.ct-cards #about .kick{color:#4c463c}
+html.ct-cards #about h2::after{color:#4c463c}
+html.ct-cards #about a{color:#33302a}
+html.ct-cards #about .byg .q{color:#26221c;border-left-color:#33302a;
+ background:linear-gradient(90deg,rgba(50,46,40,.14),transparent 72%)}
+html.ct-cards #about .byg .sign .motto{color:#33302a}
+html.ct-cards #about .byg .sign .name{color:#575144}
+
+/* Field Notes — teal graph paper, index cards that clash with it */
+html.ct-cards #notes{border-color:#2c5a54;color:#17332f;
+ background-color:#b7d6cf;
+ background-image:linear-gradient(90deg,transparent 48px,rgba(163,39,31,.7) 48px 51px,transparent 51px),
+  repeating-linear-gradient(0deg,transparent 0 23px,rgba(32,105,98,.42) 23px 24.5px),
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(32,105,98,.30) 23px 24.5px),
+  radial-gradient(ellipse 260px 140px at 98% 2%,rgba(70,130,120,.3),transparent 70%),
+  linear-gradient(#c2ded7,#a3c8bf)}
+html.ct-cards #notes h2{color:#12302c}
+html.ct-cards #notes .kick{color:#a3271f}
+html.ct-cards #notes a{color:#14524a}
+html.ct-cards #notes .notes div{border-color:rgba(30,40,38,.7)}
+html.ct-cards #notes .notes div:nth-child(1){color:#261b04;
+ background:linear-gradient(150deg,#e8bc3c,#cf9c1e)}
+html.ct-cards #notes .notes div:nth-child(2){color:#26221c;
+ background:linear-gradient(150deg,#f6f3e8,#e2dccb)}
+html.ct-cards #notes .notes div:nth-child(3){color:#eef2f8;
+ background:linear-gradient(150deg,#5a6f96,#42557a)}
+
+/* Contact — white postcard, real airmail red and blue */
+html.ct-cards #contact{color:#22252c;background-color:#f4f2ec;
+ background-image:radial-gradient(ellipse 300px 190px at 2% 102%,rgba(150,140,120,.22),transparent 70%),
+  linear-gradient(#f8f6f0,#eae6da),
+  repeating-linear-gradient(45deg,#b02a22 0 20px,#f4f2ec 20px 40px,#1f4d8a 40px 60px,#f4f2ec 60px 80px)}
+html.ct-cards #contact h2{color:#1f3550}
+html.ct-cards #contact a{color:#1f4d8a}
+html.ct-cards #contact .byg label{color:#3c4a5e}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ background:rgba(255,255,255,.82);border-bottom-color:rgba(31,77,138,.7);color:#22252c}
+html.ct-cards #contact .byg input::placeholder,
+html.ct-cards #contact .byg textarea::placeholder{color:#6d7684}
+html.ct-cards #contact .byg button{background:#b02a22;border-color:#b02a22;color:#f8f6f0}
+html.ct-cards #contact .byg .formmsg.ok{color:#1e5a3c}
+html.ct-cards #contact .byg .formmsg.err{color:#a3271f}
+
+/* Track Record — verdigris copper gone green, copper rivets */
+html.ct-cards #track{border-color:#12332e;color:#eaf2e4;
+ background-color:#25665e;
+ background-image:
+  radial-gradient(ellipse 90px 46px at 18% 22%,rgba(190,235,215,.28),transparent 70%),
+  radial-gradient(ellipse 70px 38px at 62% 78%,rgba(10,40,36,.45),transparent 70%),
+  radial-gradient(ellipse 60px 34px at 84% 26%,rgba(176,110,64,.5),transparent 70%),
+  radial-gradient(ellipse 80px 42px at 38% 92%,rgba(176,110,64,.42),transparent 70%),
+  radial-gradient(ellipse 300px 130px at 92% 96%,rgba(140,210,190,.4),transparent 70%),
+  radial-gradient(ellipse 200px 100px at 4% 4%,rgba(10,40,36,.45),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(220,250,235,.07) 0 2px,transparent 2px 5px),
+  linear-gradient(128deg,#2e776c,#1d554e 42%,#2a6d63 68%,#17453f)}
+html.ct-cards #track::before{border-color:rgba(10,38,34,.9);
+ box-shadow:inset 0 0 0 2px rgba(200,240,220,.35),inset 0 0 0 7px rgba(200,240,220,.2)}
+html.ct-cards #track .kick{color:#f2c98a;border-color:rgba(10,38,34,.9);
+ background:rgba(10,38,34,.4)}
+html.ct-cards #track h2{color:#f2f6e8;text-shadow:1px 1px 0 rgba(8,34,30,.7)}
+html.ct-cards #track .stats>div{border-color:rgba(10,38,34,.85);
+ background:linear-gradient(150deg,rgba(10,38,34,.5),rgba(200,240,220,.12))}
+html.ct-cards #track .stats .n,html.ct-cards #track .stats>div:nth-child(n) .n{
+ color:#f7e3b0;text-shadow:1px 2px 0 rgba(8,34,30,.75)}
+html.ct-cards #track .stats .l{color:#d8ecdc}
+html.ct-cards #track .more a{color:#ffd98a}
+
+/* Appreciation — rusted steel, black enamel nameplate */
+html.ct-cards section.donate{border-color:#2e160b;color:#f6e7d4;
+ background-color:#6e3a22;
+ background-image:radial-gradient(ellipse 260px 140px at 0% 100%,rgba(214,110,50,.65),transparent 68%),
+  radial-gradient(ellipse 220px 120px at 100% 6%,rgba(214,110,50,.55),transparent 68%),
+  radial-gradient(ellipse 180px 90px at 88% 100%,rgba(160,70,28,.65),transparent 68%),
+  radial-gradient(ellipse 200px 120px at 12% 8%,rgba(40,20,12,.6),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(255,220,190,.06) 0 2px,transparent 2px 5px),
+  linear-gradient(135deg,#7d4527,#5a2f1a 48%,#6e3a22 75%,#4a2614)}
+html.ct-cards section.donate::before{border-color:rgba(34,16,8,.92);
+ box-shadow:inset 0 0 0 2px rgba(255,220,190,.22),inset 0 0 34px rgba(20,8,2,.5)}
+html.ct-cards section.donate .dnc{background:rgba(26,12,5,.48)}
+html.ct-cards section.donate .dnc-t{color:#f6e7d4;border-color:#0e0e10;
+ background:linear-gradient(128deg,#2a2a2e,#121214 55%,#1e1e22);
+ text-shadow:none}
+html.ct-cards section.donate .dnc-qr{border-color:#17100b;outline-color:rgba(246,231,212,.75)}
+html.ct-cards section.donate .dnc-cap,html.ct-cards section.donate .dnc-urow{color:#eed6bd}
+html.ct-cards section.donate .dnc-addr{color:#ffd98a}
+html.ct-cards section.donate .dnc-ab,html.ct-cards section.donate .dnc-ub,
+html.ct-cards section.donate .dnc-cbtn{background:rgba(26,12,5,.72);
+ border-color:rgba(246,231,212,.5);color:#f6e7d4}
+html.ct-cards section.donate .dnc-ab.on,html.ct-cards section.donate .dnc-ub.on{
+ background:#e8b13c;border-color:#e8b13c;color:#2e160b}
+
+/* The Work — silvered grey weathered plank */
+html.ct-cards #work{border-color:#3c3a34;
+ background-color:#8d8a80;
+ background-image:radial-gradient(ellipse 54px 15px at 82% 72%,rgba(52,50,44,.65),rgba(52,50,44,.2) 55%,transparent 76%),
+  radial-gradient(ellipse 34px 11px at 14% 24%,rgba(52,50,44,.5),transparent 72%),
+  repeating-linear-gradient(91deg,rgba(52,50,44,.32) 0 2px,transparent 2px 8px,rgba(240,238,228,.2) 8px 10px,transparent 10px 18px),
+  linear-gradient(96deg,#9c998e,#7b786e 55%,#8d8a80)}
+html.ct-cards #work::before{border-color:rgba(46,44,38,.85)}
+html.ct-cards #work .kick{color:#211f1a;text-shadow:0 1px 0 rgba(240,238,228,.5)}
+
+/* footer — plum ticket stub, cream print */
+html.ct-zoom #ct-footer footer.bygft{border-color:rgba(238,224,240,.6);
+ color:#f0e6f2;background-color:#43284e;
+ background-image:radial-gradient(ellipse 300px 130px at 8% 0%,rgba(200,160,220,.22),transparent 70%),
+  radial-gradient(ellipse 260px 120px at 96% 100%,rgba(18,8,24,.55),transparent 72%),
+  repeating-linear-gradient(0deg,rgba(240,230,250,.05) 0 2px,transparent 2px 5px),
+  linear-gradient(135deg,#4d3060,#3a2247 60%,#43284e);
+ background-size:auto;background-position:0 0}
+html.ct-zoom #ct-footer footer.bygft::before{border-color:rgba(238,224,240,.85)}
+html.ct-zoom #ct-footer footer.bygft::after{background:
+ radial-gradient(circle 9px at 50% 50%,rgba(20,10,26,.95) 0 6px,rgba(238,224,240,.55) 7px,transparent 9px) 8px 16px/22px 34px repeat-y,
+ radial-gradient(circle 9px at 50% 50%,rgba(20,10,26,.95) 0 6px,rgba(238,224,240,.55) 7px,transparent 9px) calc(100% - 8px) 16px/22px 34px repeat-y}
+html.ct-zoom #ct-footer footer.bygft a{color:#f2c96d}
+
+/* ---- VINTAGE MEDIA (B, 2026-12-14: "think vintage media,
+   magazines pages, artbooks, vintage wallpaper, vintage
+   material") ------------------------------------------------------
+   Collage scraps, not stationery: every container is a different
+   piece of old print or material, neighbours matching in neither
+   hue, pattern nor era. All artwork is original, drawn here in
+   CSS/SVG — no magazine scans, no logos or brands, nobody else's
+   images. Patterns run full-bleed and bold; where a scrap is busy
+   the writing sits on a plain aged panel pasted over it, so the
+   pattern shows round the edges and faintly through, and the text
+   stays readable. Backgrounds and inert pseudos only — no border
+   width, padding or size changes, so the spread cannot move, and
+   a cut piece carries its scrap with it. His hand, no tape, no
+   neon, no pink/pastel.
+     header ......... black leather art-book cover, gilt deco rules
+     2027 Season .... 1950s magazine ad page, red and cobalt halftone
+     Schedule ....... 1930s newsprint timetable page, black ink
+     Show History ... teal-and-gold damask wallpaper scrap
+     Awards ......... burgundy clothbound art-book cover, gilt
+     Latest Honors .. 1970s wallpaper, orange circles on brown
+     Statement ...... art-book plate page, deckled cream, sepia rule
+     Field Notes .... blueprint sheet, white grid and diagram
+     Contact ........ sage floral wallpaper scrap
+     Track Record ... vintage seed-packet label, sunburst yellow
+     Appreciation ... red oilcloth gingham
+     The Work ....... burlap scrap, red running stitch
+     footer ......... plum art-deco fan wallpaper                  */
+
+/* header — aged black leather, gilt deco double rule, worn corners */
+html.ct-zoom #ct-head{border-image:none;background-color:#1d1a17;
+ background-image:radial-gradient(ellipse 300px 120px at 4% 0%,rgba(190,150,100,.22),transparent 70%),
+  radial-gradient(ellipse 260px 120px at 98% 100%,rgba(190,150,100,.18),transparent 70%),
+  repeating-linear-gradient(37deg,rgba(230,210,180,.05) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(127deg,rgba(0,0,0,.25) 0 1px,transparent 1px 5px),
+  linear-gradient(140deg,#2a2521,#171412 60%,#221d19)}
+html.ct-zoom #ct-head::before{inset:8px;border:3px solid rgba(201,164,92,.9);
+ border-radius:2px;box-shadow:inset 0 0 0 5px rgba(29,26,23,0),inset 0 0 0 6.5px rgba(201,164,92,.55);background:none}
+html.ct-zoom #ct-head::after{inset:0;background:
+ linear-gradient(45deg,transparent 34px,rgba(201,164,92,.9) 34px 37px,transparent 37px 44px,rgba(201,164,92,.6) 44px 46px,transparent 46px) 0 0/64px 64px no-repeat,
+ linear-gradient(-45deg,transparent 34px,rgba(201,164,92,.9) 34px 37px,transparent 37px 44px,rgba(201,164,92,.6) 44px 46px,transparent 46px) 100% 0/64px 64px no-repeat,
+ linear-gradient(-45deg,transparent 34px,rgba(201,164,92,.9) 34px 37px,transparent 37px 44px,rgba(201,164,92,.6) 44px 46px,transparent 46px) 0 100%/64px 64px no-repeat,
+ linear-gradient(45deg,transparent 34px,rgba(201,164,92,.9) 34px 37px,transparent 37px 44px,rgba(201,164,92,.6) 44px 46px,transparent 46px) 100% 100%/64px 64px no-repeat}
+
+/* 2027 Season — a 1950s magazine ad page: red border, cobalt
+   halftone bursting from the corner, cream stock gone yellow,
+   ad furniture rules top and bottom. Invented, no brand. */
+html.ct-cards .lead{border-color:#a3271f;outline-color:#5f150f;color:#221c14;
+ background-color:#eadfc2;
+ background-image:radial-gradient(circle 3.2px at 50% 50%,rgba(31,77,138,.85) 0 2.6px,transparent 3.4px),
+  radial-gradient(circle 3.2px at 50% 50%,rgba(163,39,31,.55) 0 2.6px,transparent 3.4px),
+  radial-gradient(ellipse 420px 200px at 100% 0%,rgba(31,77,138,.34),transparent 68%),
+  radial-gradient(ellipse 300px 160px at 0% 108%,rgba(170,120,60,.4),transparent 70%),
+  linear-gradient(#efe3c6,#e2d2ab);
+ background-size:13px 13px,13px 13px,auto,auto,auto;
+ background-position:calc(100% - 6px) 0,0 100%,0 0,0 0,0 0;
+ background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat;
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5),22px 34px 54px rgba(28,18,8,.34)}
+html.ct-cards .lead::before{inset:10px;border:4px solid #1f4d8a;border-radius:2px;
+ box-shadow:inset 0 0 0 4px rgba(234,223,194,.0),inset 0 0 0 6px rgba(163,39,31,.75);
+ background:rgba(240,230,202,.68)}
+html.ct-cards .lead::after{left:34px;right:34px;top:2px;bottom:auto;height:7px;border:0;border-radius:0;
+ background:linear-gradient(90deg,#a3271f 0 22%,transparent 22% 26%,#1f4d8a 26% 74%,transparent 74% 78%,#a3271f 78%);
+ box-shadow:0 calc(100% + 0px) 0 rgba(0,0,0,0)}
+html.ct-cards .lead h1{color:#173a66}
+html.ct-cards .lead .kick{color:#a3271f}
+html.ct-cards .lead .kick::after{color:#1f4d8a}
+html.ct-cards .lead .note{color:#5f150f}
+html.ct-cards .lead .facts{color:#173a66;border-color:#a3271f;background:rgba(248,242,220,.75)}
+html.ct-cards .lead .b{background:#a3271f;border-color:#a3271f;color:#f6ecd2}
+html.ct-cards .lead a{color:#173a66}
+
+/* Schedule — 1930s newsprint: grey-cream stock, black masthead
+   rules and halftone band in the head, column rules, foxing */
+html.ct-cards #schedule{border-color:#6d6353;color:#211d17;background-color:#ddd3ba;
+ background-image:radial-gradient(circle 2.6px at 50% 50%,rgba(33,29,23,.8) 0 2px,transparent 2.8px),
+  linear-gradient(#211d17 0 6px,transparent 6px 11px,#211d17 11px 14px,transparent 14px 40px,#211d17 40px 43px,transparent 43px),
+  repeating-linear-gradient(90deg,transparent 0 118px,rgba(33,29,23,.28) 118px 120px),
+  radial-gradient(ellipse 130px 80px at 88% 72%,rgba(150,105,55,.4),transparent 70%),
+  radial-gradient(ellipse 90px 60px at 8% 38%,rgba(150,105,55,.34),transparent 70%),
+  linear-gradient(#e2d8c0,#cfc2a2);
+ background-size:10px 10px,auto,auto,auto,auto,auto;
+ background-position:0 15px,0 0,0 0,0 0,0 0,0 0;
+ background-repeat:repeat-x,no-repeat,repeat,no-repeat,no-repeat,no-repeat}
+html.ct-cards #schedule::before{left:22px;right:22px;top:17px;bottom:auto;width:auto;height:20px;
+ background:rgba(226,216,192,.92);border-top:3px solid #211d17;border-bottom:3px solid #211d17}
+html.ct-cards #schedule::after{left:10px;right:10px;top:45px;height:0;border-top:2px solid rgba(33,29,23,.7)}
+html.ct-cards #schedule h2{color:#171410;border-bottom:5px double #211d17}
+html.ct-cards #schedule .kick,html.ct-cards #schedule .legend{color:#3d362b}
+html.ct-cards #schedule a{color:#211d17}
+html.ct-cards #schedule ul.shows li{border-bottom-color:rgba(33,29,23,.45)}
+html.ct-cards #schedule ul.shows li:nth-child(odd){background:rgba(248,243,226,.55)}
+html.ct-cards #schedule ul.shows .d,html.ct-cards #schedule ul.shows li:nth-child(n) .d{
+ color:#171410;border-right-color:rgba(33,29,23,.6)}
+html.ct-cards #schedule ul.shows .v span{color:#4d4436}
+
+/* Show History — teal damask wallpaper, ivory panel pasted over */
+html.ct-cards #show-history{border-color:#0f3835;color:#21302a;background-color:#174f4a;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2796%27%20height%3D%2796%27%20viewBox%3D%270%200%2096%2096%27%3E%0A%3Crect%20width%3D%2796%27%20height%3D%2796%27%20fill%3D%27%23174f4a%27%2F%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%230f3835%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M48%200%2096%2048%2048%2096%200%2048Z%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%23c9a45c%27%3E%3Cpath%20d%3D%27M48%2010c7%209%207%2015%200%2024-7-9-7-15%200-24Z%27%2F%3E%0A%3Cpath%20d%3D%27M48%2086c-7-9-7-15%200-24%207%209%207%2015%200%2024Z%27%2F%3E%0A%3Cpath%20d%3D%27M24%2048c9-7%2015-7%2024%200-9%207-15%207-24%200Z%27%20transform%3D%27translate%28-14%200%29%27%2F%3E%0A%3Cpath%20d%3D%27M72%2048c-9%207-15%207-24%200%209-7%2015-7%2024%200Z%27%20transform%3D%27translate%2814%200%29%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%23e3c98a%27%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%2748%27%20r%3D%276%27%2F%3E%3Ccircle%20cx%3D%270%27%20cy%3D%270%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%270%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%270%27%20cy%3D%2796%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%275%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d8b96e%27%20stroke-width%3D%272.4%27%3E%3Cpath%20d%3D%27M48%2026c10%206%2010%2016%200%2022-10-6-10-16%200-22Z%27%2F%3E%3Cpath%20d%3D%27M26%2048c6-10%2016-10%2022%200-6%2010-16%2010-22%200Z%27%20transform%3D%27translate%280%200%29%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%232a6d63%27%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%2748%27%20r%3D%273%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:96px 96px;background-repeat:repeat}
+html.ct-cards #show-history .kick,html.ct-cards #show-history h2,html.ct-cards #show-history .sub{
+ background:#f2ead4;box-shadow:0 0 0 7px #f2ead4,3px 4px 6px rgba(10,35,32,.45)}
+html.ct-cards #show-history::before{inset:12px 12px 12px 28px;width:auto;height:auto;
+ border:3px solid rgba(227,201,138,.85);background:none;filter:none}
+html.ct-cards #show-history::after{left:0;right:0;top:0;bottom:auto;width:auto;height:9px;transform:none;
+ border:0;border-radius:0;background:repeating-linear-gradient(93deg,rgba(242,234,212,.95) 0 7px,transparent 7px 13px)}
+html.ct-cards #show-history h2{color:#123c38}
+html.ct-cards #show-history .kick{color:#8a6420}
+html.ct-cards #show-history .sub{color:#40524a}
+html.ct-cards #show-history .sub b{color:#123c38}
+html.ct-cards #show-history a{color:#174f4a}
+html.ct-cards #show-history details{border-color:rgba(23,79,74,.55);
+ background:#f6f0dc;box-shadow:2px 3px 6px rgba(10,35,32,.5)}
+html.ct-cards #show-history summary .y{color:#123c38}
+html.ct-cards #show-history summary .n{color:#40524a}
+html.ct-cards #show-history summary::after{color:#8a6420}
+html.ct-cards #show-history li{border-top-color:rgba(23,79,74,.4)}
+html.ct-cards #show-history li .w{color:#46584f}
+html.ct-cards #show-history li .d{color:#174f4a}
+
+/* Awards — burgundy clothbound art-book cover, gilt plate frame */
+html.ct-cards #awards{background-image:radial-gradient(ellipse 360px 200px at 50% 0%,rgba(214,140,110,.18),transparent 70%),
+  radial-gradient(ellipse 300px 220px at 50% 108%,rgba(20,4,9,.6),transparent 72%),
+  repeating-linear-gradient(0deg,rgba(255,215,190,.07) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),
+  linear-gradient(150deg,#5d1d2b,#43121e 55%,#521826)}
+
+/* Latest Honors — 1970s wallpaper circles, cream panel, gold seal */
+html.ct-cards #recent-awards{border-color:#3d2712;color:#2e2012;background-color:#5a3a1e;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27104%27%20height%3D%27104%27%20viewBox%3D%270%200%20104%20104%27%3E%0A%3Crect%20width%3D%27104%27%20height%3D%27104%27%20fill%3D%27%235a3a1e%27%2F%3E%0A%3Cg%20fill%3D%27none%27%20stroke-width%3D%279%27%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2726%27%20r%3D%2724%27%20stroke%3D%27%23c65a1e%27%2F%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2726%27%20r%3D%2712%27%20stroke%3D%27%23e0a52a%27%2F%3E%3Ccircle%20cx%3D%2778%27%20cy%3D%2778%27%20r%3D%2724%27%20stroke%3D%27%23e0a52a%27%2F%3E%3Ccircle%20cx%3D%2778%27%20cy%3D%2778%27%20r%3D%2712%27%20stroke%3D%27%237a7d33%27%2F%3E%3Ccircle%20cx%3D%2778%27%20cy%3D%2726%27%20r%3D%2717%27%20stroke%3D%27%237a7d33%27%2F%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2778%27%20r%3D%2717%27%20stroke%3D%27%23a83c16%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%23e8d9ae%27%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2726%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%2778%27%20cy%3D%2778%27%20r%3D%274%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:104px 104px;background-repeat:repeat}
+html.ct-cards #recent-awards .kick,html.ct-cards #recent-awards h2,html.ct-cards #recent-awards .more{
+ background:#f4e8c8;box-shadow:0 0 0 7px #f4e8c8,3px 4px 6px rgba(50,28,8,.5)}
+html.ct-cards #recent-awards ul.awl{background:#f4e8c8;box-shadow:0 0 0 9px #f4e8c8,4px 6px 9px rgba(50,28,8,.5)}
+html.ct-cards #recent-awards::before{inset:13px;border:3px solid rgba(244,232,200,.8);border-radius:3px;box-shadow:none;background:none}
+html.ct-cards #recent-awards h2{color:#6e2c0e;border-bottom:4px double rgba(168,60,22,.8)}
+html.ct-cards #recent-awards .kick{color:#7a5a10}
+html.ct-cards #recent-awards a{color:#8a3c12}
+html.ct-cards #recent-awards ul.awl li{border-bottom-color:rgba(120,75,35,.55)}
+html.ct-cards #recent-awards ul.awl b{color:#8a3c12}
+
+/* Statement — an art-book plate page: heavy deckled cream, sepia
+   plate rule, foxing at the edges, no frame and no canvas */
+html.ct-cards #about{border-color:#c3b08a;outline:none;color:#2c261c;background-color:#ece1c8;
+ background-image:radial-gradient(ellipse 180px 90px at 96% 6%,rgba(160,115,60,.42),transparent 70%),
+  radial-gradient(ellipse 140px 110px at 2% 88%,rgba(160,115,60,.38),transparent 70%),
+  radial-gradient(circle 5px at 88% 64%,rgba(140,95,45,.55) 0 3px,transparent 6px),
+  radial-gradient(circle 4px at 10% 30%,rgba(140,95,45,.5) 0 2.5px,transparent 5px),
+  linear-gradient(#f0e6cd,#e0d0a9)}
+html.ct-cards #about::before{inset:6px;border:2.5px solid rgba(110,84,48,.8);
+ box-shadow:inset 0 0 0 5px rgba(236,225,200,0),inset 0 0 0 6.5px rgba(110,84,48,.5);background:none}
+html.ct-cards #about::after{inset:auto;left:30%;right:30%;bottom:8px;height:0;
+ border-top:3px double rgba(110,84,48,.85);background:none}
+html.ct-cards #about h2{color:#33271a}
+html.ct-cards #about .kick{color:#7d5c2e}
+html.ct-cards #about h2::after{color:#7d5c2e}
+html.ct-cards #about a{color:#5d4322}
+html.ct-cards #about .byg .q{color:#33271a;border-left-color:#8a6a38;
+ background:linear-gradient(90deg,rgba(150,115,65,.18),transparent 72%)}
+html.ct-cards #about .byg .sign .motto{color:#5d4322}
+html.ct-cards #about .byg .sign .name{color:#6d5c42}
+
+/* Field Notes — a blueprint sheet: deep blue, white grid, drafted
+   circles in the margins, the notes on plain slips over it */
+html.ct-cards #notes{border-color:#122c47;color:#e8f0f8;background-color:#1d4468;
+ background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(220,235,250,.34) 27px 28.5px),
+  repeating-linear-gradient(90deg,transparent 0 27px,rgba(220,235,250,.34) 27px 28.5px),
+  repeating-linear-gradient(0deg,transparent 0 139px,rgba(220,235,250,.55) 139px 141.5px),
+  repeating-linear-gradient(90deg,transparent 0 139px,rgba(220,235,250,.55) 139px 141.5px),
+  radial-gradient(ellipse 300px 180px at 96% 0%,rgba(160,200,235,.28),transparent 70%),
+  linear-gradient(#21507a,#183a5c)}
+html.ct-cards #notes::before{left:8px;top:16px;bottom:auto;width:42px;height:42px;border-radius:50%;
+ border:3px solid rgba(220,235,250,.85);box-shadow:inset 0 0 0 7px rgba(29,68,104,0),inset 0 0 0 9px rgba(220,235,250,.6);background:none}
+html.ct-cards #notes::after{right:16px;top:auto;bottom:12px;width:76px;height:76px;border-radius:50%;
+ border:3px solid rgba(220,235,250,.7);box-shadow:inset 0 0 0 12px rgba(29,68,104,0),inset 0 0 0 14px rgba(220,235,250,.5);
+ transform:none;background:linear-gradient(45deg,transparent 49%,rgba(220,235,250,.7) 49% 51%,transparent 51%)}
+html.ct-cards #notes h2{color:#f2f7fc}
+html.ct-cards #notes .kick{color:#bcd6ee}
+html.ct-cards #notes a{color:#cfe2f4}
+html.ct-cards #notes .notes div{border-color:rgba(18,44,71,.7)}
+html.ct-cards #notes .notes div:nth-child(1){color:#261b04;background:linear-gradient(150deg,#e8bc3c,#cf9c1e)}
+html.ct-cards #notes .notes div:nth-child(2){color:#26221c;background:linear-gradient(150deg,#f6f3e8,#e2dccb)}
+html.ct-cards #notes .notes div:nth-child(3){color:#2e2012;background:linear-gradient(150deg,#d8b48a,#bd9668)}
+
+/* Contact — sage floral wallpaper scrap, white writing panel */
+html.ct-cards #contact{color:#2a2c20;background-color:#6f7a52;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27112%27%20height%3D%27112%27%20viewBox%3D%270%200%20112%20112%27%3E%0A%3Crect%20width%3D%27112%27%20height%3D%27112%27%20fill%3D%27%236f7a52%27%2F%3E%0A%3Cg%20stroke%3D%27%2342502f%27%20stroke-width%3D%273%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M18%20112C24%2076%2012%2048%2028%208%27%2F%3E%3Cpath%20d%3D%27M76%20112c-4-34%2010-58-2-104%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%233f4f2e%27%3E%3Cpath%20d%3D%27M22%2074c-14-2-20-12-20-24%2013%201%2020%209%2020%2024Z%27%2F%3E%3Cpath%20d%3D%27M26%2046c13-6%2024-2%2030%208-12%207-23%204-30-8Z%27%2F%3E%3Cpath%20d%3D%27M74%2082c14-4%2024%202%2028%2014-13%205-23%200-28-14Z%27%2F%3E%3Cpath%20d%3D%27M72%2034c-14%200-22-8-24-20%2013-1%2021%206%2024%2020Z%27%2F%3E%3C%2Fg%3E%0A%3Cg%3E%3Cg%20fill%3D%27%23b34a2e%27%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2718%27%20r%3D%2710%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2728%27%20r%3D%279%27%2F%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2728%27%20r%3D%279%27%2F%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2738%27%20r%3D%279%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2728%27%20r%3D%277%27%20fill%3D%27%23e8c46a%27%2F%3E%3C%2Fg%3E%0A%3Cg%3E%3Cg%20fill%3D%27%23e6d9b8%27%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2758%27%20r%3D%279%27%2F%3E%3Ccircle%20cx%3D%2769%27%20cy%3D%2768%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2791%27%20cy%3D%2768%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2778%27%20r%3D%278%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2768%27%20r%3D%276%27%20fill%3D%27%23a3271f%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%23d9903a%27%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2712%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2798%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%2756%27%20cy%3D%27100%27%20r%3D%274%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:112px 112px;background-repeat:repeat;
+ background-clip:border-box;background-origin:border-box}
+html.ct-cards #contact::before{inset:10px;width:auto;height:auto;transform:none;
+ border:3px solid rgba(248,246,236,.85);outline:none;background:none;box-shadow:none}
+html.ct-cards #contact .byg{background:#f8f6ec;box-shadow:0 0 0 11px #f8f6ec,5px 7px 12px rgba(40,50,26,.55)}
+html.ct-cards #contact::after{left:0;right:0;top:auto;bottom:0;width:auto;height:9px;
+ border:0;border-radius:0;transform:none;box-shadow:none;-webkit-mask-image:none;mask-image:none;
+ background:repeating-linear-gradient(87deg,rgba(248,246,236,.95) 0 8px,transparent 8px 14px)}
+html.ct-cards #contact h2{color:#36422a;padding-right:0}
+html.ct-cards #contact .byg>p{padding-right:0;min-height:0}
+html.ct-cards #contact a{color:#42502f}
+html.ct-cards #contact .byg label{color:#4d583c}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ background:rgba(255,255,250,.9);border-bottom-color:rgba(66,80,47,.75);color:#2a2c20}
+html.ct-cards #contact .byg button{background:#a83c22;border-color:#a83c22;color:#f8f2e2}
+
+/* Track Record — a vintage seed-packet label: sunburst yellow,
+   green and red packet borders, numbers in packet panels.
+   Invented label, no brand, no seed company. */
+html.ct-cards #track{border-color:#2e5a34;color:#2c2410;background-color:#e3b93a;
+ background-image:repeating-conic-gradient(from -90deg at 50% 118%,rgba(255,236,160,.75) 0 7deg,rgba(214,164,40,.75) 7deg 14deg),
+  radial-gradient(ellipse 280px 140px at 50% 38%,rgba(250,238,190,.92),rgba(250,238,190,.55) 62%,transparent 82%),
+  linear-gradient(#e8c244,#d3a52a)}
+html.ct-cards #track::before{inset:12px;border:5px solid #2e5a34;border-radius:6px;
+ box-shadow:inset 0 0 0 4px rgba(227,185,58,0),inset 0 0 0 7px rgba(163,39,31,.85);background:none}
+html.ct-cards #track::after{inset:0;background:
+ radial-gradient(circle 10px at 30px 30px,#a3271f 0 7px,transparent 10px),
+ radial-gradient(circle 10px at calc(100% - 30px) 30px,#a3271f 0 7px,transparent 10px),
+ radial-gradient(circle 10px at 30px calc(100% - 30px),#a3271f 0 7px,transparent 10px),
+ radial-gradient(circle 10px at calc(100% - 30px) calc(100% - 30px),#a3271f 0 7px,transparent 10px)}
+html.ct-cards #track .kick{color:#f6ecd2;border-color:#22452a;background:#2e5a34;box-shadow:none}
+html.ct-cards #track h2{color:#5f150f;text-shadow:none}
+html.ct-cards #track .stats>div{border-color:rgba(46,90,52,.85);
+ background:rgba(250,242,208,.92);box-shadow:2px 3px 5px rgba(90,66,10,.35)}
+html.ct-cards #track .stats .n,html.ct-cards #track .stats>div:nth-child(n) .n{color:#8a1f18;text-shadow:none}
+html.ct-cards #track .stats .l{color:#4a3d16}
+html.ct-cards #track .more{color:#2c2410}
+html.ct-cards #track .more a{color:#5f150f}
+
+/* Appreciation — red oilcloth gingham, cream panel for the QR */
+html.ct-cards section.donate{border-color:#6e1a14;color:#2e1a14;background-color:#c9b8a0;
+ background-image:repeating-linear-gradient(0deg,rgba(163,39,31,.62) 0 34px,transparent 34px 68px),
+  repeating-linear-gradient(90deg,rgba(163,39,31,.62) 0 34px,transparent 34px 68px),
+  linear-gradient(135deg,rgba(255,255,250,.5),transparent 42%,rgba(120,90,70,.22)),
+  linear-gradient(#efe4cc,#e0d0ae)}
+html.ct-cards section.donate::before{inset:12px;border:3px dashed rgba(110,26,20,.8);
+ border-radius:6px;box-shadow:none;background:none}
+html.ct-cards section.donate::after{inset:0;background:
+ linear-gradient(115deg,rgba(255,255,252,.34) 0 12%,transparent 26% 58%,rgba(255,255,252,.18) 68%,transparent 82%)}
+html.ct-cards section.donate .dnc{background:rgba(250,244,226,.96);border:2.5px solid rgba(110,26,20,.65);
+ box-shadow:3px 5px 10px rgba(80,30,18,.4)}
+html.ct-cards section.donate .dnc-t{color:#f6ecd2;border-color:#5f150f;
+ background:linear-gradient(128deg,#a3271f,#7d1c16);text-shadow:none}
+html.ct-cards section.donate .dnc-qr{border-color:#2e1a14;outline-color:rgba(163,39,31,.7)}
+html.ct-cards section.donate .dnc-cap,html.ct-cards section.donate .dnc-urow,
+html.ct-cards section.donate .dnc-ctext,html.ct-cards section.donate .dnc-pt,
+html.ct-cards section.donate .dnc-gtitle{color:#4a2c20}
+html.ct-cards section.donate .dnc-addr{color:#8a1f18}
+html.ct-cards section.donate .dnc-ab,html.ct-cards section.donate .dnc-ub,
+html.ct-cards section.donate .dnc-cbtn,html.ct-cards section.donate .dnc-gen,
+html.ct-cards section.donate .dnc-back{background:rgba(255,252,240,.92);
+ border-color:rgba(110,26,20,.65);color:#2e1a14}
+html.ct-cards section.donate .dnc-ab.on,html.ct-cards section.donate .dnc-ub.on{
+ background:#a3271f;border-color:#a3271f;color:#f6ecd2}
+html.ct-cards section.donate input{background:rgba(255,255,250,.95);color:#2e1a14;border-color:rgba(110,26,20,.6)}
+
+/* The Work — a burlap scrap, coarse weave, red running stitch */
+html.ct-cards #work{border-color:#6d5636;background-color:#b09668;
+ background-image:repeating-linear-gradient(0deg,rgba(90,70,40,.42) 0 3px,rgba(230,210,170,.28) 3px 5px,transparent 5px 8px),
+  repeating-linear-gradient(90deg,rgba(90,70,40,.42) 0 3px,rgba(230,210,170,.28) 3px 5px,transparent 5px 8px),
+  linear-gradient(120deg,#bfa374,#a08758)}
+html.ct-cards #work::before{inset:9px;border:4px dashed rgba(163,39,31,.9);
+ border-radius:3px;box-shadow:none;background:none}
+html.ct-cards #work::after{inset:0;background:
+ repeating-linear-gradient(90deg,rgba(230,210,170,.9) 0 2px,transparent 2px 9px) 0 0/100% 7px no-repeat,
+ repeating-linear-gradient(90deg,rgba(230,210,170,.9) 0 2px,transparent 2px 9px) 0 100%/100% 7px no-repeat}
+html.ct-cards #work .kick{color:#2e2110;text-shadow:0 1px 0 rgba(240,224,190,.6)}
+
+/* footer — plum art-deco fan wallpaper, cream print on a dark panel */
+html.ct-zoom #ct-footer footer.bygft{border-color:#2a1833;color:#f0e6da;background-color:#3d2447;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2784%27%20height%3D%2784%27%20viewBox%3D%270%200%2084%2084%27%3E%0A%3Crect%20width%3D%2784%27%20height%3D%2784%27%20fill%3D%27%233d2447%27%2F%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23c9a45c%27%20stroke-width%3D%273%27%3E%3Cpath%20d%3D%27M6%2078a36%2036%200%200%201%2072%200%27%2F%3E%3Cpath%20d%3D%27M18%2078a24%2024%200%200%201%2048%200%27%2F%3E%3Cpath%20d%3D%27M30%2078a12%2012%200%200%201%2024%200%27%2F%3E%3Cpath%20d%3D%27M42%2078V42M42%2078%2018%2052M42%2078l24-26M42%2078%208%2066M42%2078l34-12%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27%23e3c98a%27%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2778%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%270%27%20cy%3D%2710%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%2784%27%20cy%3D%2710%27%20r%3D%274%27%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%237d5a8a%27%20stroke-width%3D%274%27%3E%3Cpath%20d%3D%27M0%2018h84%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:84px 84px;background-repeat:repeat}
+html.ct-zoom #ct-footer footer.bygft .wrap{background:rgba(38,20,47,.94);
+ box-shadow:0 0 0 10px rgba(38,20,47,.94),4px 6px 10px rgba(15,6,20,.6)}
+html.ct-zoom #ct-footer footer.bygft::before{inset:10px;border:2.5px solid rgba(201,164,92,.85);border-radius:3px}
+html.ct-zoom #ct-footer footer.bygft::after{background:none}
+html.ct-zoom #ct-footer footer.bygft a{color:#e8c46a}
+/* drafted circle stays under the slips, never over writing */
+html.ct-cards #notes::after{z-index:0}
+
+/* ---- FLYERS AND POSTERS FOR AN UPCOMING TOUR (B, 2026-12-14:
+   "make the containers look like flyers and posters for an
+   upcoming tour - think art festival, EMD Festival, Music
+   Festival") ----------------------------------------------------
+   Every container is a different festival poster, colours and
+   decor still not matching. Original CSS/SVG artwork only: no
+   real festival, band, logo or copyrighted poster. TRUTH: no
+   invented dates, venues, cities, shows or claims — the poster
+   furniture is borders, bursts, halftone and print marks around
+   the words that were already there (planning the 2027 tour,
+   last season 2026, 177 shows, 50 awards). His handwriting does
+   the poster lettering. Backgrounds and inert pseudos only, no
+   size, padding or border-width changes, so the spread cannot
+   move and a cut piece carries its poster. No tape.
+     header ......... tour marquee bill, bulbs round the edge
+     2027 Season .... EDM festival main poster, lasers, indigo
+     Schedule ....... letterpress music-festival handbill
+     Show History ... psychedelic poster, green and gold waves
+     Awards ......... jazz festival poster, navy and gold deco
+     Latest Honors .. folk art-festival screen print, orange sun
+     Statement ...... Swiss gallery exhibition poster, red/black
+     Field Notes .... punk photocopy flyer, black and white
+     Contact ........ 90s rave flyer, lime and purple checks
+     Track Record ... county fair bill, yellow sunburst
+     Appreciation ... club flyer, black and electric blue
+     The Work ....... orange screen-printed banner strip
+     footer ......... tour pass, black and yellow                    */
+html.ct-cards :is(.lead h1,#schedule h2,#show-history h2,#awards h2,
+ #recent-awards h2,#about h2,#notes h2,#contact h2,#track h2){
+ -webkit-text-stroke:.8px currentColor}
+
+/* header — marquee bill: near-black navy, a row of warm bulbs
+   round the edge, gold rule inside */
+html.ct-zoom #ct-head{background-color:#101527;
+ background-image:radial-gradient(ellipse 460px 150px at 50% 0%,rgba(64,90,190,.5),transparent 72%),
+  repeating-linear-gradient(0deg,rgba(200,215,255,.05) 0 2px,transparent 2px 6px),
+  linear-gradient(140deg,#18203e,#0c101f 60%,#141a30)}
+html.ct-zoom #ct-head::before{inset:14px;border:3px solid rgba(240,190,70,.9);
+ box-shadow:inset 0 0 0 5px rgba(16,21,39,0),inset 0 0 0 6.5px rgba(220,60,40,.8);background:none}
+html.ct-zoom #ct-head::after{inset:0;background:
+ radial-gradient(circle 7px at 50% 50%,#fff3c0 0 2.5px,#f0be46 4px,rgba(240,190,70,.25) 6px,transparent 7px) 6px 0/34px 14px repeat-x,
+ radial-gradient(circle 7px at 50% 50%,#fff3c0 0 2.5px,#f0be46 4px,rgba(240,190,70,.25) 6px,transparent 7px) 6px 100%/34px 14px repeat-x,
+ radial-gradient(circle 7px at 50% 50%,#fff3c0 0 2.5px,#f0be46 4px,rgba(240,190,70,.25) 6px,transparent 7px) 0 6px/14px 34px repeat-y,
+ radial-gradient(circle 7px at 50% 50%,#fff3c0 0 2.5px,#f0be46 4px,rgba(240,190,70,.25) 6px,transparent 7px) 100% 6px/14px 34px repeat-y}
+
+/* 2027 Season — the EDM main poster: indigo night, cyan and
+   violet lasers fanning from the floor, a low orange sun disc,
+   halftone stars. Writing on dark glass so it stays readable. */
+html.ct-cards .lead{border-color:#1a0f3d;outline-color:#00c8d8;color:#eaf4ff;
+ background-color:#160b36;
+ background-image:radial-gradient(circle 2.4px at 50% 50%,rgba(220,245,255,.9) 0 1.4px,transparent 2.6px),
+  repeating-conic-gradient(from -78deg at 50% 122%,rgba(0,220,235,.55) 0 1.6deg,transparent 1.6deg 7deg,rgba(140,70,255,.5) 7deg 8.6deg,transparent 8.6deg 15deg),
+  radial-gradient(circle 190px at 86% 108%,rgba(255,140,20,.95) 0 34%,rgba(230,60,30,.75) 52%,transparent 74%),
+  repeating-linear-gradient(0deg,transparent 0 26px,rgba(0,200,216,.28) 26px 28px),
+  linear-gradient(165deg,#2a1160,#140833 55%,#0a1e4a);
+ background-size:46px 38px,auto,auto,auto,auto;background-position:8px 4px,0 0,0 0,0 62%,0 0;
+ background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+html.ct-cards .lead::before{inset:10px;border:3.5px solid rgba(0,220,235,.95);border-radius:3px;
+ box-shadow:inset 0 0 0 4px rgba(20,8,51,0),inset 0 0 0 6px rgba(170,240,40,.75),0 0 18px rgba(0,200,216,.45);
+ background:rgba(12,6,38,.62)}
+html.ct-cards .lead::after{left:30px;right:30px;top:3px;bottom:auto;height:8px;
+ background:linear-gradient(90deg,#00dceb 0 30%,#aaf028 30% 52%,#ff8c14 52% 76%,#8c46ff 76%)}
+html.ct-cards .lead h1{color:#ffffff;text-shadow:3px 3px 0 #0077c8,6px 6px 0 rgba(140,70,255,.75)}
+html.ct-cards .lead .kick{color:#aaf028}
+html.ct-cards .lead .kick::after{color:#00dceb}
+html.ct-cards .lead .note{color:#ffd23c}
+html.ct-cards .lead .facts{color:#dff6ff;border-color:#00c8d8;background:rgba(6,18,54,.88)}
+html.ct-cards .lead .b{background:#aaf028;border-color:#aaf028;color:#140833}
+html.ct-cards .lead a{color:#7de8f5}
+
+/* Schedule — letterpress handbill: cream stock, red head band,
+   black wood-type rules, the season set like a lineup */
+html.ct-cards #schedule{border-color:#241a10;color:#221610;background-color:#eee0bd;
+ background-image:linear-gradient(#a81f14 0 40px,#241a10 40px 45px,transparent 45px),
+  radial-gradient(circle 2.6px at 50% 50%,rgba(36,26,16,.75) 0 2px,transparent 2.8px),
+  radial-gradient(ellipse 150px 90px at 92% 96%,rgba(160,110,55,.4),transparent 70%),
+  linear-gradient(#f2e4c0,#e0cb9c);
+ background-size:auto,11px 11px,auto,auto;background-position:0 0,0 calc(100% - 2px),0 0,0 0;
+ background-repeat:no-repeat,repeat-x,no-repeat,no-repeat}
+html.ct-cards #schedule::before{left:18px;right:18px;top:9px;height:22px;
+ background:radial-gradient(circle 8px at 50% 50%,#f2e4c0 0 3px,transparent 4px) 0 0/42px 22px repeat-x;
+ border-top:3px solid #f2e4c0;border-bottom:3px solid #f2e4c0}
+html.ct-cards #schedule::after{left:12px;right:12px;top:48px;border-top:4px double rgba(36,26,16,.85)}
+html.ct-cards #schedule h2{color:#a81f14;text-shadow:2px 2px 0 rgba(36,26,16,.85);
+ border-bottom:6px double #241a10}
+html.ct-cards #schedule .kick{color:#241a10}
+html.ct-cards #schedule .legend{color:#5a3a20}
+html.ct-cards #schedule a{color:#a81f14}
+html.ct-cards #schedule ul.shows li{border-bottom-color:rgba(36,26,16,.55)}
+html.ct-cards #schedule ul.shows li:nth-child(odd){background:rgba(255,248,224,.65)}
+html.ct-cards #schedule ul.shows .d,html.ct-cards #schedule ul.shows li:nth-child(n) .d{
+ color:#a81f14;border-right-color:#241a10}
+html.ct-cards #schedule ul.shows .v span{color:#5a4630}
+
+/* Show History — psychedelic poster: green ground, gold and
+   orange waves rolling through it, years on ivory slips */
+html.ct-cards #show-history{border-color:#0d3320;color:#1d2a16;background-color:#14532e;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%20viewBox%3D%270%200%20180%20180%27%3E%3Crect%20width%3D%27180%27%20height%3D%27180%27%20fill%3D%27%2314532e%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke-width%3D%2711%27%3E%3Cpath%20d%3D%27M-20%2030%20C30%20-6%2060%2066%20110%2030%20S180%20-6%20210%2030%27%20stroke%3D%27%23e8b71c%27%2F%3E%3Cpath%20d%3D%27M-20%2064%20C30%2028%2060%20100%20110%2064%20S180%2028%20210%2064%27%20stroke%3D%27%23e06a12%27%2F%3E%3Cpath%20d%3D%27M-20%2098%20C30%2062%2060%20134%20110%2098%20S180%2062%20210%2098%27%20stroke%3D%27%232f9e6e%27%2F%3E%3Cpath%20d%3D%27M-20%20132%20C30%2096%2060%20168%20110%20132%20S180%2096%20210%20132%27%20stroke%3D%27%23e8b71c%27%2F%3E%3Cpath%20d%3D%27M-20%20166%20C30%20130%2060%20202%20110%20166%20S180%20130%20210%20166%27%20stroke%3D%27%23b83a14%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23f2d06b%27%3E%3Ccircle%20cx%3D%2734%27%20cy%3D%2782%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%27142%27%20cy%3D%27150%27%20r%3D%278%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+ background-size:180px 180px;background-repeat:repeat}
+html.ct-cards #show-history::before{inset:12px;width:auto;height:auto;
+ border:4px solid rgba(242,208,107,.95);background:none;filter:none}
+html.ct-cards #show-history::after{left:0;right:0;top:0;bottom:auto;width:auto;height:10px;
+ background:repeating-linear-gradient(90deg,#e8b71c 0 18px,#14532e 18px 24px,#e06a12 24px 42px,#14532e 42px 48px)}
+html.ct-cards #show-history h2{color:#0d4426;text-shadow:2px 2px 0 rgba(232,183,28,.8)}
+html.ct-cards #show-history .kick{color:#b83a14}
+html.ct-cards #show-history a{color:#14532e}
+html.ct-cards #show-history details{border-color:rgba(13,68,38,.7)}
+html.ct-cards #show-history summary .y{color:#0d4426}
+html.ct-cards #show-history summary::after{color:#c05a10}
+
+/* Awards — jazz festival poster: midnight navy, gold deco
+   sunburst behind the heading, stepped deco frame */
+html.ct-cards #awards{border-color:#c9a227;color:#f6e8c0;background-color:#101d3d;
+ background-image:repeating-conic-gradient(from -90deg at 50% -6%,rgba(220,175,60,.5) 0 5deg,transparent 5deg 12deg),
+  radial-gradient(ellipse 380px 210px at 50% 0%,rgba(60,90,180,.55),transparent 72%),
+  radial-gradient(ellipse 300px 220px at 50% 110%,rgba(2,6,20,.75),transparent 72%),
+  linear-gradient(165deg,#16265a,#0c1733 58%,#12204a);
+ background-size:100% 340px,auto,auto,auto;background-repeat:no-repeat}
+html.ct-cards #awards::before{inset:9px;border:3.5px solid rgba(230,190,80,.98);border-radius:2px;
+ box-shadow:inset 0 0 0 4px rgba(16,29,61,0),inset 0 0 0 6px rgba(230,190,80,.6)}
+html.ct-cards #awards h2{color:#f2d06b;text-shadow:2px 3px 0 rgba(4,10,30,.9)}
+html.ct-cards #awards .kick{color:#e8cd8d}
+html.ct-cards #awards details{border-color:rgba(220,175,60,.85);
+ background:linear-gradient(150deg,rgba(220,175,60,.16),rgba(5,10,28,.72))}
+html.ct-cards #awards li .w{color:#c8d2ea}
+html.ct-cards #awards li .a{color:#f2d06b}
+
+/* Latest Honors — folk art-festival screen print: flat orange,
+   teal sun, cream ground for the writing, print misregister */
+html.ct-cards #recent-awards{border-color:#5a2408;color:#2e1a08;background-color:#d95d12;
+ background-image:radial-gradient(circle 150px at 104% -4%,#0f6b66 0 58%,rgba(15,107,102,.0) 60%),
+  radial-gradient(circle 110px at -6% 104%,#e8b71c 0 56%,transparent 58%),
+  radial-gradient(circle 2.6px at 50% 50%,rgba(90,36,8,.55) 0 1.8px,transparent 2.8px),
+  linear-gradient(150deg,#e56a18,#c94e0c);
+ background-size:auto,auto,12px 12px,auto;background-repeat:no-repeat,no-repeat,repeat,no-repeat}
+html.ct-cards #recent-awards::before{inset:12px;border:4px solid rgba(250,238,205,.95);
+ border-radius:2px;box-shadow:4px 4px 0 rgba(15,107,102,.75);background:none}
+html.ct-cards #recent-awards h2{color:#8a2c06;text-shadow:2px 2px 0 rgba(15,107,102,.55);
+ border-bottom:5px solid #0f6b66}
+html.ct-cards #recent-awards .kick{color:#0f5a56}
+html.ct-cards #recent-awards a{color:#8a2c06}
+
+/* Statement — Swiss gallery poster: flat white, red edge, one
+   red disc in the corner, black bars. Nothing else. */
+html.ct-cards #about{border-color:#c81e14;outline-color:#161616;color:#181818;background-color:#f4f1e8;
+ background-image:radial-gradient(circle 128px at 108% -6%,#c81e14 0 62%,transparent 64%),
+  linear-gradient(#161616 0 14px,transparent 14px),
+  linear-gradient(0deg,#161616 0 20px,transparent 20px),
+  linear-gradient(#f6f3ea,#ece7d8);
+ background-repeat:no-repeat}
+html.ct-cards #about::before{inset:22px 8px 28px;border:3px solid #161616;box-shadow:none;background:none}
+html.ct-cards #about::after{left:8px;right:auto;bottom:24px;width:96px;height:10px;
+ border:0;background:#c81e14}
+html.ct-cards #about h2{color:#161616}
+html.ct-cards #about .kick{color:#c81e14}
+html.ct-cards #about h2::after{color:#c81e14}
+html.ct-cards #about .byg .q{color:#181818;border-left-color:#c81e14;
+ background:linear-gradient(90deg,rgba(200,30,20,.10),transparent 72%)}
+html.ct-cards #about .byg .sign .motto{color:#c81e14}
+
+/* Field Notes — punk photocopy flyer: blown-out black and white,
+   halftone grain, black strip down the side, red stamp ink */
+html.ct-cards #notes{border-color:#111111;color:#141414;background-color:#e9e7e0;
+ background-image:radial-gradient(circle 2.4px at 50% 50%,rgba(10,10,10,.65) 0 1.6px,transparent 2.6px),
+  radial-gradient(ellipse 260px 140px at 98% 0%,rgba(10,10,10,.28),transparent 70%),
+  radial-gradient(ellipse 200px 120px at 60% 108%,rgba(10,10,10,.22),transparent 70%),
+  linear-gradient(#efede6,#d9d6cc);
+ background-size:9px 9px,auto,auto,auto;background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+html.ct-cards #notes::before{left:0;top:0;bottom:0;width:46px;height:auto;border:0;border-radius:0;
+ box-shadow:none;background:radial-gradient(circle 7px at 50% 50%,#efede6 0 3px,transparent 4px) 0 8px/46px 52px repeat-y,#111111}
+html.ct-cards #notes::after{right:14px;bottom:10px;top:auto;width:88px;height:88px;border-radius:50%;
+ border:5px solid rgba(180,24,16,.8);box-shadow:inset 0 0 0 4px rgba(180,24,16,.45);
+ background:radial-gradient(circle,#b41810 0 7px,transparent 8px);z-index:0}
+html.ct-cards #notes h2{color:#111111;text-shadow:3px 3px 0 rgba(10,10,10,.28)}
+html.ct-cards #notes .kick{color:#b41810}
+html.ct-cards #notes a{color:#111111}
+html.ct-cards #notes .notes div{border:3px solid #111111;border-radius:2px}
+html.ct-cards #notes .notes div:nth-child(1){color:#111111;background:#f2c81c}
+html.ct-cards #notes .notes div:nth-child(2){color:#141414;background:#fbfaf5}
+html.ct-cards #notes .notes div:nth-child(3){color:#f2f0e8;background:#161616}
+
+/* Contact — 90s rave flyer: lime and purple checks round the
+   edge, white middle so the form still reads like a form */
+html.ct-cards #contact{color:#221436;background-color:#fbfbf4;
+ background-image:linear-gradient(#fdfdf6,#f0efdf),
+  repeating-linear-gradient(45deg,#a8d80c 0 22px,#3d1470 22px 44px,#00b8c8 44px 66px,#3d1470 66px 88px);
+ background-clip:padding-box,border-box;background-origin:padding-box,border-box;
+ background-size:auto;background-repeat:repeat}
+html.ct-cards #contact::before{inset:8px;width:auto;height:auto;transform:none;
+ border:4px solid #3d1470;outline:2.5px solid #a8d80c;background:none;box-shadow:none}
+html.ct-cards #contact .byg{background:#fdfdf6;box-shadow:0 0 0 8px #fdfdf6}
+html.ct-cards #contact::after{left:0;right:0;top:auto;bottom:0;width:auto;height:9px;
+ background:repeating-linear-gradient(90deg,#3d1470 0 16px,#a8d80c 16px 32px)}
+html.ct-cards #contact h2{color:#3d1470;text-shadow:2.5px 2.5px 0 rgba(168,216,12,.9)}
+html.ct-cards #contact a{color:#5a1e9e}
+html.ct-cards #contact .byg label{color:#4a3468}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ background:rgba(255,255,252,.95);border-bottom-color:rgba(61,20,112,.8);color:#221436}
+html.ct-cards #contact .byg button{background:#3d1470;border-color:#3d1470;color:#c8f04a}
+
+/* Track Record — county fair bill: yellow sunburst, red and
+   green show-bill borders, numbers like prize tickets */
+html.ct-cards #track{border-color:#7d1408;color:#2c1a06;background-color:#f0b81c;
+ background-image:repeating-conic-gradient(from -90deg at 50% 124%,rgba(255,232,150,.9) 0 6deg,rgba(224,150,16,.85) 6deg 12deg),
+  radial-gradient(ellipse 300px 150px at 50% 40%,rgba(252,240,190,.95),rgba(252,240,190,.5) 64%,transparent 84%),
+  linear-gradient(#f4c22c,#e09a10)}
+html.ct-cards #track::before{inset:11px;border:6px solid #a81f14;border-radius:4px;
+ box-shadow:inset 0 0 0 4px rgba(240,184,28,0),inset 0 0 0 7px rgba(24,90,50,.95);background:none}
+html.ct-cards #track::after{inset:0;background:
+ radial-gradient(circle 11px at 50% 50%,#a81f14 0 5px,#185a32 6px 8px,transparent 11px) 14px 1px/52px 18px repeat-x,
+ radial-gradient(circle 11px at 50% 50%,#a81f14 0 5px,#185a32 6px 8px,transparent 11px) 14px calc(100% - 1px)/52px 18px repeat-x}
+html.ct-cards #track .kick{color:#fdf3d0;border-color:#5f0f06;background:#a81f14}
+html.ct-cards #track h2{color:#7d1408;text-shadow:2px 2px 0 rgba(24,90,50,.65)}
+html.ct-cards #track .stats>div{border-color:rgba(125,20,8,.9);background:rgba(253,244,210,.96)}
+html.ct-cards #track .stats .n,html.ct-cards #track .stats>div:nth-child(n) .n{color:#a81f14}
+html.ct-cards #track .stats .l{color:#4a3410}
+html.ct-cards #track .more a{color:#7d1408}
+
+/* Appreciation — club flyer: black, electric blue lasers, lime
+   trim; the QR and controls on a clean light panel */
+html.ct-cards section.donate{border-color:#00a8c8;color:#e6f4ff;background-color:#060a1c;
+ background-image:repeating-linear-gradient(118deg,transparent 0 34px,rgba(0,210,240,.5) 34px 37px,transparent 37px 78px,rgba(120,70,255,.45) 78px 81px,transparent 81px 130px),
+  radial-gradient(ellipse 280px 160px at 50% 0%,rgba(0,120,220,.65),transparent 72%),
+  radial-gradient(ellipse 220px 140px at 50% 108%,rgba(90,30,190,.6),transparent 72%),
+  linear-gradient(160deg,#0a1230,#05071a 60%,#0a0f2c)}
+html.ct-cards section.donate::before{inset:11px;border:3.5px solid rgba(0,220,240,.95);
+ border-radius:4px;box-shadow:inset 0 0 0 4px rgba(6,10,28,0),inset 0 0 0 6px rgba(170,240,40,.7),0 0 16px rgba(0,180,230,.4);background:none}
+html.ct-cards section.donate::after{inset:0;background:
+ radial-gradient(circle 2.4px at 50% 50%,rgba(210,245,255,.9) 0 1.3px,transparent 2.6px) 4px 2px/42px 34px repeat}
+html.ct-cards section.donate .dnc{background:rgba(246,250,255,.97);border:3px solid #00a8c8;
+ box-shadow:0 0 22px rgba(0,180,230,.5)}
+html.ct-cards section.donate .dnc-t{color:#c8f04a;border-color:#00a8c8;
+ background:linear-gradient(120deg,#101c52,#080c2c);text-shadow:none}
+html.ct-cards section.donate .dnc-qr{border-color:#0a1230;outline-color:rgba(0,168,200,.8)}
+html.ct-cards section.donate .dnc-cap,html.ct-cards section.donate .dnc-urow,
+html.ct-cards section.donate .dnc-ctext,html.ct-cards section.donate .dnc-pt,
+html.ct-cards section.donate .dnc-gtitle{color:#26355c}
+html.ct-cards section.donate .dnc-addr{color:#006a9e}
+html.ct-cards section.donate .dnc-ab,html.ct-cards section.donate .dnc-ub,
+html.ct-cards section.donate .dnc-cbtn,html.ct-cards section.donate .dnc-gen,
+html.ct-cards section.donate .dnc-back{background:#ffffff;border-color:rgba(0,110,160,.7);color:#101c3d}
+html.ct-cards section.donate .dnc-ab.on,html.ct-cards section.donate .dnc-ub.on{
+ background:#0077c8;border-color:#0077c8;color:#ffffff}
+html.ct-cards section.donate input{background:#ffffff;color:#101c3d;border-color:rgba(0,110,160,.65)}
+
+/* The Work — orange screen-printed banner strip, black ink,
+   halftone at the ends, staple holes where it was put up */
+html.ct-cards #work{border-color:#181008;background-color:#e86a10;
+ background-image:radial-gradient(circle 3px at 50% 50%,rgba(24,16,8,.8) 0 2px,transparent 3.2px),
+  linear-gradient(100deg,#f07818,#d95d0a 60%,#e86a10);
+ background-size:11px 11px,auto;background-position:0 0,0 0;background-repeat:repeat-x,no-repeat}
+html.ct-cards #work::before{inset:8px;border:4px solid #181008;border-radius:2px;
+ box-shadow:3px 3px 0 rgba(250,238,205,.8);background:rgba(250,228,190,.30)}
+html.ct-cards #work::after{inset:0;background:
+ radial-gradient(circle 6px at 14px 14px,#181008 0 3px,rgba(250,238,205,.8) 4px,transparent 6px),
+ radial-gradient(circle 6px at calc(100% - 14px) 14px,#181008 0 3px,rgba(250,238,205,.8) 4px,transparent 6px),
+ radial-gradient(circle 6px at 14px calc(100% - 14px),#181008 0 3px,transparent 6px),
+ radial-gradient(circle 6px at calc(100% - 14px) calc(100% - 14px),#181008 0 3px,transparent 6px)}
+html.ct-cards #work .kick{color:#181008;text-shadow:2px 2px 0 rgba(250,238,205,.85)}
+
+/* footer — the tour pass: black laminate, yellow hazard trim,
+   punched ends */
+html.ct-zoom #ct-footer footer.bygft{border-color:#f0c81c;color:#f4f0e2;background-color:#141414;
+ background-image:repeating-linear-gradient(45deg,#f0c81c 0 16px,#141414 16px 32px),
+  repeating-linear-gradient(45deg,#f0c81c 0 16px,#141414 16px 32px),
+  linear-gradient(135deg,#202020,#101010 60%,#1a1a1a);
+ background-size:100% 12px,100% 12px,auto;background-position:0 0,0 100%,0 0;
+ background-repeat:no-repeat}
+html.ct-zoom #ct-footer footer.bygft .wrap{background:rgba(16,16,16,.96);
+ box-shadow:0 0 0 9px rgba(16,16,16,.96)}
+html.ct-zoom #ct-footer footer.bygft::before{inset:16px 10px;border:2.5px solid rgba(240,200,28,.85);border-radius:3px}
+html.ct-zoom #ct-footer footer.bygft::after{background:
+ radial-gradient(circle 9px at 50% 50%,rgba(0,0,0,.98) 0 6px,rgba(240,200,28,.7) 7px,transparent 9px) 8px 20px/22px 34px repeat-y,
+ radial-gradient(circle 9px at 50% 50%,rgba(0,0,0,.98) 0 6px,rgba(240,200,28,.7) 7px,transparent 9px) calc(100% - 8px) 20px/22px 34px repeat-y}
+html.ct-zoom #ct-footer footer.bygft a{color:#f0c81c}
+/* poster readability: punk heading off the grain, Swiss bar clear
+   of the signature, jazz heading off the rays */
+html.ct-cards #notes .kick,html.ct-cards #notes h2{background:#efede6;
+ box-shadow:0 0 0 6px #efede6}
+html.ct-cards #about::after{left:auto;right:10px;bottom:8px}
+html.ct-cards #awards .kick,html.ct-cards #awards h2,html.ct-cards #awards .sub{
+ background:rgba(10,18,44,.92);box-shadow:0 0 0 7px rgba(10,18,44,.92)}
+
+/* ---- CIRCLES AND OVALS MIXED IN (B, 2026-12-14: "mix in some
+   different shapes, circles and ovals") -------------------------
+   Die-cut posters among the rectangular ones: Track Record a big
+   county-fair circle with its sunburst centred in it, The Work a
+   small round screen-printed sign, the EDM lead a wide horizontal
+   oval, Latest Honors a tall oval, Field Notes a wide punk oval.
+   The writing is centred and kept well inside the curve — nothing
+   clipped, no form, QR or years squeezed (those stay rectangular).
+   Colours still don't match, no tape, no invented dates or shows.
+   cards.js knows the real ellipse, so the knife cuts the curved
+   paper itself and the pieces keep their curved edge. Zoom-table
+   only; no-JS keeps the plain rectangular spread. */
+html.ct-zoom .ct-diecut{border-radius:50%;overflow:hidden;text-align:center}
+html.ct-zoom .ct-diecut::before{border-radius:50%}
+
+/* 2027 Season — wide EDM oval, lasers and low sun inside the curve */
+html.ct-zoom .lead{height:460px;padding:58px 118px 44px;transform:rotate(-.7deg);
+ background-image:radial-gradient(circle 2.4px at 50% 50%,rgba(220,245,255,.9) 0 1.4px,transparent 2.6px),
+  repeating-conic-gradient(from -78deg at 50% 122%,rgba(0,220,235,.55) 0 1.6deg,transparent 1.6deg 7deg,rgba(140,70,255,.5) 7deg 8.6deg,transparent 8.6deg 15deg),
+  radial-gradient(circle 170px at 83% 98%,rgba(255,140,20,.95) 0 34%,rgba(230,60,30,.75) 52%,transparent 74%),
+  repeating-linear-gradient(0deg,transparent 0 26px,rgba(0,200,216,.28) 26px 28px),
+  linear-gradient(165deg,#2a1160,#140833 55%,#0a1e4a)}
+html.ct-zoom .lead::before{inset:12px}
+html.ct-zoom .lead::after{inset:25px;height:auto;background:none;
+ border:3px dashed rgba(170,240,40,.7);border-radius:50%}
+html.ct-zoom .lead .kick{width:fit-content;margin-left:auto;margin-right:auto}
+html.ct-zoom .lead h1{font-size:43px}
+html.ct-zoom .lead p{max-width:560px;margin:6px auto 12px}
+
+/* The Work — small round orange sign, staple holes top and bottom */
+html.ct-zoom #work{height:215px;padding:86px 18px 18px;transform:rotate(.45deg)}
+html.ct-zoom #work::before{inset:10px}
+html.ct-zoom #work::after{inset:0;background:
+ radial-gradient(circle 7px at 50% 20px,#181008 0 3.5px,rgba(250,238,205,.85) 4.5px,transparent 7px),
+ radial-gradient(circle 7px at 50% calc(100% - 20px),#181008 0 3.5px,rgba(250,238,205,.85) 4.5px,transparent 7px)}
+html.ct-zoom #work .kick{font-size:28px}
+
+/* Track Record — the big county-fair circle, sunburst centred,
+   red and green rings and a dotted rosette ring following it */
+html.ct-zoom #track{height:580px;padding:128px 76px 60px;transform:rotate(.9deg);
+ background-image:radial-gradient(ellipse 300px 240px at 50% 50%,rgba(252,240,190,.96),rgba(252,240,190,.55) 62%,transparent 84%),
+  repeating-conic-gradient(from -90deg at 50% 50%,rgba(255,232,150,.92) 0 6deg,rgba(224,150,16,.88) 6deg 12deg),
+  linear-gradient(#f4c22c,#e09a10)}
+html.ct-zoom #track::before{inset:13px}
+html.ct-zoom #track::after{inset:31px;background:none;
+ border:7px dotted rgba(168,31,20,.9);border-radius:50%}
+html.ct-zoom #track .more{max-width:390px;margin:12px auto 0}
+
+/* Latest Honors — tall folk screen-print oval, suns pulled in from
+   the corners the curve took, gold seal inside the edge */
+html.ct-zoom #recent-awards{height:680px;padding:112px 94px 64px;transform:rotate(-1.3deg);
+ background-image:radial-gradient(circle 140px at 93% 9%,#0f6b66 0 58%,rgba(15,107,102,.0) 60%),
+  radial-gradient(circle 105px at 7% 94%,#e8b71c 0 56%,transparent 58%),
+  radial-gradient(circle 2.6px at 50% 50%,rgba(90,36,8,.55) 0 1.8px,transparent 2.8px),
+  linear-gradient(150deg,#e56a18,#c94e0c);
+ background-size:auto,auto,12px 12px,auto;background-repeat:no-repeat,no-repeat,repeat,no-repeat}
+html.ct-zoom #recent-awards::before{inset:13px}
+html.ct-zoom #recent-awards::after{right:88px;bottom:72px;width:74px;height:74px;font-size:40px}
+html.ct-zoom #recent-awards .kick,html.ct-zoom #recent-awards h2,
+html.ct-zoom #recent-awards .more{width:fit-content;margin-left:auto;margin-right:auto}
+html.ct-zoom #recent-awards .more{padding-right:0}
+html.ct-zoom #recent-awards ul.awl{text-align:left}
+html.ct-zoom #recent-awards ul.awl li:last-child{padding-right:0}
+
+/* Field Notes — wide punk oval, black strip a crescent down the
+   left, red stamp pulled inside the curve */
+html.ct-zoom #notes{height:540px;padding:86px 98px 60px;transform:rotate(.7deg)}
+html.ct-zoom #notes::before{width:60px;border-radius:0}
+html.ct-zoom #notes::after{right:74px;bottom:40px;width:76px;height:76px}
+html.ct-zoom #notes .kick,html.ct-zoom #notes h2{width:fit-content;
+ margin-left:auto;margin-right:auto}
+html.ct-zoom #notes .notes{text-align:left}
+
+@media (max-width:640px){
+ /* same die-cuts on the phone table, taller ovals so the writing
+    still lives inside the curve at phone card widths */
+ html.ct-zoom .lead{height:590px;padding:126px 74px 60px}
+ html.ct-zoom .lead h1{font-size:38px}
+ html.ct-zoom #work{height:210px;padding:84px 16px 16px}
+ html.ct-zoom #track{height:500px;padding:112px 64px 54px}
+ html.ct-zoom #recent-awards{height:760px;padding:128px 78px 70px}
+ html.ct-zoom #recent-awards::after{right:56px;bottom:56px}
+ html.ct-zoom #notes{height:680px;padding:126px 74px 70px}
+ html.ct-zoom #notes::after{right:58px;bottom:52px}
+}
+/* the die-cut beats each poster's old rectangular corner radius */
+html.ct-zoom :is(#work,#track,#recent-awards,#notes){border-radius:50%;border-image:none}
+html.ct-zoom :is(#work,#track,#recent-awards)::before{border-radius:50%}
+
+/* ---- BITCOIN'S OWN CONTAINER (B, 2026-12-14: "Bitcoin should
+   have it's own Container") ---------------------------------------
+   A black-and-orange gig flyer among the festival posters: big
+   orange coin disc with the Lightning bolt, halftone, cream
+   lettering in his hand. The footer's own two lines and links,
+   nothing invented, no QR (that stays on Appreciation); the
+   footer keeps the copyright. */
+html.ct-cards #bitcoin{position:relative;transform:rotate(-.8deg);
+ padding:34px 42px 30px 196px;color:#f6e8d2;border:4px solid #140c04;
+ background-color:#1c1106;
+ background-image:radial-gradient(circle 2.6px at 50% 50%,rgba(246,147,26,.5) 0 1.7px,transparent 2.8px),
+  repeating-conic-gradient(from -90deg at 102px 50%,rgba(246,147,26,.20) 0 5deg,transparent 5deg 11deg),
+  linear-gradient(140deg,#2a1807,#150c03 58%,#211205);
+ background-size:13px 13px,auto,auto;background-repeat:repeat,no-repeat,no-repeat}
+html.ct-cards #bitcoin::before{content:"";position:absolute;pointer-events:none;z-index:0;
+ inset:10px;border:3px solid rgba(246,147,26,.9);
+ box-shadow:inset 0 0 0 4px rgba(20,12,3,0),inset 0 0 0 6px rgba(246,232,210,.55)}
+html.ct-cards #bitcoin::after{content:"";position:absolute;pointer-events:none;z-index:2;inset:0;
+ background:radial-gradient(circle 7px at 18px 18px,#0d0702 0 3.5px,rgba(246,232,210,.7) 4.5px,transparent 7px),
+  radial-gradient(circle 7px at calc(100% - 18px) 18px,#0d0702 0 3.5px,rgba(246,232,210,.7) 4.5px,transparent 7px)}
+html.ct-cards #bitcoin>*{position:relative;z-index:1}
+html.ct-cards #bitcoin .btc-coin{position:absolute;left:30px;top:50%;width:144px;height:144px;
+ transform:translateY(-50%) rotate(-6deg);border-radius:50%;display:flex;align-items:center;
+ justify-content:center;font-size:74px;line-height:1;color:#fff3df;
+ background:radial-gradient(circle at 36% 30%,#ffc266,#f6931a 55%,#c96a05 100%);
+ border:5px solid #140c04;box-shadow:inset 0 0 0 5px rgba(255,243,223,.85),5px 7px 10px rgba(0,0,0,.5);
+ text-shadow:2px 3px 0 rgba(120,58,0,.65)}
+html.ct-cards #bitcoin h2{margin:0;font-size:56px;line-height:1.05}
+html.ct-cards #bitcoin h2 a{color:#f6931a;text-decoration:none;
+ -webkit-text-stroke:1px currentColor;text-shadow:3px 3px 0 rgba(246,232,210,.28)}
+html.ct-cards #bitcoin .btc-line{margin:8px 0 0;font-size:23px;line-height:1.3;color:#f6e8d2}
+html.ct-cards #bitcoin .btc-support{margin:14px 0 0;font-size:20px;line-height:1.35;color:#e8d3ae}
+html.ct-cards #bitcoin .btc-support a{color:#ffb84d}
+@media (max-width:640px){
+ html.ct-cards #bitcoin{padding:28px 30px 26px 150px}
+ html.ct-cards #bitcoin .btc-coin{left:22px;width:112px;height:112px;font-size:58px}
+ html.ct-cards #bitcoin h2{font-size:44px}
+ html.ct-cards #bitcoin .btc-line{font-size:20px}
+ html.ct-cards #bitcoin .btc-support{font-size:18px}
+}
+
+/* ---- EVERY CONTAINER FULL SCREEN (B, 2026-12-14: "each container
+   should be able to full screen") ---------------------------------
+   Zoom to a container and a full-screen tag appears; the container
+   alone fills the screen, poster and shape kept, everything on it
+   still working. Loose prints are not containers — the photo cap
+   holds. Close or Esc goes back to exactly where you were.
+   Dragging and cutting stay table things. */
+.ct-full-btn,.ct-full-close{display:none}
+html.ct-full .ct-full-close{display:block;position:fixed;z-index:1300;
+ right:calc(14px + env(safe-area-inset-right,0px));top:14px;
+ min-height:52px;padding:6px 18px 9px;cursor:pointer;font:inherit;font-size:20px;
+ line-height:1.1;color:#2b2118;background:#efe3cb;border:3px solid #2b2118;
+ border-radius:7px;transform:rotate(1.2deg);-webkit-text-stroke:.7px currentColor;
+ box-shadow:0 0 0 2px rgba(239,227,203,.75),3px 5px 7px rgba(20,12,4,.6),
+  10px 15px 24px rgba(20,12,4,.45);touch-action:manipulation}
+/* the icon on the card itself (B, 2026-12-14: "place a Fullscreen
+   Icon on the card the user is looking at"; The Work gets none) —
+   cards.js moves this one button into the focused card, sizes it
+   to 48px on screen and steers it to a clean corner of the paper,
+   inside the curve on a die-cut. A cream disc, so it reads on
+   dark and pale posters alike. */
+html.ct-zoomed.ct-canfull:not(.ct-full) .ct-full-btn{display:flex;
+ position:absolute!important;z-index:60!important;align-items:center;justify-content:center;
+ flex:none;
+ padding:0;margin:0;cursor:pointer;color:#2b2118;background:none;border:0;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* 48px to tap, a slightly smaller disc to look at, so a tight
+   phone corner keeps its writing */
+.ct-full-btn::before{content:"";position:absolute;inset:9%;
+ background:#f4e9d2;border:4px solid #2b2118;border-radius:50%;
+ box-shadow:0 0 0 3px rgba(244,233,210,.8),4px 6px 9px rgba(20,12,4,.55)}
+.ct-full-btn svg{display:block;position:relative;width:52%;height:52%;pointer-events:none}
+.ct-full-btn:hover::before,.ct-full-close:hover{background:#fff6e2}
+.ct-full-btn:focus-visible,.ct-full-close:focus-visible{
+ outline:4px solid #f0c81c;outline-offset:3px}
+@media (max-width:640px){
+ html.ct-full .ct-full-close{min-height:50px;font-size:18px}
+}
+html.ct-full .ruler,html.ct-full .ct-back,html.ct-full .ct-tabletag,html.ct-full .ctViewBtn{display:none!important}
+html.ct-full .ct-stage{top:0}
+html.ct-full main>section:not(.ct-fullcard),html.ct-full .ct-piece,
+html.ct-full .ct-table-knife{visibility:hidden}
+
+/* ---- ART FESTIVAL POSTERS, AFTER REAL ONES (B, 2026-12-14) ------
+   Cherry Creek / Winter Park commemorative posters: featured art,
+   pale margin, clean name band. Ann Arbor linocut: dusk sky, trees,
+   white booth tents along the foot. Brookside: big name over the
+   art, small credit. Sausalito woodcut. Jazz Fest silkscreen oval.
+   Columbus modern flyer: circles and QR. Programme maps: booth
+   rows and paths. Postcard stamp and postmark. Original SVG only,
+   no real artwork, logo or name; no invented dates or venues.
+     header ....... street banner over the tent row, bunting
+     2027 ......... silkscreen commemorative oval, sun/skyline/tents
+     Schedule ..... programme artist listing + booth map
+     History ...... park fair poster, trees, path, tents
+     Awards ....... juried awards poster, rosette, navy/gold
+     Honors ....... featured-artist screen print, easel in the park
+     Statement .... white-margin poster, arched building line art
+     Field Notes .. artist postcard, stamp and postmark
+     Contact ...... booth mailing-list card under a striped canopy
+     Track ........ festival seal rosette over the tents
+     Appreciation . modern promo flyer, circles and QR
+     Work ......... easel placard
+     Bitcoin ...... booth payment flyer under the canopy
+     footer ....... programme back-page band                      */
+html.ct-cards .ct-fair-art{position:absolute!important;inset:0;z-index:0!important;
+ overflow:hidden;border-radius:inherit;pointer-events:none}
+html.ct-cards .ct-fair-art svg{display:block;position:absolute;left:0;width:100%}
+html.ct-cards .ct-fair-art .fair-top{top:0;height:98px}
+html.ct-cards .ct-fair-art .fair-bot{bottom:0;height:116px}
+html.ct-zoom #ct-head::after{background:none}
+html.ct-cards .lead{border-color:#173f4a;outline-color:#f3e3bd;color:#fff6df;
+ background-color:#14707a;background-image:linear-gradient(180deg,#1b8590,#14707a 55%,#0f5560);
+ background-size:auto;background-repeat:no-repeat}
+html.ct-zoom .lead{background-image:linear-gradient(180deg,#1b8590,#14707a 55%,#0f5560)}
+html.ct-cards .lead::before{border-color:rgba(247,239,218,.95);
+ box-shadow:inset 0 0 0 5px rgba(20,112,122,0),inset 0 0 0 7px rgba(200,64,30,.85);
+ background:rgba(10,58,66,.42)}
+html.ct-zoom .lead::after{border-color:rgba(232,167,28,.8)}
+html.ct-cards .lead h1{color:#fff6df;text-shadow:3px 3px 0 #a83a14}
+html.ct-cards .lead .kick{color:#f0c75e}
+html.ct-cards .lead .kick::after{color:#f7efda}
+html.ct-cards .lead .note{color:#f0c75e}
+html.ct-cards .lead .facts{color:#173f4a;border-color:#173f4a;background:#f7efda}
+html.ct-cards .lead .b{background:#c8401e;border-color:#7d1f10;color:#fff6df}
+html.ct-cards .lead a{color:#f0c75e}
+html.ct-cards #show-history{background-color:#1d6a42;
+ background-image:linear-gradient(180deg,#2b7d4f,#175734 60%,#0f4429);
+ background-size:auto;background-repeat:no-repeat}
+html.ct-cards #about{border-color:#b3542e;outline-color:#f7f2e4;
+ background-color:#faf6ec;background-image:linear-gradient(#fdfaf2,#f3ecdc)}
+html.ct-cards #about::before{inset:14px;border:3px solid #c9b896}
+html.ct-cards #about::after{display:none}
+html.ct-cards #about .kick,html.ct-cards #about .byg .sign .motto{color:#a84a24}
+html.ct-cards #about .byg .q{border-left-color:#b3542e;
+ background:linear-gradient(90deg,rgba(179,84,46,.12),transparent 72%)}
+html.ct-cards #notes{border-color:#31536e;color:#1c2c3a;background-color:#dbe9ee;
+ background-image:linear-gradient(160deg,#e6f0f2,#c8dde6);
+ background-size:auto;background-repeat:no-repeat}
+html.ct-cards #notes::before{display:none}
+html.ct-cards #notes::after{display:none}
+html.ct-cards #notes h2{color:#173a52;text-shadow:2px 2px 0 rgba(247,239,218,.9)}
+html.ct-cards #notes .kick{color:#b41810}
+html.ct-cards #contact{color:#26302a;background-color:#f7efda;
+ background-image:linear-gradient(#fdf8ea,#f1e5c8);background-clip:border-box;
+ border-color:#145a52}
+html.ct-cards #contact::before{border-color:#145a52;outline-color:#c8401e}
+html.ct-cards #contact::after{background:repeating-linear-gradient(90deg,#145a52 0 16px,#c8401e 16px 32px)}
+html.ct-cards #contact h2{color:#a83a14;text-shadow:2px 2px 0 rgba(20,90,82,.35)}
+html.ct-cards #contact a{color:#145a52}
+html.ct-cards #contact .byg label{color:#3d4a42}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ border-bottom-color:rgba(20,90,82,.8);color:#26302a}
+html.ct-cards #contact .byg button{background:#145a52;border-color:#145a52;color:#f7efda}
+html.ct-cards section.donate{border-color:#173a63;color:#173a63;background-color:#f4ecd8;
+ background-image:linear-gradient(160deg,#faf3df,#eee2c4)}
+html.ct-cards section.donate::before{border-color:#173a63;
+ box-shadow:inset 0 0 0 5px rgba(244,236,216,0),inset 0 0 0 7px rgba(232,122,18,.8)}
+html.ct-cards section.donate::after{background:none}
+html.ct-cards section.donate .dnc{border-color:#173a63;box-shadow:6px 8px 0 rgba(23,58,99,.22)}
+html.ct-cards section.donate .dnc-t{color:#f7efda;border-color:#173a63;
+ background:linear-gradient(120deg,#1d5f9e,#173a63)}
+html.ct-zoom #ct-footer footer.bygft{background-image:linear-gradient(135deg,#202020,#101010 60%,#1a1a1a);
+ background-size:auto}
+html.ct-cards .ct-fair-art .fair-top{height:72px}
+html.ct-cards .ct-fair-art .fair-bot{height:104px}
+html.ct-cards #contact .byg{background:transparent;box-shadow:none}
+html.ct-cards :is(#contact,#bitcoin) .ct-fair-art .fair-top{height:36px}
+html.ct-cards #ct-head .ct-fair-art .fair-top{height:54px}
+
+/* ---- FIVE FAIRS, INSPIRATION ONLY (B, 2026-12-14: "go to some of
+   the artfair website like brookside, cherry cheek, old town,
+   coconut grove, bayou art fair and create a similar theme" /
+   "look at the art but don't use it, just get inspiration") -------
+   Featured art now runs the whole sheet, the way the real
+   commemorative posters do, with B's writing on the clean text
+   band/panel those posters leave for it. Original SVG scenes in
+   cards.js; no logos, copied artwork or fair names.
+     Brookside .... header, Schedule (Tudor shops, awnings, brown band)
+     Cherry Creek . 2027, Statement, footer (mountains/skyline/lake,
+                    white poster margin)
+     Old Town ..... History, Awards, Field Notes (cream vintage,
+                    red/blue swirls, brick rows, skyline, yellow disc)
+     Coconut Grove  Track, Contact, Appreciation (turquoise tiles
+                    and bay, palms, sailboat, citrus, black band)
+     Bayou City ... Honors, Work, Bitcoin (park oak, skyline,
+                    butterflies/ribbons, bold split panels)       */
+html.ct-cards .ct-fair-art .fair-full{inset:0;width:100%;height:100%}
+html.ct-cards [class*=ct-theme-]{background-image:none!important;background-color:#f7f2e4}
+html.ct-cards [class*=ct-theme-]::after{display:none!important}
+html.ct-cards #recent-awards::after{display:grid!important}
+html.ct-cards [class*=ct-theme-]::before{inset:9px;border:3.5px solid rgba(247,242,228,.95);
+ box-shadow:0 0 0 2px rgba(30,24,18,.55);background:none;filter:none}
+html.ct-cards .ct-theme-brookside{border-color:#4a2c18!important}
+html.ct-cards .ct-theme-cherry{border-color:#f7f2e4!important;outline-color:#8a7a68}
+html.ct-cards .ct-theme-oldtown{border-color:#e8dfc8!important}
+html.ct-cards .ct-theme-coconut{border-color:#10242c!important}
+html.ct-cards .ct-theme-bayou{border-color:#f7f2e4!important}
+/* clean reading panels over the featured art */
+html.ct-cards #schedule>p,html.ct-cards #schedule ul.shows,html.ct-cards #schedule .legend,
+html.ct-cards #about .byg,html.ct-cards #contact .byg,
+html.ct-cards #recent-awards ul.awl,html.ct-cards #recent-awards .more{
+ background:rgba(250,244,226,.97);box-shadow:0 0 0 13px rgba(250,244,226,.97),4px 6px 12px rgba(20,14,8,.35)}
+html.ct-cards #show-history details,html.ct-cards #awards details{
+ background:rgba(250,244,226,.97)!important;color:#2b2118}
+html.ct-cards #awards{color:#2b2118}
+html.ct-cards #awards li .w{color:#5a4630} html.ct-cards #awards li .a{color:#8a1c14}
+html.ct-cards #awards summary .y{color:#1d3a8a} html.ct-cards #awards summary .n{color:#5a4630}
+html.ct-cards #show-history .sub,html.ct-cards #awards .sub{color:#3d2c1c;
+ background:rgba(250,244,226,.95);box-shadow:0 0 0 7px rgba(250,244,226,.95)}
+html.ct-cards #show-history .sub b,html.ct-cards #awards .sub b{color:#8a1c14}
+/* poster lettering bands */
+html.ct-cards #schedule .kick,html.ct-cards #schedule h2{color:#f7e3bd;background:#6b3a24;
+ box-shadow:0 0 0 10px #6b3a24;text-shadow:none;border:0}
+html.ct-cards #show-history .kick,html.ct-cards #awards .kick,html.ct-cards #notes .kick{color:#1d3a8a;
+ background:rgba(247,242,228,.96);box-shadow:0 0 0 7px rgba(247,242,228,.96)}
+html.ct-cards #show-history h2,html.ct-cards #awards h2,html.ct-cards #notes h2{color:#b41824;
+ background:rgba(247,242,228,.96);box-shadow:0 0 0 7px rgba(247,242,228,.96);text-shadow:none}
+html.ct-cards #about .kick,html.ct-cards #about h2{color:#24384a;background:rgba(250,248,240,.96);
+ box-shadow:0 0 0 8px rgba(250,248,240,.96)}
+html.ct-cards #recent-awards .kick,html.ct-cards #recent-awards h2{color:#123a24;
+ background:rgba(250,248,240,.96);box-shadow:0 0 0 8px rgba(250,248,240,.96);border:0;text-shadow:none}
+html.ct-cards .lead::before{background:none}
+html.ct-cards .lead .kick{color:#173a63;background:rgba(250,248,240,.95);box-shadow:0 0 0 7px rgba(250,248,240,.95)}
+html.ct-cards .lead h1{color:#ffffff;text-shadow:3px 3px 0 #4a2c7a,6px 6px 0 rgba(23,58,99,.65)}
+html.ct-cards .lead p{color:#173a63;background:rgba(250,248,240,.96);box-shadow:0 0 0 10px rgba(250,248,240,.96)}
+html.ct-cards .lead .note{color:#ffffff;text-shadow:2px 2px 0 #173a63}
+html.ct-cards #track .kick{background:#10242c;color:#ffd23c;border-color:#10242c}
+html.ct-cards #track h2{color:#ffffff;text-shadow:3px 3px 0 #10242c}
+html.ct-cards #track .more{background:rgba(16,36,44,.94);color:#f7efda;box-shadow:0 0 0 10px rgba(16,36,44,.94)}
+html.ct-cards #track .more a{color:#ffd23c}
+html.ct-cards #work .kick{color:#123a24;background:rgba(250,248,240,.96);box-shadow:0 0 0 9px rgba(250,248,240,.96)}
+html.ct-zoom #ct-head{border-image:none;border:6px solid #4a2c18}
+html.ct-zoom #ct-head header.site,html.ct-zoom #ct-head nav.main{
+ background:rgba(58,34,20,.93);box-shadow:0 0 0 13px rgba(58,34,20,.93)}
+html.ct-cards #bitcoin{color:#14241c}
+html.ct-cards #bitcoin h2,html.ct-cards #bitcoin .btc-line,html.ct-cards #bitcoin .btc-support{
+ background:rgba(250,248,240,.96);box-shadow:0 0 0 10px rgba(250,248,240,.96)}
+html.ct-cards #bitcoin .btc-line{color:#14241c} html.ct-cards #bitcoin .btc-support{color:#33473c}
+html.ct-cards #bitcoin .btc-support a{color:#b85408}
+html.ct-zoom #ct-footer footer.bygft{background:none!important;border:6px solid #f7f2e4;color:#24384a}
+html.ct-zoom #ct-footer footer.bygft .wrap{background:rgba(250,248,240,.96);
+ box-shadow:0 0 0 10px rgba(250,248,240,.96)}
+html.ct-zoom #ct-footer footer.bygft::before,html.ct-zoom #ct-footer footer.bygft::after{display:none}
+html.ct-zoom #ct-footer footer.bygft a{color:#b85408}
+/* featured-art band clear at the top of the rectangular posters,
+   spacing tightened so B's spread still fits */
+html.ct-zoom #schedule{padding-top:126px}
+html.ct-zoom #show-history,html.ct-zoom #awards{padding-top:92px}
+html.ct-zoom #about{padding-top:96px}
+html.ct-zoom #contact{padding-top:92px}
+html.ct-zoom section.donate{padding-top:102px}
+html.ct-zoom #ct-head{padding-top:58px}
+html.ct-zoom #ct-head header.site{background:rgba(58,34,20,.88)}
+html.ct-zoom #ct-head nav.main{background:none;box-shadow:none}
+html.ct-cards #schedule ul.shows li{padding-top:4px;padding-bottom:4px}
+html.ct-cards #schedule>p{margin:6px 0}
+html.ct-cards .sh-scroll{gap:6px;margin-top:8px}
+html.ct-cards #about .byg p{margin:7px 0}
+html.ct-cards #contact .byg p{margin:6px 0}
+html.ct-cards section.donate .dnc{margin:0}
+html.ct-zoom #schedule{padding-top:106px}
+html.ct-zoom #show-history,html.ct-zoom #awards{padding-top:76px}
+html.ct-zoom #about{padding-top:90px}
+html.ct-zoom #contact{padding-top:84px}
+html.ct-zoom section.donate{padding-top:82px}
+html.ct-zoom #ct-head{padding-top:50px}
+html.ct-cards #about .byg p{line-height:1.52}
+html.ct-cards #contact .byg textarea{min-height:118px}
+html.ct-cards #show-history summary,html.ct-cards #awards summary{min-height:32px}
+@media (max-width:980px){
+ html.ct-zoom #schedule{padding-top:92px}
+ html.ct-zoom #show-history,html.ct-zoom #awards{padding-top:66px}
+ html.ct-zoom #about{padding-top:78px}
+ html.ct-zoom #contact{padding-top:74px}
+ html.ct-zoom section.donate{padding-top:72px}
+ html.ct-cards #show-history summary,html.ct-cards #awards summary{min-height:42px}
+}
+@media (max-width:640px){
+ html.ct-zoom #schedule{padding-top:84px}
+ html.ct-zoom #show-history,html.ct-zoom #awards{padding-top:60px}
+ html.ct-zoom #about{padding-top:72px}
+ html.ct-zoom #contact{padding-top:68px}
+ html.ct-zoom section.donate{padding-top:66px}
+ html.ct-zoom #ct-head{padding-top:44px}
+}
+@media (min-width:641px) and (max-width:980px){
+ html.ct-zoom #show-history,html.ct-zoom #awards{padding-top:36px}
+ html.ct-cards #show-history summary,html.ct-cards #awards summary{min-height:38px}
+}
+html.ct-cards #track h2{background:rgba(16,36,44,.94);box-shadow:0 0 0 9px rgba(16,36,44,.94);width:fit-content;margin-left:auto;margin-right:auto}
+html.ct-zoom #ct-head{padding-top:66px}
+@media (max-width:640px){html.ct-zoom #ct-head{padding-top:52px}}
+html.ct-cards .lead h1{color:#173a63;background:rgba(250,248,240,.96);
+ box-shadow:0 0 0 10px rgba(250,248,240,.96);text-shadow:2px 2px 0 rgba(240,120,24,.55);
+ width:fit-content;margin-left:auto;margin-right:auto}
+@media (max-width:1400px){html.ct-zoom #contact{padding-top:70px}html.ct-zoom section.donate{padding-top:68px}}
+
+/* ---- THE EDUCATION IN THE BITCOIN CONTAINER (B, 2026-12-14:
+   "I see the bitcoin container, but i don't see the education?")
+   ---------------------------------------------------------------
+   A proper poster now: the Bayou scene across the sheet, a clean
+   cream reading panel on it, coin and title at the head, and the
+   six educational resources from /bitcoin/ in full — links and
+   descriptions exactly as they stand there. No QR (Appreciation
+   has it). */
+html.ct-cards #bitcoin{padding:40px 24px 22px}
+html.ct-cards #bitcoin .btc-panel{background:rgba(250,248,240,.97);
+ box-shadow:4px 6px 12px rgba(20,14,8,.35);padding:18px 24px 16px}
+html.ct-cards #bitcoin .btc-head{display:flex;align-items:center;gap:20px}
+html.ct-cards #bitcoin .btc-coin{position:relative;left:auto;top:auto;flex:0 0 auto;
+ width:92px;height:92px;font-size:48px;transform:rotate(-6deg)}
+html.ct-cards #bitcoin h2,html.ct-cards #bitcoin .btc-line,
+html.ct-cards #bitcoin .btc-support{background:none;box-shadow:none}
+html.ct-cards #bitcoin h2{font-size:52px}
+html.ct-cards #bitcoin .btc-line{margin-top:2px;font-size:21px}
+html.ct-cards #bitcoin h3{margin:11px 0 0;font-size:29px;line-height:1.12;
+ color:#123a24;-webkit-text-stroke:.7px currentColor;
+ border-top:3px solid #f6931a;padding-top:12px}
+html.ct-cards #bitcoin .btc-intro{margin:3px 0 0;font-size:19px;line-height:1.3;color:#33473c}
+html.ct-cards #bitcoin .btc-resources{list-style:none;margin:12px 0 0;padding:0;
+ display:grid;grid-template-columns:repeat(2,1fr);gap:13px 22px}
+html.ct-cards #bitcoin .btc-resources li{border-top:2px dotted rgba(18,58,36,.45);padding-top:7px}
+html.ct-cards #bitcoin .btc-resources a{color:#b85408;font-size:21px;line-height:1.16;
+ -webkit-text-stroke:.7px currentColor;text-decoration:none;
+ border-bottom:2px solid rgba(246,147,26,.65)}
+html.ct-cards #bitcoin .btc-resources a:hover{color:#8a3d04;border-bottom-color:#b85408}
+html.ct-cards #bitcoin .btc-resources .d{margin-top:4px;font-size:17.5px;
+ line-height:1.32;color:#24382e}
+html.ct-cards #bitcoin .btc-support{margin-top:14px;font-size:19px;
+ border-top:3px solid #f6931a;padding-top:10px}
+@media (max-width:980px){
+ html.ct-cards #bitcoin .btc-resources{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+ html.ct-cards #bitcoin{padding:44px 20px 20px}
+ html.ct-cards #bitcoin .btc-panel{padding:16px 20px 14px}
+ html.ct-cards #bitcoin .btc-coin{width:76px;height:76px;font-size:40px}
+ html.ct-cards #bitcoin h2{font-size:44px}
+ html.ct-cards #bitcoin .btc-line{font-size:19px}
+ html.ct-cards #bitcoin .btc-resources{grid-template-columns:repeat(2,1fr);gap:11px 18px}
+ html.ct-cards #bitcoin .btc-resources a{font-size:22px}
+ html.ct-cards #bitcoin .btc-resources .d{font-size:19px}
+}
+
+/* 2027 oval heading bolder and more readable (B, 2026-12-14:
+   "I like this one, Just make the Building the 2027 season bolder
+   and more readable") — art kept, heading on one solid cream
+   poster band instead of a band the art broke through. */
+html.ct-cards section#lead h1{color:#102a4a;background:#fffaf0;
+ border:3.5px solid #173a63;box-shadow:5px 6px 0 rgba(23,58,99,.45);
+ padding:7px 22px 10px;line-height:1.04;letter-spacing:.01em;
+ -webkit-text-stroke:1.7px currentColor;text-shadow:2px 2px 0 rgba(240,120,24,.45)}
+html.ct-zoom section#lead h1{font-size:46px}
+@media (max-width:640px){html.ct-zoom section#lead h1{font-size:40px}}
+/* the taller phone table shrank the overview; keep the table knife
+   big enough to spot and tap there */
+@media (max-width:640px){.ct-table-knife{transform:rotate(-21deg) scale(1.16)}}
+
+/* ---- AWARDS SPLIT FROM SHOW HISTORY (B, 2026-12-14: "they look
+   to similar") ---------------------------------------------------
+   History stays the cream Old Town vintage sheet, red lettering,
+   cream year slips. Awards is the opposite poster: midnight navy
+   juried-awards sheet (gold rosette and red ribbons in cards.js),
+   gold lettering on a solid navy band, and dark blue year slips
+   with a thick gold edge — different at a glance across the table.
+   Same size, spot and years; nothing else moved. */
+html.ct-cards .ct-theme-juried{border-color:#c9a227!important;background-color:#101d3d}
+html.ct-cards #awards::before{inset:9px;border:3.5px solid rgba(230,190,80,.98);
+ box-shadow:inset 0 0 0 6px rgba(230,190,80,.45)}
+html.ct-cards #awards{color:#f6e8c0}
+html.ct-cards #awards .kick{color:#e8cd8d;background:rgba(10,18,44,.95);
+ box-shadow:0 0 0 7px rgba(10,18,44,.95)}
+html.ct-cards #awards h2{color:#f2d06b;background:rgba(10,18,44,.95);
+ box-shadow:0 0 0 7px rgba(10,18,44,.95);text-shadow:2px 3px 0 rgba(4,10,30,.9)}
+html.ct-cards #awards .sub{color:#dbe2f2;background:rgba(10,18,44,.93);
+ box-shadow:0 0 0 7px rgba(10,18,44,.93)}
+html.ct-cards #awards .sub b{color:#f2d06b}
+html.ct-cards #awards a{color:#f2d06b}
+html.ct-cards #awards details{color:#eef0fa;
+ background:linear-gradient(150deg,#1d2f63,#131f47)!important;
+ border:2px solid rgba(220,175,60,.85);border-left:8px solid #c9a227;border-radius:3px}
+html.ct-cards #awards details[open]{background:linear-gradient(150deg,#22356e,#16234e)!important}
+html.ct-cards #awards summary .y{color:#f2d06b}
+html.ct-cards #awards summary .n{color:#c8d2ea}
+html.ct-cards #awards summary::after{color:#e8cd8d}
+html.ct-cards #awards li{border-top:1.5px dashed rgba(220,175,60,.45)}
+html.ct-cards #awards li .w{color:#c8d2ea}
+html.ct-cards #awards li .a{color:#f2d06b}
+
+/* ---- STATEMENT / CONTACT / BITCOIN, EACH ITS OWN (B, 2026-12-14:
+   "The Statement, Contact and Bitcoin all need to be different
+   from one another") ----------------------------------------------
+   Statement: wine-dark gallery poster, arched ruin, bone writing
+   straight on the sheet. Contact: butter-yellow booth card under
+   a red-and-cream canopy, form on a clean white card. Bitcoin:
+   black-and-orange poster, rays and block chain, dark panel.
+   None is a navy/gold or turquoise twin of its neighbours.
+   Same sizes, spots and words. */
+html.ct-cards .ct-theme-gallery{border-color:#2c0d17!important;background-color:#431522}
+html.ct-cards #about{color:#f2e3c8;outline-color:#e0a05a;background-color:#431522}
+html.ct-cards #about::before{inset:9px;border:3.5px solid rgba(224,160,90,.95);
+ box-shadow:inset 0 0 0 6px rgba(224,160,90,.35)}
+html.ct-cards #about .kick{color:#e89a6a;background:rgba(44,13,23,.94);
+ box-shadow:0 0 0 8px rgba(44,13,23,.94);width:fit-content}
+html.ct-cards #about h2{color:#f7e8cc;background:rgba(44,13,23,.94);
+ box-shadow:0 0 0 8px rgba(44,13,23,.94);width:fit-content;
+ text-shadow:2px 3px 0 rgba(20,5,10,.9)}
+html.ct-cards #about h2::after{color:#e89a6a}
+html.ct-cards #about .byg{background:rgba(44,13,23,.82);
+ box-shadow:0 0 0 13px rgba(44,13,23,.82)}
+html.ct-cards #about .byg .q{color:#ffd9a0;border-left-color:#e0a05a;
+ background:linear-gradient(90deg,rgba(224,160,90,.18),transparent 72%)}
+html.ct-cards #about .byg .sign .motto{color:#e89a6a}
+html.ct-cards #about .byg .sign .name{color:#d8c2a4}
+html.ct-cards #about a{color:#ffd9a0}
+
+html.ct-cards .ct-theme-booth{border-color:#6b0f0a!important;background-color:#f0b41c}
+html.ct-cards #contact{color:#2b1a10;background-color:#f0b41c}
+html.ct-cards #contact::before{inset:9px;border:3.5px solid rgba(107,15,10,.9);
+ box-shadow:none;outline:none}
+html.ct-cards #contact .byg{background:#fffdf4;
+ box-shadow:0 0 0 13px #fffdf4,5px 8px 14px rgba(107,44,16,.45)}
+html.ct-cards #contact h2{color:#b41810;text-shadow:2px 2px 0 rgba(240,180,28,.8)}
+html.ct-cards #contact a{color:#8a1c14}
+html.ct-cards #contact .byg label{color:#6b2c10}
+html.ct-cards #contact .byg input,html.ct-cards #contact .byg textarea{
+ background:#ffffff;color:#2b1a10;border-bottom-color:rgba(180,24,16,.75)}
+html.ct-cards #contact .byg input::placeholder,
+html.ct-cards #contact .byg textarea::placeholder{color:#8a7460}
+html.ct-cards #contact .byg button{background:#b41810;border-color:#6b0f0a;color:#fff3cf}
+html.ct-cards #contact .byg .formmsg.ok{color:#1e5a3c}
+html.ct-cards #contact .byg .formmsg.err{color:#a3271f}
+
+html.ct-cards .ct-theme-btcposter{border-color:#f6931a!important;background-color:#120c06}
+html.ct-cards #bitcoin{color:#f2e3c8;background-color:#120c06}
+html.ct-cards #bitcoin::before{inset:9px;border:3.5px solid rgba(246,147,26,.95);
+ box-shadow:inset 0 0 0 6px rgba(246,147,26,.3)}
+html.ct-cards #bitcoin .btc-panel{background:rgba(24,15,7,.96);
+ box-shadow:0 0 0 3px rgba(246,147,26,.65),5px 8px 14px rgba(0,0,0,.6)}
+html.ct-cards #bitcoin h2 a{color:#f6931a;text-shadow:3px 3px 0 rgba(0,0,0,.9)}
+html.ct-cards #bitcoin .btc-line{color:#f2e3c8}
+html.ct-cards #bitcoin h3{color:#ffb84d}
+html.ct-cards #bitcoin .btc-intro{color:#e0cba4}
+html.ct-cards #bitcoin .btc-resources li{border-top-color:rgba(246,147,26,.6)}
+html.ct-cards #bitcoin .btc-resources a{color:#ffb84d;border-bottom-color:rgba(246,147,26,.8)}
+html.ct-cards #bitcoin .btc-resources a:hover{color:#ffd9a0;border-bottom-color:#ffb84d}
+html.ct-cards #bitcoin .btc-resources .d{color:#f0e2c8}
+html.ct-cards #bitcoin .btc-support{color:#f2e3c8}
+html.ct-cards #bitcoin .btc-support a{color:#ffb84d}
+
+/* ---- YEARS SCROLL INSIDE, CARD NEVER GROWS (B, 2026-12-14:
+   "The Show history and Awards card keeps zooming out when the
+   years are opened - it's unreadable") ----------------------------
+   cards.js fixes both cards at their closed height; the years
+   list takes what is left and scrolls in it, wheel and touch,
+   zoomed or full screen. Opening every year changes nothing
+   outside the list. */
+html.ct-zoom :is(#show-history,#awards).ct-fixedlist{
+ display:flex;flex-direction:column;overflow:hidden}
+html.ct-zoom :is(#show-history,#awards).ct-fixedlist .sh-scroll{
+ flex:1 1 auto;min-height:0;align-content:start;
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;touch-action:none;
+ padding:0 10px 0 0;scrollbar-width:thin;
+ scrollbar-color:rgba(160,110,60,.9) rgba(20,14,8,.25)}
+html.ct-zoom :is(#show-history,#awards).ct-fixedlist .sh-scroll::-webkit-scrollbar{width:10px}
+html.ct-zoom :is(#show-history,#awards).ct-fixedlist .sh-scroll::-webkit-scrollbar-thumb{
+ background:rgba(160,110,60,.9);border-radius:6px}
+html.ct-zoom :is(#show-history,#awards).ct-fixedlist .sh-scroll::-webkit-scrollbar-track{
+ background:rgba(20,14,8,.25)}
+/* touch scrolls the list on the card being read; elsewhere the
+   table's drag keeps the touch */
+html.ct-zoomed :is(#show-history,#awards).ct-focused .sh-scroll,
+html.ct-full :is(#show-history,#awards).ct-fullcard .sh-scroll{touch-action:pan-y}
+
+/* phone footer gets a little foot room, so the fullscreen icon in
+   its corner sits on the art and not on the copyright */
+@media (max-width:640px){
+ html.ct-zoom #ct-footer footer.bygft{padding-bottom:46px}
+}
+
+/* ---- LOCK THE TABLE AS ARRANGED (B, 2026-12-14: "add a way to
+   lock the cards and knife in place after rearranging them") -----
+   A padlock plaque beside put 'em back, his handwriting on it.
+   Locked goes copper with the shackle shut; the knife plaque and
+   cut sizes put away, the table knife stops lifting under the
+   pointer, and paper reads as something to tap, not grab. The
+   camera, years, form, links and full screen are untouched. */
+.ct-lock-btn{display:none}
+html.ct-table .ct-lock-btn{display:flex;align-items:center;gap:7px;order:1;
+ min-height:54px;padding:5px 14px 7px 11px;cursor:pointer;font:inherit;
+ font-size:19px;line-height:1;color:#2b2118;background:#efe3cb;
+ border:3px solid #2b2118;border-radius:7px;transform:rotate(-.7deg);
+ box-shadow:0 0 0 2px rgba(239,227,203,.75),3px 5px 7px rgba(20,12,4,.6),
+  10px 15px 24px rgba(20,12,4,.45);
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ct-lock-btn svg{display:block;width:24px;height:28px;flex:0 0 auto;pointer-events:none}
+.ct-lock-btn span{-webkit-text-stroke:.7px currentColor;white-space:nowrap}
+html.ct-table .ct-lock-btn:hover{background:#f7edd8}
+html.ct-table .ct-lock-btn:active{transform:rotate(-.7deg) translateY(2px)}
+html.ct-table .ct-lock-btn.on{background:#b85a22;color:#fff3df;border-color:#2b1708}
+html.ct-table .ct-lock-btn.on:hover{background:#c4642a}
+.ct-lock-btn:focus-visible{outline:4px solid #f0c81c;outline-offset:3px}
+html.ct-locked .ct-knife-btn,html.ct-locked .ct-cutsize{display:none!important}
+html.ct-locked main>section,html.ct-locked .ct-piece{cursor:pointer}
+html.ct-locked.ct-zoomed main>section,html.ct-locked.ct-zoomed .ct-piece{cursor:grab}
+html.ct-locked .ct-table-knife{cursor:default}
+html.ct-locked .ct-table-knife:hover svg,html.ct-locked .ct-table-knife:focus-visible svg{
+ transform:none;filter:drop-shadow(4px 7px 4px rgba(28,18,8,.55)) drop-shadow(14px 22px 14px rgba(28,18,8,.38))}
+@media (max-width:640px){
+ /* lock, put 'em back and (zoomed) the knife share the near edge
+    without eating the phone: padlock over its word, knife art a
+    little shorter, everything still a full tap tall */
+ html.ct-table .ct-tabletag{justify-content:flex-start;gap:6px}
+ html.ct-table .ct-lock-btn{flex-direction:column;justify-content:center;gap:1px;
+  width:64px;min-height:62px;padding:3px 4px 5px;font-size:15.5px}
+ .ct-lock-btn svg{width:19px;height:22px}
+ html.ct-table .ct-reset{width:104px}
+ html.ct-table .ct-knife-btn{padding:7px 10px 8px 8px;gap:5px}
+ html.ct-table .ct-knife-art,html.ct-table .ct-knife-art svg{width:78px;height:18px}
+ html.ct-table .ct-knife-word{font-size:20px}
+}
+@media (max-width:360px){
+ html.ct-table .ct-lock-btn{width:58px}
+ html.ct-table .ct-reset{width:94px;font-size:16px}
+ html.ct-table .ct-knife-art,html.ct-table .ct-knife-art svg{width:64px;height:16px}
+}
+
+/* ---- SHORT TOUCH SIDEWAYS (B, 2026-12-14: "can't it be fixed
+   like it was fixed for the chalkboard version") -------------------
+   cards.js gives a coarse pointer up to 980, short and sideways,
+   its own phone-sized spread and zoom by width. Here the furniture
+   stops eating the little height there is: phone ruler, no hint
+   scrap, one short row of tools. */
+html.ct-landscape .ruler{height:44px}
+html.ct-landscape .ct-stage{top:44px}
+html.ct-landscape.ct-full .ct-stage{top:0}
+html.ct-landscape .ctViewBtn{top:5px!important;right:8px;font-size:14px!important;
+ padding:2px 10px 4px!important}
+html.ct-landscape .ct-tablehint{display:none}
+html.ct-landscape .ct-tabletag{gap:6px;
+ right:calc(8px + env(safe-area-inset-right,0px));
+ bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+html.ct-landscape .ct-lock-btn,html.ct-landscape .ct-reset,
+html.ct-landscape .ct-knife-btn{min-height:50px}
+html.ct-landscape .ct-reset{font-size:17px;padding:4px 12px 6px}
+html.ct-landscape .ct-knife-btn{padding:5px 11px 6px 8px;gap:5px}
+html.ct-landscape .ct-knife-art,html.ct-landscape .ct-knife-art svg{width:78px;height:18px}
+html.ct-landscape .ct-knife-word{font-size:20px}
+html.ct-landscape.ct-zoomed .ct-back{top:54px;left:8px;min-height:46px;
+ font-size:18px;padding:4px 13px 6px}
+html.ct-landscape.ct-full .ct-full-close{min-height:46px;font-size:18px;top:8px}
+
+/* ---- THE PHONE COLUMN (B, 2026-12-14: "optimize the site for the
+   phone like you did with the Chalkboard site") ---------------------
+   cards.js sends a coarse touch pointer up to 980 -- portrait,
+   sideways, unfolded -- and any window up to 640 here, unless the
+   head gate marked Desktop site (coarse touch, desktop UA), which
+   keeps the real desktop table above. Posters at real width in the
+   page scroll, festival art and all, writing at phone size with no
+   tap-zoom, solid compact furniture, The Work and prints up front,
+   years in the page scroll. No dragging, knife, cutting or lock
+   here: a column has no arrangement to keep and a knife drag would
+   fight every scroll. */
+html.ct-phoneflow,html.ct-phoneflow body{height:auto;overflow-x:clip;overflow-y:auto}
+html.ct-phoneflow .ruler{height:44px}
+html.ct-phoneflow .ct-stage{position:relative;left:auto;right:auto;top:auto;bottom:auto;
+ overflow:visible;touch-action:auto;cursor:auto;
+ padding:60px 0 44px;background-size:900px 520px}
+html.ct-phoneflow main.wrap{display:flex;flex-direction:column;align-items:center;
+ position:relative;left:auto;top:auto;width:auto;height:auto;max-width:none;
+ margin:0;padding:0 12px;gap:36px;transform:none!important}
+html.ct-phoneflow main>section{position:relative!important;left:auto!important;top:auto!important;
+ width:min(100%,640px);margin:0;flex:0 0 auto;cursor:auto;touch-action:auto;
+ scroll-margin-top:58px;overflow-wrap:break-word}
+html.ct-phoneflow .ctViewBtn{top:5px!important;right:8px;font-size:14px!important;
+ padding:4px 11px 6px!important;background:#33291f!important;min-height:36px}
+html.ct-phoneflow .totopwrap{display:none}
+/* barely crooked, like the chalkboard phone sheets */
+html.ct-phoneflow main>section{transform:rotate(-.35deg)}
+html.ct-phoneflow main>section:nth-child(even){transform:rotate(.35deg)}
+html.ct-phoneflow #ct-head{transform:none;padding:56px 20px 20px}
+html.ct-phoneflow #ct-head nav.main{gap:9px 8px;margin-top:16px!important;justify-content:center}
+html.ct-phoneflow #ct-head nav.main a{font-size:18px!important;padding:6px 13px 8px!important;
+ min-height:42px;display:inline-flex;align-items:center}
+html.ct-phoneflow #ct-head .logo{font-size:50px}
+/* prints up front, one to a line at their capped size on a narrow
+   phone (the chalkboard phone treatment), across where width allows */
+.ct-phone-prints{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 20px;
+ width:min(100%,760px)}
+html.ct-phoneflow .ct-phone-prints>section{position:relative;width:fit-content;
+ box-shadow:2px 3px 4px rgba(28,18,8,.55),10px 18px 26px rgba(28,18,8,.5)}
+html.ct-phoneflow #work{width:190px;height:190px;padding:76px 14px 14px}
+/* die-cuts stay die-cuts, squarer and taller so real-width writing
+   lives inside the curve; height grows with the words, never clips */
+html.ct-phoneflow .lead{height:auto;min-height:0;border-radius:44% 44% 44% 44%/30% 30% 30% 30%;
+ padding:78px 46px 66px}
+html.ct-phoneflow .lead h1{font-size:36px}
+html.ct-phoneflow #track{width:min(100%,430px);height:auto;aspect-ratio:1;
+ padding:17% 12% 10%}
+html.ct-phoneflow #track .stats{gap:8px}
+html.ct-phoneflow #track .stats .n{font-size:34px}
+html.ct-phoneflow #track .stats .l{font-size:15px;line-height:1.25}
+html.ct-phoneflow #track .stats>div{padding:7px 5px 8px}
+html.ct-phoneflow #track .more{font-size:16px}
+html.ct-phoneflow #recent-awards{height:auto;border-radius:42% 42% 42% 42%/24% 24% 24% 24%;
+ padding:84px 44px 78px}
+html.ct-phoneflow #recent-awards::after{right:44px;bottom:34px;width:62px;height:62px;font-size:34px}
+html.ct-phoneflow #notes{height:auto;border-radius:42% 42% 42% 42%/20% 20% 20% 20%;
+ padding:84px 44px 78px}
+html.ct-phoneflow #notes .notes{grid-template-columns:1fr;gap:14px}
+/* rectangular posters: art band kept, phone padding */
+html.ct-phoneflow #schedule{padding:92px 20px 20px}
+html.ct-phoneflow #show-history,html.ct-phoneflow #awards{padding:78px 18px 20px}
+html.ct-phoneflow #about{padding:84px 20px 22px}
+html.ct-phoneflow #contact{padding:80px 20px 22px}
+html.ct-phoneflow section.donate{padding:78px 18px 22px}
+html.ct-phoneflow #bitcoin{padding:38px 16px 20px}
+html.ct-phoneflow #bitcoin .btc-resources{grid-template-columns:1fr}
+html.ct-phoneflow #schedule ul.shows .d{flex-basis:84px}
+html.ct-phoneflow #show-history summary .n,html.ct-phoneflow #awards summary .n{font-size:15px}
+html.ct-phoneflow #show-history .sub,html.ct-phoneflow #awards .sub{font-size:16px}
+html.ct-phoneflow .dnc-ab span{font-size:15px}
+html.ct-phoneflow .dnc-cap{font-size:15.5px}
+html.ct-phoneflow #ct-footer footer.bygft p{font-size:16px}
+html.ct-phoneflow #ct-footer footer.bygft{padding-bottom:20px}
+/* fullscreen icon on every container card (not The Work, not prints) */
+.ct-phone-fullbtn{display:flex;position:absolute;z-index:60;top:10px;right:10px;
+ width:48px;height:48px;align-items:center;justify-content:center;
+ padding:0;margin:0;cursor:pointer;color:#2b2118;background:none;border:0;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ct-phone-fullbtn::before{content:"";position:absolute;inset:9%;
+ background:#f4e9d2;border:4px solid #2b2118;border-radius:50%;
+ box-shadow:0 0 0 3px rgba(244,233,210,.8),4px 6px 9px rgba(20,12,4,.55)}
+.ct-phone-fullbtn svg{display:block;position:relative;width:52%;height:52%;pointer-events:none}
+html.ct-phoneflow .ct-diecut .ct-phone-fullbtn{top:7%;right:9%}
+html.ct-phoneflow #track .ct-phone-fullbtn{top:6%;right:8%}
+/* the fullscreen overlay: solid bench, the real card, its own scroll */
+.ct-phone-overlay{position:fixed;inset:0;z-index:1400;overflow-y:auto;overflow-x:hidden;
+ background-color:#957b5b;background-image:url(assets/bench.webp);
+ background-size:900px 520px;padding:68px 10px 36px}
+.ct-phone-overlay[hidden]{display:none!important}
+.ct-phone-ovinner{display:flex;justify-content:center}
+.ct-phone-ovinner>section{position:relative!important;width:min(100%,680px);
+ transform:none!important;cursor:auto;touch-action:auto}
+.ct-phone-ovinner .ct-phone-fullbtn{display:none}
+.ct-phone-close{position:fixed;z-index:1450;right:calc(12px + env(safe-area-inset-right,0px));
+ top:10px;min-height:50px;padding:6px 18px 9px;cursor:pointer;font:inherit;
+ font-size:19px;line-height:1.1;color:#2b2118;background:#efe3cb;
+ border:3px solid #2b2118;border-radius:7px;-webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;box-shadow:3px 5px 7px rgba(20,12,4,.6)}
+html.ct-phone-full,html.ct-phone-full body{overflow:hidden}
+html.ct-phone-full .ruler,html.ct-phone-full .ctViewBtn{display:none!important}
+/* sideways and unfolded: use the width, keep phone writing */
+@media (min-width:641px){
+ html.ct-phoneflow .ct-phone-prints{gap:24px 18px}
+ html.ct-phoneflow #bitcoin .btc-resources{grid-template-columns:repeat(2,1fr)}
+ html.ct-phoneflow #notes .notes{grid-template-columns:repeat(3,1fr)}
+ html.ct-phoneflow .lead{padding:86px 92px 72px}
+ html.ct-phoneflow #recent-awards{padding:92px 84px 84px}
+ html.ct-phoneflow #notes{padding:92px 84px 84px}
+ html.ct-phoneflow #ct-head .logo{font-size:60px}
+}
+/* phone column order and width beat the table's flex order and
+   per-card table widths; the icon is on the paper, not in flow */
+html.ct-phoneflow main>*{order:0!important}
+html.ct-phoneflow main>section{width:min(100%,640px)!important;align-self:center;
+ transform:rotate(-.2deg)}
+html.ct-phoneflow main>section:nth-child(even){transform:rotate(.2deg)}
+html.ct-phoneflow #ct-head{transform:none}
+html.ct-phoneflow #work{width:190px!important}
+html.ct-phoneflow #track{width:min(100%,430px)!important;height:auto;aspect-ratio:auto;
+ min-height:440px;border-radius:46% 46% 46% 46%/38% 38% 38% 38%;padding:64px 26px 58px}
+html.ct-phoneflow #track .stats>div{padding:7px 3px 8px}
+html.ct-phoneflow #track .more{max-width:300px}
+html.ct-phoneflow .ct-phone-fullbtn{position:absolute!important;z-index:60!important}
+html.ct-phoneflow #bitcoin .btc-head{gap:12px}
+html.ct-phoneflow #bitcoin .btc-coin{width:64px;height:64px;font-size:34px}
+html.ct-phoneflow #bitcoin h2{font-size:38px}
+@media (min-width:641px){
+ html.ct-phoneflow #track{min-height:470px;padding:72px 44px 64px}
+ html.ct-phoneflow #bitcoin h2{font-size:48px}
+ html.ct-phoneflow #bitcoin .btc-coin{width:84px;height:84px}
+}
+html.ct-phoneflow main>section{transform:rotate(-.2deg)!important;scroll-margin-top:58px!important}
+html.ct-phoneflow main>section:nth-child(even){transform:rotate(.2deg)!important}
+html.ct-phoneflow #ct-head{transform:none!important}
+html.ct-phoneflow #work{align-self:center}
+/* the donation QR draws when it nears the screen; hold its space
+   so the column does not jump under a header tag */
+html.ct-phoneflow .dnc-qr{width:210px;height:210px;box-sizing:border-box}
+html.ct-phoneflow .sub span{font-size:15px!important}
+html.ct-phoneflow .dnc-ctext{font-size:15px}
+html.ct-phoneflow #track .ct-phone-fullbtn{top:9%;right:11%}
+html.ct-phoneflow .ctViewBtn{z-index:1350!important;font-size:15px!important}
+html.ct-phoneflow #schedule .kick{margin-bottom:16px;position:relative;z-index:2}
+html.ct-phoneflow #about{padding-top:132px}
+html.ct-phoneflow #about .kick{margin-bottom:14px;position:relative;z-index:2}
+html.ct-phoneflow #recent-awards{padding-bottom:116px}
+html.ct-phoneflow #about{padding-top:178px}
+
+/* B, 2026-12-14: phone header links stay at the top, small and
+   condensed -- one slim solid sliding row, not the whole poster */
+html.ct-phoneflow .ct-phone-bar{position:fixed;top:0;left:0;right:0;z-index:1340;
+ display:flex;gap:4px;align-items:center;overflow-x:auto;overflow-y:hidden;
+ padding:4px 6px;background:#2b2118;border-bottom:2px solid rgba(201,144,98,.65);
+ scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.ct-phoneflow .ct-phone-bar::-webkit-scrollbar{display:none}
+html.ct-phoneflow .ct-phone-bar a{flex:0 0 auto;white-space:nowrap;
+ font-size:16px!important;line-height:1.1;min-height:32px;
+ display:inline-flex;align-items:center;padding:3px 9px 5px!important;
+ margin:0!important;transform:none!important;text-decoration:none;
+ color:#efe3cb;background:#3f3832;border:1.5px solid rgba(239,227,203,.45);
+ border-radius:6px;filter:none}
+html.ct-phoneflow .ct-phone-bar .ctViewBtn{position:static!important;
+ color:#c99062!important;background:#33291f!important;box-shadow:none!important}
+html.ct-phoneflow main>section{scroll-margin-top:48px!important}
+html.ct-phone-full .ct-phone-bar{display:none!important}
