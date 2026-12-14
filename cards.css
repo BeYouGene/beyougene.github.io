@@ -2613,3 +2613,26 @@ html.ct-phoneflow #ct-head .sub .sub-by{font-size:inherit!important}
 @media (orientation:portrait){
  html.ct-phoneflow #ct-head .sub .sub-by{display:block}
 }
+
+/* B, 2026-12-14: the desktop header "needs to be bigger and
+   more prominent" -- it was a small name in the left corner of a
+   mostly empty brown band. On the desktop table only (ct-table;
+   the phone column drops that class, the Evidence Board never
+   has it) the card itself is wider (cards.js), the name is
+   centred at nearly double size on a darker band, the studio
+   line and all seven tags step up with it, and the tags sit in
+   two centred rows. A little of the street scene still shows
+   over the roofs and under the tags. */
+html.ct-table #ct-head{padding:40px 24px 18px;border-width:8px;
+ box-shadow:3px 4px 5px rgba(28,18,8,.6),14px 24px 34px rgba(28,18,8,.55),
+  30px 46px 70px rgba(28,18,8,.4)}
+html.ct-table #ct-head header.site{background:rgba(46,27,16,.95);
+ box-shadow:0 0 0 13px rgba(46,27,16,.95);text-align:center}
+html.ct-table #ct-head a.homelink{margin-left:auto;margin-right:auto}
+html.ct-table #ct-head .logo{font-size:138px;-webkit-text-stroke:2px currentColor}
+html.ct-table #ct-head .sub{font-size:31px;margin-top:8px;
+ -webkit-text-stroke:.8px currentColor}
+html.ct-table #ct-head nav.main{margin-top:18px!important;gap:11px;
+ justify-content:center}
+html.ct-table #ct-head nav.main a{font-size:33px!important;
+ padding:5px 17px 8px!important}

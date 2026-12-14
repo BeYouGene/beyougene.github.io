@@ -580,7 +580,7 @@
     .concat([].slice.call(main.querySelectorAll(':scope > .ct-piece')))}
 
   /* ---- the table, hand-placed per display shape ------------------- */
-  var PCW={'ct-head':940,lead:920,track:580,schedule:530,'show-history':520,
+  var PCW={'ct-head':1085,lead:920,track:580,schedule:530,'show-history':520,
     notes:720,about:540,'recent-awards':580,awards:520,contact:530,
     appreciation:490,work:215,'ct-footer':660,bitcoin:750};
   var PHW={'ct-head':460,lead:540,track:500,schedule:410,'show-history':410,
@@ -597,24 +597,30 @@
       The Work; the footer strip nudged up under Bitcoin. The
       knife lies below the pictures instead of across Central
       Stairs where it sat in the shot, and the user can drag it
-      anywhere (B, 2026-12-14); reset brings it back here. */
+      anywhere (B, 2026-12-14); reset brings it back here.
+      Later that day B wanted the desktop header "bigger and more
+      prominent": the card is wider and taller (cards.css centres
+      a near-double name on it), so the centre column only --
+      2027 oval, The Work and the prints -- eases down and its
+      gaps tighten a little. Table size, every other poster and
+      the knife are exactly where B put them. */
    wide:{W:4250,H:1800,w:Object.assign({},PCW,{'ct-footer':720}),knife:[1435,1685],
     prints:{x:1210,y:1065,cols:4,dx:260,dy:250},
     pos:{'show-history':[40,70],awards:[35,760],schedule:[615,25],
-     'recent-awards':[600,965],'ct-head':[1250,20],lead:[1260,355],
-     work:[1605,820],track:[2300,55],about:[2295,715],
+     'recent-awards':[600,965],'ct-head':[1180,12],lead:[1260,424],
+     work:[1605,892],track:[2300,55],about:[2295,715],
      notes:[2890,35],bitcoin:[2885,595],'ct-footer':[2928,1533],contact:[3640,36],
      appreciation:[3695,726],
-     'print-ymca-pool':[1240,830],'print-rose-window':[1930,835],
-     'print-ymca-doors':[1620,1078],'print-the-nave':[1240,1096],
-     'print-room-36':[1930,1085],'print-factory-floor':[1240,1351],
-     'print-central-stairs':[1586,1368],'print-church-chair':[1941,1340]}},
-   tall:{W:2820,H:3100,w:Object.assign({},PCW,{'ct-footer':520,bitcoin:600}),knife:[1400,2240],
-    prints:{x:1200,y:1080,cols:4,dx:260,dy:250},
+     'print-ymca-pool':[1240,895],'print-rose-window':[1930,900],
+     'print-ymca-doors':[1620,1135],'print-the-nave':[1240,1130],
+     'print-room-36':[1930,1135],'print-factory-floor':[1240,1368],
+     'print-central-stairs':[1586,1385],'print-church-chair':[1941,1370]}},
+   tall:{W:2820,H:3100,w:Object.assign({},PCW,{'ct-head':1015,'ct-footer':520,bitcoin:600}),knife:[1400,2300],
+    prints:{x:1200,y:1145,cols:4,dx:260,dy:248},
     pos:{'show-history':[30,35],awards:[30,700],'recent-awards':[30,1400],
-     schedule:[650,25],contact:[650,970],bitcoin:[630,1650],'ct-footer':[650,2860],
-     'ct-head':[1220,25],lead:[1230,360],work:[1580,840],
-     notes:[1310,1590],about:[2220,25],appreciation:[2245,850],track:[2190,1620]}},
+     schedule:[630,25],contact:[650,970],bitcoin:[630,1650],'ct-footer':[650,2860],
+     'ct-head':[1190,16],lead:[1230,428],work:[1580,905],
+     notes:[1310,1650],about:[2240,25],appreciation:[2245,850],track:[2190,1620]}},
    /* a short touch phone sideways gets the phone treatment,
       adapted to its width (B, 2026-12-14: "can't it be fixed like
       it was fixed for the chalkboard version") — the chalkboard
@@ -651,7 +657,11 @@
     var a=stage.clientWidth/Math.max(1,stage.clientHeight);
     return a>=1.55?'wide':'tall'}
   var cur=null, L=null, laid=false, focused=null;
-  function key(){return 'bygCuttingTableV8-'+cur}
+  /* V9 with the bigger desktop header: a V8 arrangement was saved
+     around the old small card, so the new one would sit on the
+     2027 oval. Fresh positions, B's default; the lock key stays
+     V8 on purpose, so a locked table stays locked. */
+  function key(){return 'bygCuttingTableV9-'+cur}
   function load(){try{return JSON.parse(localStorage.getItem(key())||'null')}catch(e){return null}}
   function save(){var d={};
     cards.forEach(function(c){d[c.id]={x:parseFloat(c.style.left),y:parseFloat(c.style.top),
