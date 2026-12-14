@@ -1693,3 +1693,8 @@ body.ct-drawing #ctCardMarks{pointer-events:auto;touch-action:none}
 @media (max-width:980px){
   :where(html.ct-desk) body.ct-overview.ct-drawing:not(.ct-camera):not(.ct-zoomed) .ct-map-label{opacity:1;pointer-events:none}
 }
+
+/* 2026-12-14: smallest boards get smaller map chalk, so a label
+   can stay by its own container instead of trading spots */
+.ct-map-label.stacked .ct-map-name{font-size:15px}
+.ct-map-label.stacked .ct-map-sub{font-size:12px;height:14px}

@@ -1067,8 +1067,23 @@
     function score(id,cx,cy){
       var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
       if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) return 1e12;
-      var s=Math.hypot(cx-m.ax,cy-m.ay)*25 + distRect(cx,cy,cards[id])*45;
-      var g=grow(a,5);
+      /* B 2026-12-14: "Switch the Show history and Schedule
+         label" -- at his window height the solver had traded
+         their spots, because a tiny overlap cost more than
+         wandering across the board. A label now stays by its
+         own container: no candidate farther than this is
+         ever eligible, whatever it would avoid. */
+      var oc=cards[id], ogx=Math.max(oc.x-a.r,a.x-oc.r),
+        ogy=Math.max(oc.y-a.b,a.y-oc.b);
+      if ((ogx>0&&ogy>0 ? Math.hypot(ogx,ogy) : Math.max(ogx,ogy)) > 80) return 1e12;
+      /* B: "Appreciation needs to be over the qr code" -- and
+         Show History over its own card, Schedule under its own,
+         not wherever slate happens to be free. */
+      if ((id==='donate'||id==='show-history') &&
+          (a.b > oc.y-2 || a.b < oc.y-40 || cx < oc.x || cx > oc.r)) return 1e12;
+      if (id==='schedule' && (a.y < oc.b+2 || a.y > oc.b+40 || cx < oc.x-24 || cx > oc.r+24)) return 1e12;
+      var s=Math.hypot(cx-m.ax,cy-m.ay)*300 + distRect(cx,cy,cards[id])*45;
+      var g=grow(a,2);
       hard.forEach(function(o){ s+=area(g,o)*4000; });
       labelIds.forEach(function(k){ if(k!==id&&placed[k]) s+=area(g,placed[k])*4000; });
       var own=distRect(cx,cy,cards[id]);
@@ -1079,7 +1094,7 @@
            smudge and hover line included, with a tilt margin.
            A label also must not read as another container's name
            by hugging that container instead. */
-        s+=area(grow(a,9),cards[k])*4000; /* 7px hover lift included */
+        s+=area(grow(a,3),cards[k])*4000;
         if(k!==id){ var od=distRect(cx,cy,cards[k]); if(od < own-6) s+=(own-6-od)*35+600; }
       });
       return s;
