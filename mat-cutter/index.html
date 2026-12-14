@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeYouGene — Fine-Art Photography of the Abandoned by B. Eugene</title>
+<meta name="description" content="B. Eugene — fine-art photography of the abandoned. 177 shows, 50 awards, on tour since 2008. 2027 tour dates as they're confirmed.">
+<link rel="canonical" href="https://beyougene.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BeYouGene">
+<meta property="og:title" content="BeYouGene — Fine-Art Photography of the Abandoned by B. Eugene">
+<meta property="og:description" content="Fine-art photography of the abandoned. 2027 tour dates as they're confirmed.">
+<meta property="og:url" content="https://beyougene.com/">
+<meta property="og:image" content="https://beyougene.com/assets/og.jpg?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-cutting-table.png">
+<!-- The Mat Cutter (B, 2026-12-14): the Cutting Table's clean
+     address. GitHub Pages is static, so this page loads the one
+     real homepage (never a copy that can go stale) and the gate
+     in index.html sees /mat-cutter/ and builds the Cutting Table.
+     Relative files are pointed at the root; #anchors stay here.
+     Old /?straight still works. -->
+<script>
+fetch('/index.html',{cache:'no-cache'}).then(function(r){
+  if(!r.ok)throw new Error(r.status); return r.text();
+}).then(function(h){
+  h=h.replace(/(src|href)="(?!#|\/|https?:|mailto:)([^"]+)"/g,'$1="/$2"')
+     .replace(/url\((?!\/|https?:|data:)/g,'url(/');
+  document.open(); document.write(h); document.close();
+}).catch(function(){ location.replace('/?straight'+location.hash); });
+</script>
+</head>
+<body>
+<noscript><p><a href="/?straight">BeYouGene — Cutting Table</a></p></noscript>
+</body>
+</html>
