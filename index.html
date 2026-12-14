@@ -14,8 +14,9 @@ var ua=navigator.userAgent||'',uad=navigator.userAgentData;
 window.__ctDesk=matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)&&!(uad&&uad.mobile);
 if(window.__ctDesk)document.documentElement.classList.add('ct-desk');
 /* Cutting Table festival posters (B, 2026-12-14): straight only, board untouched */
-if(new URLSearchParams(location.search).has('straight')||(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches))document.documentElement.classList.add('ct-cards');
-if(!new URLSearchParams(location.search).has('straight') && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches)){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}})()</script>
+window.__ctMat=/^\/mat-cutter\/?$/.test(location.pathname);var __ctStraight=window.__ctMat||new URLSearchParams(location.search).has('straight');
+if(__ctStraight||(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches))document.documentElement.classList.add('ct-cards');
+if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches)){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}})()</script>
 <title>BeYouGene — Fine-Art Photography of the Abandoned by B. Eugene</title>
 <meta name="description" content="B. Eugene — fine-art photography of the abandoned. 177 shows, 50 awards, on tour since 2008. 2027 tour dates as they're confirmed.">
 <link rel="canonical" href="https://beyougene.com/">
@@ -35,7 +36,7 @@ if(!new URLSearchParams(location.search).has('straight') && !(!window.__ctDesk&&
      before first paint, so the tab always matches the view -- chalkboard
      slate/red loops by default, Cutting Table ruler/charcoal when straight.
      View switches are real navigations, so Back lands on the right one too. -->
-<script>(function(){var v=new URLSearchParams(location.search).has('straight')?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
+<script>(function(){var v=(/^\/mat-cutter\/?$/.test(location.pathname)||new URLSearchParams(location.search).has('straight'))?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-cutting-table.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-cutting-table.png"></noscript>
 <link rel="stylesheet" href="style.css?v=20261213d">
 <link rel="stylesheet" href="table.css?v=20261214c">
@@ -320,7 +321,7 @@ if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(e
 })();
 </script>
 <script src="script.js" defer></script>
-<script src="table.js?v=20261214f"></script>
+<script src="table.js?v=20261214h"></script>
 <script>if(document.documentElement.classList.contains('ct-cards')){document.querySelectorAll('a[href*="shows.html"]').forEach(function(a){a.href='#show-history'});document.querySelectorAll('a[href*="awards.html"]').forEach(function(a){a.href='#awards'})}</script>
 <script src="cards.js?v=20261214g"></script>
 </body>

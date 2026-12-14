@@ -4,6 +4,8 @@
    bigger than the live site shows it. */
 (function () {
   var q = new URLSearchParams(location.search);
+  /* /mat-cutter (B, 2026-12-14) is the Cutting Table's clean address; ?straight stays working. */
+  var explicitCutting = q.has('straight') || /^\/mat-cutter\/?$/.test(location.pathname);
   /* Crossing phone / 641-980 straight / desktop board reloads into
      that layout instead of stranding the old one at a new width.
      Explicit Cutting Table (?straight) stays put.
@@ -25,7 +27,7 @@
   function isPhone(){ return !deskMode() && (innerWidth<=640 || (innerWidth<=980 && coarse())); }
   function widthCat(){ return deskMode()?'d':isPhone()?'p':innerWidth<=980?'m':'d'; }
   var widthCat0 = widthCat();
-  if (!q.has('straight')) addEventListener('resize', function(){
+  if (!explicitCutting) addEventListener('resize', function(){
     if (widthCat() !== widthCat0) { widthCat0 = widthCat(); location.reload(); }
   });
   function keepCuttingTableLinks() {
@@ -40,21 +42,21 @@
           !(u.pathname.endsWith('/') || u.pathname.endsWith('.html'))) return;
       u.searchParams.delete('straight');
       var rest = u.searchParams.toString();
-      a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
+      a.href = (u.pathname === '/' || u.pathname === '/index.html') ? '/mat-cutter/' + u.hash : u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
     });
   }
-  if (q.has('straight') || (!deskMode() && !isPhone() && innerWidth <= 980)) { /* no tiny board in a narrow mouse window; touch keeps the board */
+  if (explicitCutting || (!deskMode() && !isPhone() && innerWidth <= 980)) { /* no tiny board in a narrow mouse window; touch keeps the board */
     keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
     a.textContent = 'Evidence board view'; /* B 2026-12-12: The Evidence Board / Cutting Table */
-    a.href = location.pathname;
+    a.href = '/';
     a.style.cssText = 'position:fixed;right:14px;top:12px;z-index:90;font-size:17px;' +
       'color:#c99062;background:#33291f;border:2px solid rgba(201,144,98,.65);' +
       'padding:3px 14px 5px;text-decoration:none;transform:rotate(-1.6deg);' +
       'box-shadow:3px 4px 8px rgba(0,0,0,.65);-webkit-text-stroke:.7px currentColor';
     a.className = 'ctViewBtn';
-    if (!deskMode() && !isPhone() && innerWidth<=980 && !q.has('straight')) a.style.display='none'; /* no board at this mouse width */
+    if (!deskMode() && !isPhone() && innerWidth<=980 && !explicitCutting) a.style.display='none'; /* no board at this mouse width */
     /* Phone: the way back is one more tag in the nav's own row
        (style.css), never a fixed tag parked over Schedule. A PC
        keeps the fixed corner tag exactly as it was. */
@@ -3230,7 +3232,7 @@
        full-size targets; PC wording is B's, unchanged */
     var phone = isPhone();
     var straight = el('a', 'ctBtn ctAlt', phone ? 'Cutting table' : 'Cutting table view'); /* B final: Chalkboard / Cutting Table */
-    straight.href = location.pathname + '?straight';
+    straight.href = '/mat-cutter/';
     if (mode === 'overview' && drawMode) {
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));
       appendDrawControls(bar, drawBar);

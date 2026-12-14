@@ -30,7 +30,7 @@
           !(u.pathname.endsWith('/') || u.pathname.endsWith('.html'))) return;
       u.searchParams.delete('straight');
       var rest = u.searchParams.toString();
-      a.href = u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
+      a.href = (u.pathname === '/' || u.pathname === '/index.html') ? '/mat-cutter/' + u.hash : u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
     });
   }
 
