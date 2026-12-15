@@ -8,13 +8,13 @@
    (Apache 2.0, license beside it in assets/) supplies those two
    symbols, sized so they stand just over B's capitals; every
    other glyph is still B-Eugene-Hand, file untouched. */
-@font-face{font-family:'Coming Soon';src:url(assets/B-Eugene-Hand.woff2) format('woff2');font-display:swap;size-adjust:112%;unicode-range:U+0000-0027,U+002A-10FFFF}
+@font-face{font-family:'Coming Soon';src:url(assets/B-Eugene-Hand.woff2?v=20261214m) format('woff2');font-display:swap;size-adjust:112%;unicode-range:U+0000-0027,U+002A-10FFFF}
 @font-face{font-family:'Coming Soon';src:url(assets/coming-soon.woff2) format('woff2');font-display:swap;size-adjust:104%;unicode-range:U+0028-0029}
 *{box-sizing:border-box}
 html{background:#957b5b;scroll-behavior:smooth}
 img{max-width:100%}
 body{margin:0;position:relative;min-height:100vh;color:#f3ecdb;background-color:#957b5b;
- font-family:'Coming Soon',cursive;font-weight:400;-webkit-text-stroke:.18px currentColor;
+ font-family:'Coming Soon',cursive;font-weight:400;-webkit-text-stroke:.38px currentColor;
  --char:url(assets/charcoal.jpg);
  /* B's own gridded bench, rectified from his photo; 38x22 grid squares, seamless */
  background-image:url(assets/bench.webp);
@@ -220,7 +220,7 @@ footer.bygft{width:calc(100% - 64px);max-width:976px;margin:26px auto 0;padding:
  background-color:#3f3832;background-image:linear-gradient(rgba(232,218,192,.16),transparent 3px,transparent calc(100% - 3px),rgba(18,13,10,.5)),linear-gradient(90deg,rgba(232,218,192,.13),transparent 3px,transparent calc(100% - 3px),rgba(18,13,10,.45)),var(--char);background-position:0 0,0 0,-420px -300px;
  box-shadow:5px 8px 17px rgba(0,0,0,.68),inset 0 0 34px rgba(20,15,11,.42),inset 0 0 0 1px rgba(243,236,219,.06)}
 footer.bygft .wrap{padding:0;max-width:none}
-footer.bygft p{font-size:17.5px;line-height:1.65;margin:0 0 8px;-webkit-text-stroke:.18px currentColor}
+footer.bygft p{font-size:17.5px;line-height:1.65;margin:0 0 8px;-webkit-text-stroke:.38px currentColor}
 footer.bygft a{color:#8ccbca}
 .totopwrap{text-align:center;padding:18px 0 34px}
 .totop{display:inline-block;background-color:#3f3832;background-image:var(--char);background-size:850px 650px;background-position:-400px -200px;
@@ -375,8 +375,15 @@ header.site{position:relative;z-index:1;margin-top:clamp(-48px,-3.4vw,-24px);pad
    Exempt: the painted logo wordmark, anything a visitor types
    (inputs/textarea/placeholders stay exactly as typed), and the
    donation address/invoice text, which must read exactly. */
-body,button{text-transform:uppercase} /* button: UA sheet resets it */
-.logo,input,textarea,select,.dnc-addr,.dnc-ctext{text-transform:none}
+/* B picked cleanup #3, 2026-12-14: his clearer hand (clearest
+   single drawing, fixed ? punctuation and 5), headings/labels/
+   buttons still caps, paragraphs and show lines in normal mixed
+   case as written. Body stroke .38px; headings keep theirs. */
+h1,h2,h3,h4,.kick,header.site .sub,nav.main a,button,.b,figcaption,
+.stats .l,summary,label,.dnc-t,.dnc-pt,.dnc-urow,.totop,.crumb,.ruler,
+.note,.sh-scrollhint,.ct-case,.ct-hint,#ctBar,#ctDrawTray,.ctInvBar,
+.ctViewBtn,.ct-phone-bar,.ct-tabletag,.ct-knife-tag{text-transform:uppercase}
+.logo,.logo *,input,textarea,select,.dnc-addr,.dnc-ctext,.ct-map-sub{text-transform:none}
 input::placeholder,textarea::placeholder{text-transform:none}
 /* caps run wider: at the widths where tabs live inside the header,
    trim tab type/padding so the row clears the logo (phone untouched) */

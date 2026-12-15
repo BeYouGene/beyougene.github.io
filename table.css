@@ -270,7 +270,7 @@ body.ct .ct-item[data-id=schedule] h2,body.ct .ct-item[data-id=recent-awards] h2
 body.ct #schedule p,body.ct #recent-awards p{font-size:16.5px;line-height:1.5;color:#2e2921}
 body.ct ul.shows{gap:0 40px}
 body.ct ul.shows li{transform:none!important;border-bottom:1px solid rgba(61,54,44,.4);padding:7px 0}
-body.ct ul.shows .d{color:#1e1a15!important;font-weight:700;font-size:14.5px;text-transform:uppercase;-webkit-text-stroke:0;flex-basis:82px}
+body.ct ul.shows .d{color:#1e1a15!important;font-weight:700;font-size:14.5px;text-transform:none;-webkit-text-stroke:0;flex-basis:82px}
 body.ct ul.shows .v b{font-size:16px;font-weight:700;color:#1e1a15;-webkit-text-stroke:0}
 body.ct ul.shows .v span{font-size:14.5px;color:#4a4236;font-style:italic}
 body.ct .legend{color:#4a4236;-webkit-text-stroke:0;font-size:14.5px;font-style:italic;filter:none}
@@ -339,7 +339,7 @@ body.ct{background:#191411 url(assets/chalkboard-slate.jpg)!important;background
 /* every text container: nothing but chalk on slate */
 body.ct .ct-item .ct-scale{background:transparent!important;background-image:none!important;background-color:transparent!important;
  clip-path:none!important;box-shadow:none!important;filter:none!important;color:#e8ebe2!important;
- font-family:'Coming Soon',cursive!important;text-transform:uppercase;padding:40px 44px 46px!important;position:relative}
+ font-family:'Coming Soon',cursive!important;text-transform:none;padding:40px 44px 46px!important;position:relative}
 body.ct .ct-item[data-id=header] .ct-scale{padding:32px 42px 38px!important}
 body.ct .ct-item[data-id=about] .ct-scale{padding:42px 44px 48px!important}
 body.ct .ct-item[data-id=work] .ct-scale{padding:36px 38px 44px!important}
@@ -441,7 +441,9 @@ body.ct-zoomed .ct-scale{margin-top:10px}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border-width:18px;border-bottom-width:28px}:where(html:not(.ct-desk)) #ctTable::after{bottom:-24px;height:9px}}
 body.ct .logo .lt:nth-child(n){color:#f4f6ef!important}
 body.ct .logo{opacity:1;filter:url(#wearsoft)}
-body.ct .ct-item .ct-scale,body.ct .ct-item .ct-scale *{text-transform:uppercase!important}
+/* cleanup #3 (B, 2026-12-14): board body in normal case; the
+   scoped caps list in style.css keeps headings/labels/buttons caps.
+   Addresses and typed text never transform. */
 body.ct .ct-scale .logo,body.ct .ct-scale .logo *,body.ct .ct-scale input,body.ct .ct-scale textarea,
 body.ct .ct-scale .dnc-addr,body.ct .ct-scale .dnc-ctext{text-transform:none!important}
 body.ct .dnc-qr{width:204px;height:204px;box-sizing:border-box}
