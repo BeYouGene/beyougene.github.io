@@ -568,3 +568,29 @@ nav.main a:nth-child(7){color:#c99062;border-color:#c9906299;transform:rotate(2.
   body.chalk nav.main{flex-wrap:wrap;overflow:visible;justify-content:center}
   body.chalk nav.main a{white-space:nowrap}
 }
+
+/* NEW TO BITCOIN GUIDE 2026-12-14 (B: "place a new to bitcoin user
+   guide into the bitcoin education page (how to buy and spend) and
+   place a link in the QR container"). Guide type rides the page's
+   own section writing; these rules only give the steps room and
+   keep the QR-card link readable in every view (board chalk and
+   mat-cutter poster colors come from .dnc-cap / the view sheets). */
+#new-to-bitcoin{scroll-margin-top:96px}
+.btc-guide{max-width:760px;overflow-wrap:break-word}
+.btc-guide p{margin:0 0 14px}
+.btc-guide h3{font-size:25px;line-height:1.25;font-weight:400;margin:26px 0 8px;
+ -webkit-text-stroke:.8px currentColor}
+.btc-guide ol,.btc-guide ul{margin:6px 0 16px;padding-left:30px}
+.btc-guide li{font-size:17.5px;line-height:1.65;margin:0 0 8px}
+.btc-guide .btc-note{border:2px dashed rgba(220,184,119,.5);border-radius:14px 4px 16px 5px;
+ padding:14px 18px 6px;margin:18px 0}
+.btc-guide .btc-note p{margin:0 0 10px}
+.dnc-guide{margin-top:16px;font-size:17px;line-height:1.5}
+.dnc-guide a{color:inherit;text-decoration:underline wavy 2px;text-underline-offset:4px;
+ -webkit-text-stroke:.6px currentColor}
+.dnc-guide a:hover{opacity:.82}
+@media (max-width:640px){
+ .btc-guide h3{font-size:22px}
+ .btc-guide li{font-size:17px}
+ .btc-guide ol,.btc-guide ul{padding-left:24px}
+}
