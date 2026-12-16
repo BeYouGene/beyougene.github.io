@@ -952,7 +952,23 @@
        sheet seed, so nothing else on the board redraws
        differently; inside the header's own hand SVG, so the
        circling rides the oval to the connected side when zoomed
-       and down the phone column, clear of logo, subtitle, tags. */
+       and down the phone column.
+     RED LOOPS ROUND THE TAGS, NOT OVER THEM 2026-12-16 (B, with
+     a zoomed screenshot: "why does the red circles cover the
+     link tabs?"). They were a true ellipse, W/2-17 by H/2-17,
+     drawn for the old oval-safe padding (128px sides, 72px
+     foot). The one-layout seven-tag header that replaced it
+     keeps 40px sides and two tag rows reaching into the bottom
+     corners -- exactly where an ellipse curves in -- so the
+     bundle crossed Awards, About, Contact and Bitcoin (and
+     grazed the phone's side tags). A hand circling a suspect
+     goes round what is there: the same five loops, wobble,
+     tilts and overshoots, on a fuller superellipse (.54, the
+     squarer hand the phone ovals already used, taken farther)
+     drawn a little proud of the sheet, the bundle drawn a touch
+     tighter so its innermost pass still clears the tag chalk.
+     Header size, tags, motion and the arrows -- which sample
+     these very paths -- are untouched. */
     function suspectLoops() {
       var specs = [
         { grow: 3,  dx: -6, dy: 3,  tilt: -1.7, start: -2.55, sweep: 6.95, drift: 7,   w: 5.4, op: .92, ph: [.7, 2.9, 5.1] },
@@ -961,22 +977,22 @@
         { grow: 15, dx: -3, dy: -6, tilt: -2.4, start: -1.05, sweep: 6.62, drift: -6,  w: 5,   op: .88, ph: [1.9, 5.8, 3.3] },
         { grow: 7, dx: 8,  dy: 5,  tilt: 2.1,  start: 3.7,   sweep: 4.65, drift: 8,   w: 3.8, op: .72, ph: [4.7, 1.2, 6] }
       ];
+      var hand = .7; /* the tighter bundle: offsets, tilts, drift, wobble */
+      var proud = phoneHand ? -2 : 5; /* phone sheet already runs edge to edge */
       specs.forEach(function (q, j) {
-        var cx = W / 2 + q.dx, cy = H / 2 + q.dy;
-        var tilt = q.tilt * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+        var cx = W / 2 + q.dx * hand, cy = H / 2 + q.dy * hand;
+        var tilt = q.tilt * hand * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
         var n = Math.max(48, Math.round(q.sweep / .06)), d = '';
         for (var i = 0; i <= n; i++) {
           var u = i / n, t = q.start + q.sweep * u;
-          var grow = q.grow + (u - .5) * q.drift +
+          var grow = hand * (q.grow + (u - .5) * q.drift +
             Math.sin(t * 3 + q.ph[0]) * 6 + Math.sin(t * 7 + q.ph[1]) * 3.5 +
-            Math.sin(t * 13 + q.ph[2]) * 1.8;
+            Math.sin(t * 13 + q.ph[2]) * 1.8);
           var lc = Math.cos(t), ls = Math.sin(t);
-          if (phoneHand) {
-            lc = Math.sign(lc) * Math.pow(Math.abs(lc), .56);
-            ls = Math.sign(ls) * Math.pow(Math.abs(ls), .56);
-          }
-          var x = lc * (W / 2 - 17 + grow);
-          var y = ls * (H / 2 - 17 + grow * .78);
+          lc = Math.sign(lc) * Math.pow(Math.abs(lc), .54);
+          ls = Math.sign(ls) * Math.pow(Math.abs(ls), .54);
+          var x = lc * (W / 2 + proud + grow);
+          var y = ls * (H / 2 + proud + grow * .78);
           d += (i ? ' L ' : 'M ') + (cx + x * ct - y * st).toFixed(1) + ' ' +
                (cy + x * st + y * ct).toFixed(1);
         }
@@ -2968,8 +2984,11 @@
       if (!h || isPhone()) return h;
       var head = items[0], hh = h.w * head.h / head.bw0;
       var a = Math.abs(h.rot || 0) * Math.PI / 180;
-      var bw = h.w * Math.cos(a) + hh * Math.sin(a);
-      var bh = hh * Math.cos(a) + h.w * Math.sin(a);
+      /* the red loops are drawn proud of the sheet (2026-12-16),
+         so the clamp carries their extent too, not just the item */
+      var proud = 38 * h.w / head.bw0;
+      var bw = h.w * Math.cos(a) + hh * Math.sin(a) + proud;
+      var bh = hh * Math.cos(a) + h.w * Math.sin(a) + proud;
       var top = view.getBoundingClientRect().top, m = 6;
       function cl(v, lo, hi) { return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); }
       return { cx: cl(h.cx, bw/2 + m, innerWidth - bw/2 - m),
