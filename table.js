@@ -1771,8 +1771,9 @@
          and never chopped off in empty slate by a rectangle. Its
          own container is left out, so the line and its small
          circle still meet that border exactly. */
-      svg.innerHTML=underDefs('ctBoardUnder');
+      svg.innerHTML=underDefs('ctBoardUnder',true);
       updateUnderShapes(svg,'ctBoardUnder',boardPoint);
+      maskArtistLabel(svg,'ctBoardUnder',boardPoint);
       var ctr=itemCenterScreen(head);
       items.slice(1).forEach(function(x,k){
         var c=itemCenterScreen(x);
@@ -1781,7 +1782,9 @@
         var a=boardPoint(aScreen), hb=boardPoint(hbScreen);
         var mask='url(#ctBoardUnder-'+x.id+')';
         fitUnderMask(svg,'ctBoardUnder',x.id,hb,a,56);
-        chalk([hb,a],k,x.id+'-header',mask); arrow(hb,a,k,x.id,1,mask); circle(a,k,x.id,mask);
+        fitUnderMask(svg,'ctBoardUnder','line-'+x.id,hb,a,56);
+        chalk([hb,a],k,x.id+'-header','url(#ctBoardUnder-line-'+x.id+')');
+        arrow(hb,a,k,x.id,1,mask); circle(a,k,x.id,mask);
         meta.push({from:x.id,to:'header',a:a,b:hb,
           angle:Math.round(Math.atan2(c[1]-ctr[1],c[0]-ctr[0])*180/Math.PI),
           radius:Math.round(Math.hypot(c[0]-ctr[0],c[1]-ctr[1]))});});
@@ -3106,20 +3109,29 @@
      one mask per line, holding every silhouette except its own
      container's. The masks share the paths through <use>, so a
      camera frame only rewrites twelve outlines, not 132 copies.
-     The header and the red case labels stay unmasked: every line
-     already stops on the header's own border, and masking a
-     label's rectangle would chop lines off in empty slate. */
-  function underDefs(prefix) {
+     The header itself stays unmasked -- every line already stops
+     on its border, arrow and all -- and so do the containers'
+     red case labels, whose rectangles would chop lines off in
+     empty slate. ARTIST OF INTEREST is the one exception below,
+     masked by its actual lettered lines, never its whole box. */
+  function underDefs(prefix, lineMasks) {
     var ids = items.slice(1).map(function (x) { return x.id; });
-    return '<defs>' + ids.map(function (id) {
-      return '<path id="' + prefix + '-shape-' + id + '"/>';
-    }).join('') + ids.map(function (id) {
-      return '<mask id="' + prefix + '-' + id + '" maskUnits="userSpaceOnUse">' +
+    function mask(id, name) {
+      return '<mask id="' + prefix + '-' + name + '" maskUnits="userSpaceOnUse">' +
         '<rect fill="#fff"/>' + ids.filter(function (o) { return o !== id; })
         .map(function (o) {
           return '<use href="#' + prefix + '-shape-' + o + '" data-under="' + o +
             '" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>';
         }).join('') + '</mask>';
+    }
+    return '<defs>' + ids.map(function (id) {
+      return '<path id="' + prefix + '-shape-' + id + '"/>';
+    }).join('') + ids.map(function (id) {
+      /* the board's strings get a mask of their own, apart from
+         their arrow and circle: ARTIST OF INTEREST hides the
+         string (below) but must never eat the arrowhead landing
+         on the loops just under its underline */
+      return mask(id, id) + (lineMasks ? mask(id, 'line-' + id) : '');
     }).join('') + '</defs>';
   }
   /* Each mask covers only its own line, arrow and circle, never
@@ -3143,6 +3155,52 @@
          would mask the one string that is showing */
       var r = x.item.getBoundingClientRect();
       if (q) q.setAttribute('d', r.width && r.height ? underCardD(x, map) : '');
+    });
+  }
+  /* LINES BEHIND ARTIST OF INTEREST 2026-12-16 (B, with a
+     screenshot of the 2027 Season string drawn straight through
+     the lettering: "2027 season red line needs to go behind
+     Artist of Interest"). The string layer sits over every
+     container, so raising the header alone would still leave the
+     red showing in every gap between the chalk letters. Instead
+     every board line's mask also holds the word's actual lettered
+     lines -- measured from the text itself, plus its double
+     underline -- so a string disappears where it meets the
+     writing and reappears past it, exactly as it does at a
+     container. Never the label's whole box: The Work's line runs
+     through the empty slate at the box's right edge in all three
+     rings and must not be chopped off there. A little extra room
+     on top covers the header's hover lift, so the word never
+     rises into a line the mask left showing. Board overview only:
+     the word is gone in a zoom (the screen strings stay as they
+     were), and the phone spine never reaches it. Arrows, loops,
+     header motion and the visitor's chalk canvas are untouched. */
+  function maskArtistLabel(svg, prefix, map) {
+    var lab = items[0].scale.querySelector('.ct-case');
+    if (!lab) return;
+    var r = lab.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var range = document.createRange(); range.selectNodeContents(lab);
+    var parts = Array.prototype.slice.call(range.getClientRects())
+      .filter(function (q) { return q.width && q.height; })
+      .map(function (q) { return { q: q, up: 10, down: 4 }; });
+    if (!parts.length) return;
+    /* the double underline, chalked under the whole word */
+    parts.push({ q: { left: r.left, top: r.bottom - 4, right: r.right, bottom: r.bottom },
+      up: 0, down: 20 });
+    var rects = parts.map(function (part) {
+      var a = map([part.q.left, part.q.top]), b = map([part.q.right, part.q.bottom]);
+      return [Math.min(a[0], b[0]) - 4, Math.min(a[1], b[1]) - part.up,
+              Math.abs(b[0] - a[0]) + 8, Math.abs(b[1] - a[1]) + part.up + part.down];
+    });
+    svg.querySelectorAll('mask[id^="' + prefix + '-line-"]').forEach(function (mask) {
+      rects.forEach(function (q) {
+        var e = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        e.setAttribute('x', q[0].toFixed(1)); e.setAttribute('y', q[1].toFixed(1));
+        e.setAttribute('width', q[2].toFixed(1)); e.setAttribute('height', q[3].toFixed(1));
+        e.setAttribute('fill', '#000'); e.dataset.artist = '1';
+        mask.appendChild(e);
+      });
     });
   }
   function sideStrings() {
