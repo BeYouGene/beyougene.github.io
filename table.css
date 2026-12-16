@@ -1713,3 +1713,23 @@ body.ct-drawing #ctCardMarks{pointer-events:auto;touch-action:none}
    with its own vertical line instead of being pushed off it. */
 #ctStage[data-ring="2360x1180"] .ct-item[data-id=header] .ct-case{left:-72px}
 #ctStage[data-ring="2000x1300"] .ct-item[data-id=header] .ct-case{left:-36px}
+
+/* 2026-12-16 (B's screenshot: "the labels are covering the
+   photos"). The width/height in the markup did NOT reserve the
+   prints' space: style.css sizes them width:auto, so before a
+   photo landed it measured near nothing, The Work measured
+   short, its red line anchored inside the prints and the map
+   labels were solved over the lower row -- then the photos
+   arrived underneath. The board prints now carry the size they
+   render at (landscape the column's width, the one portrait its
+   180px height; the markup's aspect ratio does the rest), so a
+   sheet measures the same loaded or not. Phone widths were
+   already explicit. */
+@media (min-width:981px){
+  body.ct #work figure img{width:100%;height:auto}
+  body.ct #work figure:nth-child(2) img{width:auto;height:180px}
+}
+@media (max-width:980px){
+  :where(html.ct-desk) body.ct #work figure img{width:100%;height:auto}
+  :where(html.ct-desk) body.ct #work figure:nth-child(2) img{width:auto;height:180px}
+}

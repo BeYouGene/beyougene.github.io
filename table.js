@@ -1269,8 +1269,16 @@
     if ((innerWidth <= 980 && !deskMode()) || mode !== 'overview') return;
     var hd = items[0].pos, hx = hd.x+hd.w/2, hy = hd.y+hd.h/2;
     var SW = stage.clientWidth, SH = stage.clientHeight;
-    if (mapLabelKey === SW+'x'+SH && mapLabels.work) return; /* layout calls twice */
-    mapLabelKey = SW+'x'+SH;
+    /* 2026-12-16: the cache key is the GEOMETRY, not just the
+       stage size. A board first solved while a sheet measured
+       short (a photo not landed yet) used to keep those labels
+       through every later layout at the same window size -- the
+       rAF settle, a same-size resize, all skipped. Any container
+       moving or changing size re-solves. */
+    var geoKey = SW+'x'+SH+'|'+items.map(function(x){ return x.pos ?
+      [x.pos.x,x.pos.y,x.pos.w,x.pos.h].map(Math.round).join(',') : ''; }).join(';');
+    if (mapLabelKey === geoKey && mapLabels.work) return; /* layout calls twice */
+    mapLabelKey = geoKey;
     /* B 2026-12-13, screenshot: "the labels are inconflict" --
        APPRECIATION covered the S of SHOW HISTORY at his width.
        Hand nudges only held at the one size they were tuned on.
@@ -1317,6 +1325,18 @@
     obs.header=inset(cards.header,.09,.15);
     ['lead','recent-awards','track'].forEach(function(k){
       if(cards[k]) obs[k]=inset(cards[k],.12,.12); });
+    /* B 2026-12-16: "the labels are covering the photos" (and
+       "you can shift field notes label over to make room"). The
+       loose prints are obstacles in their own right now, measured
+       as rendered, tape included -- not just The Work's box,
+       which a short measure once made smaller than the prints
+       themselves. A spot over a print is never eligible while
+       any clean spot exists (see score). */
+    var workX = items.find(function(x){ return x.id==='work'; });
+    var tape = workX && workX.pos ? 20*workX.pos.w/workX.bw0 : 0;
+    var photos = [];
+    if (workX) workX.item.querySelectorAll('figure').forEach(function(f){
+      var a=rel(f); photos.push({x:a.x-2,y:a.y-tape-2,r:a.r+2,b:a.b+2}); });
     var hard = [obs.header];
     var aoi = items[0].item.querySelector('.ct-case');
     if (aoi) hard.push(inset(rel(aoi),.03,.06));
@@ -1359,7 +1379,7 @@
     });
     function score(id,cx,cy){
       var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
-      if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) return 1e12;
+      if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) return 1e15;
       /* B 2026-12-14: "Switch the Show history and Schedule
          label" -- at his window height the solver had traded
          their spots, because a tiny overlap cost more than
@@ -1391,8 +1411,19 @@
         s = Math.hypot(cx-m.ax,cy-m.ay)*300 + distRect(cx,cy,cards[id])*45;
       }
       var g=grow(a,2);
-      hard.forEach(function(o){ s+=area(g,o)*14000; });
-      labelIds.forEach(function(k){ if(k!==id&&placed[k]) s+=area(g,placed[k])*14000; });
+      /* Over a print is a different class of wrong: no line
+         bonus, however large, may buy it back. The same goes,
+         one class down, for the header, Artist of Interest,
+         another label or a container: those used to be merely
+         expensive, so on a crowded board a few pixels of line
+         could still outbid a graze. A clean spot now always
+         beats a covered one; the line only chooses among clean
+         spots (or, if none exists, among the least covered). */
+      var ph=0; photos.forEach(function(o){ ph+=area(a,o); });
+      if (ph) s += 1e13 + ph*1e8;
+      var blocked=0;
+      hard.forEach(function(o){ blocked+=area(g,o); });
+      labelIds.forEach(function(k){ if(k!==id&&placed[k]) blocked+=area(g,placed[k]); });
       var own=distRect(cx,cy,cards[id]);
       cardIds.forEach(function(k){
         if(k==='header') return;
@@ -1401,9 +1432,10 @@
            smudge and hover line included, with a tilt margin.
            A label also must not read as another container's name
            by hugging that container instead. */
-        s+=area(grow(a,3),obs[k])*((k==='lead'||k==='recent-awards'||k==='track')?9000:45000);
+        blocked+=area(grow(a,3),obs[k]);
         if(k!==id){ var od=distRect(cx,cy,cards[k]); if(od < own-6) s+=(own-6-od)*35+600; }
       });
+      if (blocked) s += 1e10 + blocked*1e7;
       return s;
     }
     function place(id){
@@ -1476,6 +1508,7 @@
         hard.forEach(function(o){bad+=area(g2,o);});
         labelIds.forEach(function(k){if(placed[k])bad+=area(g2,placed[k]);});
         cardIds.forEach(function(k){bad+=area(a,cards[k]);});
+        photos.forEach(function(o){bad+=area(a,o);});
         if (bad) continue;
         var dd=Math.hypot(cx2-px,cy2-py); if(dd<bd){bd=dd;bestH=[cx2,cy2];}
       }
@@ -1673,6 +1706,39 @@
     cand.sort(function (a, b) { return b.proj - a.proj; });
     return cand[0].p;
   }
+  /* B 2026-12-16, yellow chalk over the board: "if repositioned
+     the red connecting lines as shown in Yellow would it give us
+     more room for the labels?" Preferred card-end anchors, as
+     fractions of each sheet, snapped to the actual hand chalk.
+     The header end is still where the ray from that anchor to the
+     header's centre crosses the loops, so arrows, circles, the
+     Artist mask and the zoom's follow-the-line geometry all keep
+     one straight line to work with. Adopted where his chalk
+     genuinely lengthened the slate a label can ride: Field
+     Notes off its bottom, Latest Honors lower on its oval, 2027
+     off the bottom of its oval, Schedule (his thick red chalk,
+     meant yellow) off its bottom, Contact lower on its right
+     edge, Show History off its top. Not adopted: Awards off its
+     top (the line then runs through Track Record on the square
+     ring), and the Appreciation/footer nudges, which moved a
+     short line a few pixels for no label room at all. */
+  var LINE_ANCHORS = {
+    notes:[.42,1], 'recent-awards':[1,.62], lead:[.55,.98], schedule:[.35,1],
+    contact:[1,.55], 'show-history':[.55,0]
+  };
+  function lineAnchorScreen(x, target) {
+    var f = LINE_ANCHORS[x.id];
+    if (!f) return borderPointScreen(x, target);
+    var svg = handSvg(x), m = svg && svg.getScreenCTM();
+    if (!m) return borderPointScreen(x, target);
+    var vb = svg.viewBox.baseVal, tx = f[0]*vb.width, ty = f[1]*vb.height;
+    var best = null, bd = 1e18;
+    borderLocalPoints(x).forEach(function (q) {
+      var d = (q[0]-tx)*(q[0]-tx) + (q[1]-ty)*(q[1]-ty);
+      if (d < bd) { bd = d; best = q; }
+    });
+    return best ? matrixPoint(m, best[0], best[1]) : borderPointScreen(x, target);
+  }
   /* ARROWS AT THE PRIME SUSPECT 2026-12-12: B picked arrows
      pointing at the center instead of dots. A hand-chalked
      arrowhead, never clip art: two unequal wings with a wobble in
@@ -1777,7 +1843,7 @@
       var ctr=itemCenterScreen(head);
       items.slice(1).forEach(function(x,k){
         var c=itemCenterScreen(x);
-        var aScreen=borderPointScreen(x,ctr);
+        var aScreen=lineAnchorScreen(x,ctr);
         var hbScreen=borderPointScreen(head,aScreen);
         var a=boardPoint(aScreen), hb=boardPoint(hbScreen);
         var mask='url(#ctBoardUnder-'+x.id+')';
@@ -2718,7 +2784,13 @@
       stage.offsetWidth, stage.offsetHeight, Math.round(x.pos.w), Math.round(x.pos.h)].join('|');
     if (layoutCache[cacheKey]) { x.camInfo = layoutCache[cacheKey].info; return layoutCache[cacheKey].lay; }
     var head = items[0], c = anchor(x, .5, .5), hc = anchor(head, .5, .5);
-    var dx = hc[0] - c[0], dy = hc[1] - c[1], dist = Math.hypot(dx, dy) || 1;
+    /* 2026-12-16 yellow-chalk anchors: the drawn line runs from
+       the preferred card-end anchor to the header's centre, so
+       the zoom's ray starts at that same anchor -- the oval still
+       lands on, and travels, the line actually drawn. */
+    var lf = LINE_ANCHORS[x.id];
+    var ray = lf ? anchor(x, lf[0], lf[1]) : c;
+    var dx = hc[0] - ray[0], dy = hc[1] - ray[1], dist = Math.hypot(dx, dy) || 1;
     var ux = dx / dist, uy = dy / dist;
     /* B asked for the zoomed heading "a little bigger" -- about
        12% over the first side header where the slate allows it. */
@@ -2811,11 +2883,11 @@
        well below the old floor before the card gives up size or
        the side is ever compromised. */
     var CONNECTED = {
-      'lead':['southeast',.748,.866], 'work':['bottom',.504,.944],
-      'schedule':['bottom',.111,1], 'notes':['right',.99,.928],
-      'about':['left',.039,.597], 'recent-awards':['right',.986,.439],
-      'track':['left',.089,.294], 'contact':['right',.98,.166],
-      'donate':['top',.677,0], 'show-history':['top',.271,.012],
+      'lead':['bottom',.55,.98], 'work':['bottom',.504,.944],
+      'schedule':['bottom',.35,1], 'notes':['bottom',.42,1],
+      'about':['left',.039,.597], 'recent-awards':['right',1,.62],
+      'track':['left',.089,.294], 'contact':['right',1,.55],
+      'donate':['top',.677,0], 'show-history':['top',.55,0],
       'awards':['left',.021,.06], 'footer':['top',.615,.02]
     };
     var conn = CONNECTED[x.id] ||
@@ -2889,12 +2961,12 @@
         gaps.forEach(function (gap) {
           /* ON THE RED LINE (B: "the header gets pulled to the
              container from the center"; "it should follow the red
-             chalk line"). The drawn line is the centre-to-centre
+             chalk line"). The drawn line is the anchor-to-centre
              ray, so the oval's centre lands exactly on that ray,
              just past the connected edge -- no offsets, no corner
              parking, no arbitrary pocket. Only its size and how
              far along the line it sits are searched. */
-          var Cx = c[0]*s, Cy = c[1]*s;
+          var Cx = ray[0]*s, Cy = ray[1]*s;
           /* first point along the line where the oval is clear of
              the card+label: a diagonal line (Awards, 2027) leaves
              through its corner, so demanding the whole oval past
@@ -3334,7 +3406,7 @@
       var r = x.item.getBoundingClientRect();
       if (!r.width || !r.height) { g.style.display = 'none'; return; }
       g.style.display = '';
-      var a = borderPointScreen(x, hc);
+      var a = lineAnchorScreen(x, hc);
       var hb = borderPointScreen(items[0], a);
       var isFocused = focused && x.id === focused.id;
       var d = 'M ' + hb[0] + ' ' + hb[1];
