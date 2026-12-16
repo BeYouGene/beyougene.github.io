@@ -22,3 +22,10 @@ nav.main a::after,#ctBar button::after,#ctBar a.ctBtn::after,
 .ct-phone-bar a::after{inset:-6px -2px}
 /* step buttons grey at a board edge -- no wrap (2026-12-16) */
 #ctBar button:disabled{opacity:.32;cursor:default}
+/* arrow-key hint (B, 2026-12-16): mouse only in the scripts, and
+   only where it fits clean -- the board bar with the clause is
+   ~1,222px of writing and buttons, the table's near edge ~941px
+   locked, so a narrower window keeps the hint it always had
+   instead of a wrapped bar or tools off the table */
+@media (max-width:1259px){#ctBar .ctArrowHint{display:none}}
+@media (max-width:979px){.ct-tablehint .ctArrowHint{display:none}}

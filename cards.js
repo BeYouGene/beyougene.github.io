@@ -543,6 +543,15 @@
     var v=coarsePtr()?'tap':'click';
     return locked?(focused?'locked — drag to look around':v+' a card — locked in place')
       :(focused?'drag the table to look around':v+' a card — or drag ’em')}
+  /* arrow keys, said out loud (B, 2026-12-16) -- mouse only,
+     tacked onto the scrap already there, overview only;
+     ui-polish.css drops the clause where the table's near
+     edge has no room for it */
+  function paintHint(){
+    hint.textContent=knife?'draw a line across a card':restHint();
+    if(!knife&&!focused&&!coarsePtr()){
+      var s=document.createElement('span'); s.className='ctArrowHint';
+      s.textContent=' — arrow keys work too'; hint.appendChild(s)}}
   function paintLock(){
     root.classList.toggle('ct-locked',locked);
     lockBtn.classList.toggle('on',locked);
@@ -555,7 +564,7 @@
     tableKnife.setAttribute('aria-disabled',locked?'true':'false');
     tableKnife.title=locked?'Knife locked in place — unlock to use it'
       :'Drag to place the knife anywhere — click to pick it up';
-    if(!knife)hint.textContent=restHint();
+    if(!knife)paintHint();
   }
   function setLocked(on){
     locked=!!on;
@@ -794,7 +803,7 @@
     cam.s=Math.min(w/L.W,(h-54)/L.H);
     cam.x=(w-L.W*cam.s)/2; cam.y=(h-54-L.H*cam.s)/2;
     focused=null; syncTitle(null); root.classList.remove('ct-zoomed','ct-canfull'); fullBtn.remove();
-    hint.textContent=knife?'draw a line across a card':restHint();
+    paintHint();
     applyCam(anim!==false);
     if(anim===true)returnFocus();
   }
@@ -903,7 +912,7 @@
     root.classList.toggle('ct-canfull',canFull(c));
     mountFullBtn(c);
     bringFront(c);
-    hint.textContent=knife?'draw a line across a card':restHint();
+    paintHint();
     applyCam(anim!==false);
   }
   back.addEventListener('click',function(){overview(true)});
@@ -1098,7 +1107,7 @@
     knifeWord.textContent=on?'done':'knife';
     knifeBtn.setAttribute('aria-pressed',on?'true':'false');
     knifeBtn.setAttribute('aria-label',on?'Put the paper knife down':'Pick up the paper knife');
-    hint.textContent=on?'draw a line across a card':restHint();
+    paintHint();
     if(!on){handKnife.classList.remove('on');
       if(cutSvg){cutSvg.remove();cutSvg=null;cutting=null}}}
   knifeBtn.addEventListener('click',function(e){if(locked)return; setKnife(!knife);if(knife)moveHand(e)});

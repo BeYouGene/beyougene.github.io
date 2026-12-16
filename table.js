@@ -3532,7 +3532,12 @@
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));
       appendDrawControls(bar, drawBar);
     } else if (mode === 'overview') {
-      bar.appendChild(el('span', 'ctSay', 'The evidence board — ' + (coarse() ? 'tap' : 'click') + ' a section'));
+      var say = el('span', 'ctSay', 'The evidence board — ' + (coarse() ? 'tap' : 'click') + ' a section');
+      /* arrow keys, said out loud (B, 2026-12-16) -- mouse only,
+         tacked onto the hint already there; ui-polish.css drops
+         the clause where the bar has no room for it */
+      if (!coarse()) say.appendChild(el('span', 'ctArrowHint', ' — arrow keys work too'));
+      bar.appendChild(say);
       var draw = el('button', 'ctDraw', phone ? 'Draw chalk' : 'Draw with chalk'); draw.type = 'button';
       draw.addEventListener('click', function () { setDrawMode(true); });
       bar.appendChild(draw);
