@@ -2435,6 +2435,9 @@
     hotLineEls.forEach(function (q) {
       q[0].style.strokeWidth = ''; q[0].style.translate = '';
     });
+    document.querySelectorAll('#ctString mask g[data-artist]').forEach(function (q) {
+      q.style.translate = '';
+    });
     hot = null; hotLineEls = [];
   }
   function setHot(x, force) {
@@ -2454,6 +2457,13 @@
       if (x.id !== 'header' && q.dataset.circle && !reduced())
         q.style.translate = '0 -7px';
     });
+    /* ARTIST OF INTEREST lifts with the header, so the letters
+       in the strings' masks lift with it (2026-12-16) */
+    if (x.id === 'header' && !reduced() &&
+        matchMedia('(min-width:641px) and (hover:hover) and (pointer:fine)').matches)
+      svg.querySelectorAll('mask g[data-artist]').forEach(function (q) {
+        q.style.translate = '0 -7px';
+      });
   }
   function setupHover() {
     items.forEach(function (x) {
@@ -3113,7 +3123,7 @@
      on its border, arrow and all -- and so do the containers'
      red case labels, whose rectangles would chop lines off in
      empty slate. ARTIST OF INTEREST is the one exception below,
-     masked by its actual lettered lines, never its whole box. */
+     masked by its actual letters, never a rectangle. */
   function underDefs(prefix, lineMasks) {
     var ids = items.slice(1).map(function (x) { return x.id; });
     function mask(id, name) {
@@ -3160,47 +3170,102 @@
   /* LINES BEHIND ARTIST OF INTEREST 2026-12-16 (B, with a
      screenshot of the 2027 Season string drawn straight through
      the lettering: "2027 season red line needs to go behind
-     Artist of Interest"). The string layer sits over every
+     Artist of Interest"; then, when the first fix left only a
+     stub: "connect the line"). The string layer sits over every
      container, so raising the header alone would still leave the
-     red showing in every gap between the chalk letters. Instead
-     every board line's mask also holds the word's actual lettered
-     lines -- measured from the text itself, plus its double
-     underline -- so a string disappears where it meets the
-     writing and reappears past it, exactly as it does at a
-     container. Never the label's whole box: The Work's line runs
-     through the empty slate at the box's right edge in all three
-     rings and must not be chopped off there. A little extra room
-     on top covers the header's hover lift, so the word never
-     rises into a line the mask left showing. Board overview only:
-     the word is gone in a zoom (the screen strings stay as they
-     were), and the phone spine never reaches it. Arrows, loops,
-     header motion and the visitor's chalk canvas are untouched. */
+     red showing in every gap between the chalk letters at full
+     strength. Rectangles were no good either: a range rectangle
+     round rotated writing is the tall line box, not the ink --
+     its top edge sat a long way into empty slate above the A,
+     so the diagonal string was chopped off far from the word
+     and read as disconnected. Instead every board line's mask
+     holds the word's actual letters: the same font, size,
+     spacing and wrapping, put through the label's own rendered
+     transform (measured from three markers in the label, so
+     ring, rotation and camera scale are all in it), gone over
+     a little thick so the chalk filter's wobble is covered,
+     plus its two underlines read from the pseudo-elements. A
+     string runs right up to a letter, disappears behind it,
+     shows in the real gaps and resumes under the underline --
+     behind the writing, still one line. The Work's line, in
+     empty slate at the box's right edge, is untouched. The
+     mask rides the header's hover lift (setHot). Board overview
+     only: the word is gone in a zoom (the screen strings stay
+     as they were), and the phone spine never reaches it.
+     Arrows, loops, header motion and the visitor's chalk canvas
+     are untouched. */
   function maskArtistLabel(svg, prefix, map) {
     var lab = items[0].scale.querySelector('.ct-case');
-    if (!lab) return;
-    var r = lab.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    var range = document.createRange(); range.selectNodeContents(lab);
-    var parts = Array.prototype.slice.call(range.getClientRects())
-      .filter(function (q) { return q.width && q.height; })
-      .map(function (q) { return { q: q, up: 10, down: 4 }; });
-    if (!parts.length) return;
-    /* the double underline, chalked under the whole word */
-    parts.push({ q: { left: r.left, top: r.bottom - 4, right: r.right, bottom: r.bottom },
-      up: 0, down: 20 });
-    var rects = parts.map(function (part) {
-      var a = map([part.q.left, part.q.top]), b = map([part.q.right, part.q.bottom]);
-      return [Math.min(a[0], b[0]) - 4, Math.min(a[1], b[1]) - part.up,
-              Math.abs(b[0] - a[0]) + 8, Math.abs(b[1] - a[1]) + part.up + part.down];
+    if (!lab || !lab.offsetWidth) return;
+    var NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(lab);
+    /* the label's own coordinates -> board coordinates */
+    var pts = [[0,0],[200,0],[0,200]].map(function (q) {
+      var e = document.createElement('span');
+      e.style.cssText = 'position:absolute;left:' + q[0] + 'px;top:' + q[1] +
+        'px;width:0;height:0';
+      lab.appendChild(e);
+      var r = e.getBoundingClientRect(); e.remove();
+      return map([r.left, r.top]);
     });
+    var O = pts[0];
+    var mat = 'matrix(' + ((pts[1][0]-O[0])/200) + ' ' + ((pts[1][1]-O[1])/200) +
+      ' ' + ((pts[2][0]-O[0])/200) + ' ' + ((pts[2][1]-O[1])/200) +
+      ' ' + O[0] + ' ' + O[1] + ')';
+    /* the writing as laid out: same font, wrapped at the same width */
+    var ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = cs.fontSize + ' ' + cs.fontFamily;
+    try { ctx.letterSpacing = cs.letterSpacing; } catch (e) {}
+    var padL = parseFloat(cs.paddingLeft), lh = parseFloat(cs.lineHeight);
+    var room = lab.clientWidth - padL - parseFloat(cs.paddingRight);
+    var lines = [''];
+    lab.textContent.trim().split(/\s+/).forEach(function (w) {
+      var t = lines[lines.length-1] ? lines[lines.length-1] + ' ' + w : w;
+      if (lines[lines.length-1] && ctx.measureText(t).width > room) lines.push(w);
+      else lines[lines.length-1] = t;
+    });
+    var m = ctx.measureText(lines[0]);
+    var base = parseFloat(cs.paddingTop) +
+      (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 +
+      m.fontBoundingBoxAscent;
+    /* its double underline, as the pseudo-elements draw it */
+    var bars = ['::after','::before'].map(function (q) {
+      var b = getComputedStyle(lab, q);
+      var x = parseFloat(b.left), w = lab.offsetWidth - x - parseFloat(b.right);
+      var h = parseFloat(b.height);
+      var y = lab.offsetHeight - parseFloat(b.bottom) - h;
+      var t = /matrix\(([^)]+)\)/.exec(b.transform || '');
+      var deg = t ? Math.atan2(parseFloat(t[1].split(',')[1]),
+                               parseFloat(t[1].split(',')[0])) * 180 / Math.PI : 0;
+      return [x, y, w, h, deg];
+    }).filter(function (q) { return q[2] > 0 && q[3] > 0; });
     svg.querySelectorAll('mask[id^="' + prefix + '-line-"]').forEach(function (mask) {
-      rects.forEach(function (q) {
-        var e = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        e.setAttribute('x', q[0].toFixed(1)); e.setAttribute('y', q[1].toFixed(1));
-        e.setAttribute('width', q[2].toFixed(1)); e.setAttribute('height', q[3].toFixed(1));
-        e.setAttribute('fill', '#000'); e.dataset.artist = '1';
-        mask.appendChild(e);
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', mat); g.dataset.artist = '1';
+      g.style.transition = 'translate .18s ease';
+      lines.forEach(function (t, i) {
+        var e = document.createElementNS(NS, 'text');
+        e.setAttribute('x', padL); e.setAttribute('y', (base + i * lh).toFixed(2));
+        e.setAttribute('font-family', cs.fontFamily);
+        e.setAttribute('font-size', cs.fontSize);
+        e.setAttribute('letter-spacing', cs.letterSpacing);
+        e.setAttribute('fill', '#000'); e.setAttribute('stroke', '#000');
+        /* a chalk stick's width over the letters, no more: enough
+           for the worn filter, little enough that the string
+           still shows between letters and lines */
+        e.setAttribute('stroke-width', '7');
+        e.setAttribute('stroke-linejoin', 'round');
+        e.textContent = t; g.appendChild(e);
       });
+      bars.forEach(function (q) {
+        var e = document.createElementNS(NS, 'rect');
+        e.setAttribute('x', q[0] - 2); e.setAttribute('y', q[1] - 2);
+        e.setAttribute('width', q[2] + 4); e.setAttribute('height', q[3] + 4);
+        e.setAttribute('rx', '5'); e.setAttribute('fill', '#000');
+        e.setAttribute('transform', 'rotate(' + q[4].toFixed(2) + ' ' +
+          (q[0] + q[2]/2) + ' ' + (q[1] + q[3]/2) + ')');
+        g.appendChild(e);
+      });
+      mask.appendChild(g);
     });
   }
   function sideStrings() {
