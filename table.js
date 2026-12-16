@@ -3458,9 +3458,8 @@
 
 
   /* The one closest-neighbour rule (see the arrow-key note above),
-     shared by the keys and the on-screen buttons -- the buttons
-     walked the list in order until 2026-12-16, the same skipping
-     B called out, one control over. -1 at an edge: no wrap. */
+     for the arrow keys -- and the phone column's buttons, where
+     there is no circle to walk. -1 at an edge: no wrap. */
   function neighbor(horiz, dir) {
     var cur = items[current];
     if (!cur || !cur.pos) return -1;
@@ -3490,6 +3489,37 @@
     });
     return pick ? pick.i : -1;
   }
+  /* B, 2026-12-16: "the evidence bord in in a circle" -- so the
+     on-screen buttons walk the circle instead of dead-ending at
+     an edge. The order is each container's real angle round the
+     centre header in the ring actually on screen (all three rings
+     agree: Work, Schedule, About, Track, Awards, Show History,
+     Appreciation, footer, Contact, Latest Honors, Field Notes,
+     2027), right button clockwise, left back the other way,
+     wrapping naturally because a circle has no end. The footer
+     sits on the perimeter and is in; the centre header is not on
+     the circle, so from there either button enters it at The
+     Work, up top. The arrow keys keep closest-neighbour, no wrap. */
+  function circleStep(dir) {
+    var head = items.find(function (x) { return x.id === 'header'; });
+    if (!head || !head.pos || !items[current]) return -1;
+    var cx = head.pos.x + head.pos.w / 2, cy = head.pos.y + head.pos.h / 2;
+    var ring = [];
+    items.forEach(function (x, i) {
+      if (x === head || !x.pos) return;
+      var a = Math.atan2(x.pos.x + x.pos.w / 2 - cx,
+                         -(x.pos.y + x.pos.h / 2 - cy));
+      ring.push({ i: i, a: (a + Math.PI * 2) % (Math.PI * 2) });
+    });
+    ring.sort(function (p, q) { return p.a - q.a; });
+    if (!ring.length) return -1;
+    var at = ring.findIndex(function (q) { return q.i === current; });
+    if (at < 0) { /* the centre: enter at The Work, up top */
+      var work = ring.find(function (q) { return items[q.i].id === 'work'; });
+      return work ? work.i : ring[0].i;
+    }
+    return ring[(at + dir + ring.length) % ring.length].i;
+  }
   function drawBar() {
     syncTitle();
     bar.innerHTML = '';
@@ -3511,13 +3541,13 @@
       var back = el('button', 'ctBack', phone ? '← Board' : '← Back to board');
       if (phone) back.setAttribute('aria-label', 'Back to board');
       back.addEventListener('click', overview);
-      /* closest neighbour, same as the arrow keys; grey at an edge,
-         never a wrap or a list. A phone column has no left or
-         right, so there the buttons step to the container above
-         and below -- still the closest, in the column as read. */
+      /* PC: the buttons walk the circle (circleStep above), so
+         they are never grey. A phone column is not a circle and
+         has no left or right, so there they keep stepping to the
+         container above and below, closest, grey at the ends. */
       function stepBtn(glyph, name, dir) {
         var b = el('button', 'ctStep', glyph); b.type = 'button';
-        var to = neighbor(!phone, dir);
+        var to = phone ? neighbor(false, dir) : circleStep(dir);
         b.setAttribute('aria-label', name + (to >= 0 ? ': ' + items[to].label : ''));
         b.title = to >= 0 ? items[to].label : name;
         b.disabled = to < 0;
