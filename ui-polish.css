@@ -1,0 +1,22 @@
+/* UI polish -- function and style exactly as live.
+   1) The board never paints (so never downloads) the Cutting
+      Table's bench, ruler, charcoal or paper sheets: the head gate
+      marks html.ct-board before first paint, and the finished board
+      already covered every one of these with slate and chalk.
+   2) Invisible bigger hit areas: the chalk boxes do not move or
+      grow, only the part a finger can land on does. */
+html.ct-board body{--char:none;background-color:#191411;
+  background-image:url(assets/chalkboard-slate.jpg);background-size:900px}
+html.ct-board .ruler{display:none}
+html.ct-board header.site,html.ct-board .lead,html.ct-board #schedule,
+html.ct-board #work,html.ct-board #notes,html.ct-board #about,
+html.ct-board #track,html.ct-board #recent-awards,html.ct-board #contact,
+html.ct-board section.donate,html.ct-board footer.bygft,
+html.ct-board section.blk:not([id]),html.ct-board main.arch{border-image-source:none}
+html.ct-board nav.main a,html.ct-board .totop{background-image:none}
+
+nav.main a,#ctBar button,#ctBar a.ctBtn,.ct-phone-bar a,.ct-tabletag button{position:relative}
+nav.main a::after,#ctBar button::after,#ctBar a.ctBtn::after,
+.ct-phone-bar a::after,.ct-tabletag button::after{
+  content:"";position:absolute;inset:-9px -4px}
+.ct-phone-bar a::after{inset:-6px -2px}

@@ -5,7 +5,7 @@
 (function () {
   var q = new URLSearchParams(location.search);
   /* /mat-cutter (B, 2026-12-14) is the Cutting Table's clean address; ?straight stays working. */
-  var explicitCutting = q.has('straight') || /^\/mat-cutter\/?$/.test(location.pathname);
+  var explicitCutting = q.has('straight') || /\/mat-cutter\/(?:index\.html)?$/.test(location.pathname);
   /* Crossing phone / 641-980 straight / desktop board reloads into
      that layout instead of stranding the old one at a new width.
      Explicit Cutting Table (?straight) stays put.
@@ -147,6 +147,32 @@
     if (Array.isArray(savedMarks.phone)) marks.phone = savedMarks.phone;
   } catch (e) {}
   var userMoved = false, layoutW = 0, layoutH = 0;
+  /* UI polish, browser Back: one history entry for being zoomed in.
+     Zooming from the board pushes it; cycling, neighbours, resizes
+     and the header tags only replace it, so Back always lands on
+     the whole board in one step and never double-steps. The
+     on-screen Back, Esc and tapping the slate go through that same
+     entry. Full screen pushes nothing; Back in there puts the
+     container back and then goes to the board. A deep link gets
+     the board underneath it, so its Back is the board too. */
+  var histPushed = false, histApplying = false, kbUsed = false, lastZoom = -1;
+  addEventListener('keydown', function () { kbUsed = true; }, true);
+  addEventListener('pointerdown', function () { kbUsed = false; }, true);
+  function histZoom(id) {
+    if (histApplying) return;
+    try {
+      if (histPushed || (history.state && history.state.ct)) { histPushed = true; history.replaceState({ ct: id }, '', '#' + id); }
+      else { history.pushState({ ct: id }, '', '#' + id); histPushed = true; }
+    } catch (e) {}
+  }
+  function histBack() { /* true when the history entry will do it */
+    if (histApplying || !histPushed || !(history.state && history.state.ct)) return false;
+    histPushed = false; history.back(); return true;
+  }
+  function returnFocus() {
+    if (!kbUsed || lastZoom < 0 || !items[lastZoom]) return;
+    try { items[lastZoom].item.focus({ preventScroll: true }); } catch (e) {}
+  }
   ['wheel', 'touchmove'].forEach(function (t) {
     addEventListener(t, function () { userMoved = true; }, { passive: true, once: true });
   });
@@ -475,8 +501,11 @@
       if (!nodes.length) return;
       var item = el('div', 'ct-item');
       item.dataset.id = d[0]; item.dataset.i = items.length;
-      item.tabIndex = 0; item.setAttribute('role', 'button');
-      item.setAttribute('aria-label', d[1] + ' — tap for a closer look');
+      /* UI polish: a group, not a button wrapped around links, years
+         and a form -- screen readers keep everything inside. Tab
+         and Enter/Space behave exactly as before. */
+      item.tabIndex = 0; item.setAttribute('role', 'group');
+      item.setAttribute('aria-label', d[1] + ' — press Enter for a closer look');
       var chip = el('div', 'ct-chip', String(i+1).padStart(2,'0') + ' · ' + d[1]);
       var pin = el('div','ct-pin');
       var scale = el('div', 'ct-scale');
@@ -588,6 +617,96 @@
       if (ev.key === 'Escape' && drawMode) setDrawMode(false);
       else if (ev.key === 'Escape' && inv) closeInvestigate();
       else if (ev.key === 'Escape' && mode === 'zoomed') overview();
+    });
+    addEventListener('popstate', function (ev) {
+      var id = ev.state && ev.state.ct;
+      histApplying = true;
+      try {
+        if (id) {
+          histPushed = true;
+          var i = items.findIndex(function (x) { return x.id === id; });
+          if (i >= 0 && (mode === 'overview' || current !== i)) {
+            if (inv) closeInvestigate(function () { zoom(i); }); else zoom(i);
+          }
+        } else {
+          histPushed = false;
+          if (inv) closeInvestigate(function () { if (mode === 'zoomed') overview(); });
+          else if (mode === 'zoomed') overview();
+          else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+        }
+      } finally { histApplying = false; }
+    });
+    /* UI polish: keyboard focus brings the camera. Tabbing into a
+       container's links, years or form zooms it exactly like a
+       click, instead of typing into a 17px field. The header oval
+       is left alone so its tags stay tags. */
+    document.addEventListener('focusin', function (ev) {
+      if (inv || drawMode) return;
+      var it = ev.target.closest && ev.target.closest('.ct-item');
+      if (!it || ev.target === it) return;
+      var i = +it.dataset.i;
+      if (!items[i] || items[i].id === 'header') return;
+      if (mode === 'overview' || current !== i) zoom(i);
+    });
+    /* Left/right arrows do what the on-screen arrows already do.
+       Up/down (B: "shouldn't up and down arrow work too?") go to
+       the nearest container that way on the real board -- centres
+       from the layout itself, sideways distance counted triple so
+       the one lined up above or below wins, and the top and bottom
+       wrap to the far row like left/right wrap. A few px of centre
+       difference is not "above": same-row containers never count.
+       Never in a field, chalk or full screen; a History/Awards
+       list with the focus inside it scrolls first and only hands
+       the key over at its end, and on a phone the page scrolls
+       first, so the column is never fought. */
+    document.addEventListener('keydown', function (ev) {
+      if (mode !== 'zoomed' || inv || drawMode || document.fullscreenElement) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(ev.key) < 0) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' ||
+                a.tagName === 'SELECT' || a.isContentEditable)) return;
+      var next;
+      if (ev.key === 'ArrowLeft') next = 1 + ((current - 2 + items.length - 1) % (items.length - 1));
+      else if (ev.key === 'ArrowRight') next = 1 + (current % (items.length - 1));
+      else {
+        var dir = ev.key === 'ArrowDown' ? 1 : -1, cur = items[current];
+        if (!cur || !cur.pos) return;
+        var sc = a && a.closest ? a.closest('.sh-scroll') : null;
+        if (sc && cur.item.contains(sc) &&
+            ((dir > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) ||
+             (dir < 0 && sc.scrollTop > 0))) return; /* the list is being read */
+        if (isPhone()) {
+          var maxY = document.documentElement.scrollHeight - innerHeight;
+          if ((dir > 0 && scrollY < maxY - 1) || (dir < 0 && scrollY > 0)) return;
+        }
+        function ctr(x) { return [x.pos.x + x.pos.w / 2, x.pos.y + x.pos.h / 2]; }
+        var c = ctr(cur), least = Math.max(16, cur.pos.h * .12), pool = [];
+        items.slice(1).forEach(function (x) {
+          if (x === cur || !x.pos) return;
+          var q = ctr(x);
+          pool.push({ i: items.indexOf(x), cx: q[0], cy: q[1], dy: (q[1] - c[1]) * dir });
+        });
+        var ahead = pool.filter(function (q) { return q.dy > least; }), pick = null;
+        if (ahead.length) {
+          ahead.forEach(function (q) {
+            q.score = q.dy + 3 * Math.abs(q.cx - c[0]);
+            if (!pick || q.score < pick.score) pick = q;
+          });
+        } else { /* top or bottom row: wrap to the far row, lined up */
+          var far = dir > 0 ? Math.min.apply(null, pool.map(function (q) { return q.cy; }))
+                            : Math.max.apply(null, pool.map(function (q) { return q.cy; }));
+          pool.forEach(function (q) {
+            q.score = Math.abs(q.cy - far) + 3 * Math.abs(q.cx - c[0]);
+            if (!pick || q.score < pick.score) pick = q;
+          });
+        }
+        if (!pick) return;
+        next = pick.i;
+      }
+      ev.preventDefault();
+      zoom(next);
+      try { items[next].item.focus({ preventScroll: true }); } catch (e) {}
     });
     var rt;
     function onViewportChange() {
@@ -1291,7 +1410,7 @@
     if (!seen && SW>=1200) {
       if (!hintEl) {
         hintEl=el('div','ct-hint');
-        hintEl.innerHTML='click a section <span aria-hidden="true">&#8600;</span>';
+        hintEl.innerHTML=(coarse()?'tap':'click')+' a section <span aria-hidden="true">&#8600;</span>';
         hintEl.setAttribute('aria-hidden','true');
         stage.appendChild(hintEl);
       }
@@ -2207,12 +2326,12 @@
       stage.dataset.camInfo = JSON.stringify(x.camInfo);
       animateScene(lay.cam, lay.head, instant, null, lay.headBoard);
     }
-    try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
+    lastZoom = items.indexOf(x); histZoom(x.id);
   }
   function cameraBack() {
     stopDraw();
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     function done() {
       restoreHeader();
       document.body.classList.remove('ct-camera');
@@ -2442,18 +2561,20 @@
       if (cardCanvas) cardCanvas.hidden = true;
       setTimeout(function () { if (mode === 'zoomed' && !inv) sizeCardMarks(); }, 620);
     } else sizeCardMarks();
-    try { history.replaceState(null, '', '#' + x.id); } catch (e) {}
+    lastZoom = items.indexOf(x); histZoom(x.id);
   }
 
   function overview() {
-    if (isCamera()) { cameraBack(); return; }
+    if (histBack()) return; /* popstate does the real work below */
+    if (isCamera()) { cameraBack(); setTimeout(returnFocus, 60); return; }
     stopDraw();
     var x = items[current];
     var from = x ? x.item.getBoundingClientRect() : null;
     layout();
     scrollTo({ top: overviewScroll, behavior: 'instant' });
     if (x && from) flip(x, from);
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    returnFocus();
   }
 
 
@@ -3311,7 +3432,7 @@
       bar.appendChild(el('span', 'ctSay', 'Draw on the board'));
       appendDrawControls(bar, drawBar);
     } else if (mode === 'overview') {
-      bar.appendChild(el('span', 'ctSay', 'The evidence board — tap a section'));
+      bar.appendChild(el('span', 'ctSay', 'The evidence board — ' + (coarse() ? 'tap' : 'click') + ' a section'));
       var draw = el('button', 'ctDraw', phone ? 'Draw chalk' : 'Draw with chalk'); draw.type = 'button';
       draw.addEventListener('click', function () { setDrawMode(true); });
       bar.appendChild(draw);
@@ -3340,12 +3461,13 @@
     bar.classList.toggle('ctZoomBar', mode !== 'overview');
   }
 
-  // sheets must be measured with photos and handwriting in place
+  /* UI polish: photos carry their real width/height in the markup,
+     so the sheets measure the same before a photo lands. Only the
+     handwriting is waited for -- a slow show-floor connection gets
+     the board, and stars/photos arrive into their own spaces. */
   document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
-  var ready = Promise.all([].map.call(document.images, function (i) {
-    return i.complete ? 1 : new Promise(function (r) { i.onload = i.onerror = r; });
-  }).concat([document.fonts ? document.fonts.ready : 1]));
-  Promise.race([ready, new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
+  var ready = document.fonts ? document.fonts.ready : Promise.resolve();
+  Promise.race([ready, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () {
     build();
     var id = location.hash.slice(1);
     var i = items.findIndex(function (x) { return x.id === id; });

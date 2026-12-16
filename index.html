@@ -14,8 +14,8 @@ var ua=navigator.userAgent||'',uad=navigator.userAgentData;
 window.__ctDesk=matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)&&!(uad&&uad.mobile);
 if(window.__ctDesk)document.documentElement.classList.add('ct-desk');
 /* Cutting Table festival posters (B, 2026-12-14): straight only, board untouched */
-window.__ctMat=/^\/mat-cutter\/?$/.test(location.pathname);var __ctStraight=window.__ctMat||new URLSearchParams(location.search).has('straight');
-if(__ctStraight||(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches))document.documentElement.classList.add('ct-cards');
+window.__ctMat=/\/mat-cutter\/(?:index\.html)?$/.test(location.pathname);var __ctStraight=window.__ctMat||new URLSearchParams(location.search).has('straight');
+if(__ctStraight||(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches))document.documentElement.classList.add('ct-cards');else document.documentElement.classList.add('ct-board');
 if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchMedia('(pointer:coarse)').matches)){document.documentElement.classList.add('ct-loading');window.__ctGate=setTimeout(function(){document.documentElement.classList.remove('ct-loading')},5000)}})()</script>
 <title>BeYouGene — Fine-Art Photography of the Abandoned by B. Eugene</title>
 <meta name="description" content="B. Eugene — fine-art photography of the abandoned. 177 shows, 50 awards, on tour since 2008. 2027 tour dates as they're confirmed.">
@@ -37,11 +37,19 @@ if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchM
      before first paint, so the tab always matches the view -- chalkboard
      slate/red loops by default, Cutting Table ruler/charcoal when straight.
      View switches are real navigations, so Back lands on the right one too. -->
-<script>(function(){var v=(/^\/mat-cutter\/?$/.test(location.pathname)||new URLSearchParams(location.search).has('straight'))?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
+<script>(function(){var v=(/\/mat-cutter\/(?:index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has('straight'))?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-cutting-table.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-cutting-table.png"></noscript>
-<link rel="stylesheet" href="style.css?v=20261214m">
-<link rel="stylesheet" href="table.css?v=20261214m">
-<link rel="stylesheet" href="cards.css?v=20261214m">
+<script>(function(){var c=document.documentElement.classList.contains('ct-cards');
+document.write('<link rel="preload" as="script" fetchpriority="high" href="'+(c?'cards.js?v=20261216a':'table.js?v=20261216a')+'">')})();</script>
+<link rel="preload" href="assets/B-Eugene-Hand.woff2?v=20261214m" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/coming-soon.woff2" as="font" type="font/woff2" crossorigin>
+<!-- UI polish: each view downloads only its own sheet (the gate above
+     already knows the view before paint). No-JS keeps all three. -->
+<script>(function(){var c=document.documentElement.classList.contains('ct-cards');
+document.write('<link rel="stylesheet" href="style.css?v=20261214m">'
++'<link rel="stylesheet" href="'+(c?'cards':'table')+'.css?v=20261214m">'
++'<link rel="stylesheet" href="ui-polish.css?v=20261216a">')})();</script>
+<noscript><link rel="stylesheet" href="style.css?v=20261214m"><link rel="stylesheet" href="table.css?v=20261214m"><link rel="stylesheet" href="cards.css?v=20261214m"></noscript>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script>
 </head>
 <body id="top">
@@ -76,14 +84,14 @@ if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchM
 <section class="blk" id="work">
   <div class="kick">The work</div>
   <div class="work">
-    <figure><img src="gallery/ymca-pool.jpg" loading="lazy" alt="Empty YMCA swimming pool covered in graffiti"><figcaption>YMCA Pool</figcaption></figure>
-    <figure><img src="gallery/ymca-doors.jpg" loading="lazy" alt="White French doors with broken panes, overtaken by green ivy in an abandoned building"><figcaption>YMCA Doors</figcaption></figure>
-    <figure><img src="gallery/central-stairs.jpg" loading="lazy" alt="Curved staircase with peeling paint and scattered debris in an abandoned school"><figcaption>Central Stairs</figcaption></figure>
-    <figure><img src="gallery/church-chair.jpg" loading="lazy" alt="Yellow upholstered chair beside a wooden pew in a crumbling church"><figcaption>Church Chair</figcaption></figure>
-    <figure><img src="gallery/church-2.jpg" loading="lazy" alt="Vaulted interior of an abandoned church with collapsed pews and stained glass"><figcaption>The Nave</figcaption></figure>
-    <figure><img src="gallery/des-moines-school.jpg" loading="lazy" alt="Weathered door and brick chimney in an empty room of an abandoned Des Moines school"><figcaption>Room 36</figcaption></figure>
-    <figure><img src="gallery/church-1.jpg" loading="lazy" alt="Stained glass rose window above fallen pews in an abandoned church"><figcaption>Rose Window</figcaption></figure>
-    <figure><img src="gallery/brad-1.jpg" loading="lazy" alt="Flooded floor of an abandoned factory with rusting steel columns"><figcaption>Factory Floor</figcaption></figure>
+    <figure><img src="gallery/ymca-pool.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Empty YMCA swimming pool covered in graffiti"><figcaption>YMCA Pool</figcaption></figure>
+    <figure><img src="gallery/ymca-doors.jpg" width="432" height="550" loading="lazy" fetchpriority="low" alt="White French doors with broken panes, overtaken by green ivy in an abandoned building"><figcaption>YMCA Doors</figcaption></figure>
+    <figure><img src="gallery/central-stairs.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Curved staircase with peeling paint and scattered debris in an abandoned school"><figcaption>Central Stairs</figcaption></figure>
+    <figure><img src="gallery/church-chair.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Yellow upholstered chair beside a wooden pew in a crumbling church"><figcaption>Church Chair</figcaption></figure>
+    <figure><img src="gallery/church-2.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Vaulted interior of an abandoned church with collapsed pews and stained glass"><figcaption>The Nave</figcaption></figure>
+    <figure><img src="gallery/des-moines-school.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Weathered door and brick chimney in an empty room of an abandoned Des Moines school"><figcaption>Room 36</figcaption></figure>
+    <figure><img src="gallery/church-1.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Stained glass rose window above fallen pews in an abandoned church"><figcaption>Rose Window</figcaption></figure>
+    <figure><img src="gallery/brad-1.jpg" width="550" height="432" loading="lazy" fetchpriority="low" alt="Flooded floor of an abandoned factory with rusting steel columns"><figcaption>Factory Floor</figcaption></figure>
   </div>
 </section>
 
@@ -207,7 +215,7 @@ if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchM
   <div class="byg">
     <h2 style="text-align:center">Contact</h2>
     <p>Questions about a photograph, purchasing a piece, or one of my shows? Send me a note and I&rsquo;ll get back to you:</p>
-    <form id="bygContactForm" novalidate><label for="bygName">Name</label><input id="bygName" name="name" type="text" autocomplete="name" maxlength="120"><label for="bygEmail">Email</label><input id="bygEmail" name="email" type="email" autocomplete="email" maxlength="200" required><label for="bygMessage">Message</label><textarea id="bygMessage" name="message" maxlength="4000" required></textarea><div class="hp" aria-hidden="true"><label>Company<input id="bygCompany" name="company" type="text" tabindex="-1" autocomplete="off"></label></div><button id="bygSend" type="submit">Send</button><p class="formmsg" id="bygFormMsg" role="status"></p></form>
+    <form id="bygContactForm" novalidate><label for="bygName">Name</label><input id="bygName" name="name" type="text" autocomplete="name" maxlength="120"><label for="bygEmail">Email</label><input id="bygEmail" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="bygFormMsg"><label for="bygMessage">Message</label><textarea id="bygMessage" name="message" maxlength="4000" required aria-describedby="bygFormMsg"></textarea><div class="hp" aria-hidden="true"><label>Company<input id="bygCompany" name="company" type="text" tabindex="-1" autocomplete="off"></label></div><button id="bygSend" type="submit">Send</button><p class="formmsg" id="bygFormMsg" role="status"></p></form>
   </div>
 </section>
 
@@ -264,18 +272,36 @@ if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchM
   var msg=document.getElementById("bygFormMsg");
   var btn=document.getElementById("bygSend");
   function show(text,ok){msg.textContent=text;msg.className="formmsg "+(ok?"ok":"err");}
+  /* UI polish, form manners: the draft lives in sessionStorage on the
+     visitor's own device, so a rotate/resize reload or a view switch
+     never eats a typed message. Cleared only when a send succeeds. */
+  var DRAFT="bygContactDraftV1", fields=["bygName","bygEmail","bygMessage"];
+  function saveDraft(){try{var d={};fields.forEach(function(i){d[i]=document.getElementById(i).value});
+    sessionStorage.setItem(DRAFT,JSON.stringify(d))}catch(e){}}
+  try{var d0=JSON.parse(sessionStorage.getItem(DRAFT)||"null");
+    if(d0)fields.forEach(function(i){if(d0[i])document.getElementById(i).value=d0[i]})}catch(e){}
+  fields.forEach(function(i){document.getElementById(i).addEventListener("input",function(){
+    this.removeAttribute("aria-invalid");saveDraft()})});
+  addEventListener("pagehide",saveDraft);
   form.addEventListener("submit",function(ev){
     ev.preventDefault();
     var name=document.getElementById("bygName").value.trim();
     var email=document.getElementById("bygEmail").value.trim();
     var message=document.getElementById("bygMessage").value.trim();
     var company=document.getElementById("bygCompany").value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||message.length<5){show("Please add a valid email and a short message.",false);return;}
+    var badEmail=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), badMsg=message.length<5;
+    if(badEmail||badMsg){
+      show(badEmail?"Please add a valid email and a short message (at least 5 characters)."
+                   :"Please add a short message (at least 5 characters).",false);
+      var f=document.getElementById(badEmail?"bygEmail":"bygMessage");
+      f.setAttribute("aria-invalid","true");
+      try{f.focus({preventScroll:true})}catch(e){f.focus()}
+      return;}
     btn.disabled=true;btn.textContent="Sending…";
     fetch("https://pay.juriedin.com/api/contact-beyougene",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:name,email:email,message:message,company:company})})
       .then(function(r){return r.json();})
       .then(function(d){
-        if(d&&d.ok){form.reset();show("Thank you — your message is on its way. I read everything myself and will reply to your email.",true);}
+        if(d&&d.ok){form.reset();try{sessionStorage.removeItem(DRAFT)}catch(e){}show("Thank you — your message is on its way. I read everything myself and will reply to your email.",true);}
         else{show((d&&d.error)||"Sending failed - please try again in a little while.",false);}
       })
       .catch(function(){show("Sending failed - please try again in a little while.",false);})
@@ -319,12 +345,20 @@ function init(){
   fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot").then(function(r){return r.json()}).then(function(j){rate=parseFloat(j.data.amount);try{sessionStorage.setItem("bygRateV1",JSON.stringify({r:rate,t:Date.now()}))}catch(e){}renderAmts();generate()}).catch(function(){fetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD").then(function(r){return r.json()}).then(function(j){rate=parseFloat(j.result.XXBTZUSD.c[0]);try{sessionStorage.setItem("bygRateV1",JSON.stringify({r:rate,t:Date.now()}))}catch(e){}renderAmts();generate()}).catch(function(){})});
 }
 var anchor=$("dnc-"+ID);
-if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){init();o.disconnect()}},{rootMargin:"200px"}).observe(anchor)}else{init()}
+if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){init();o.disconnect()}},{rootMargin:"200px"}).observe(anchor);
+  /* UI polish: the board now builds before the photos land, and the
+     observer can miss the card being moved into view -- check the
+     real rect a few times so the QR always draws */
+  [600,1800,4000,8000,15000].forEach(function(ms){setTimeout(function(){var r=anchor.getBoundingClientRect();
+    if(r.width&&r.bottom>-200&&r.top<innerHeight+200)init()},ms)})}else{init()}
 })();
 </script>
 <script src="script.js" defer></script>
-<script src="table.js?v=20261214k"></script>
+<!-- UI polish: the board never downloads the table, the table never
+     downloads the board (its little view link is view-link.js). -->
+<script>(function(){var c=document.documentElement.classList.contains('ct-cards');
+document.write(c?'<script src="view-link.js?v=20261216a"><\/script>':'<script src="table.js?v=20261216a"><\/script>')})();</script>
 <script>if(document.documentElement.classList.contains('ct-cards')){document.querySelectorAll('a[href*="shows.html"]').forEach(function(a){a.href='#show-history'});document.querySelectorAll('a[href*="awards.html"]').forEach(function(a){a.href='#awards'})}</script>
-<script src="cards.js?v=20261214k"></script>
+<script>if(document.documentElement.classList.contains('ct-cards'))document.write('<script src="cards.js?v=20261216a"><\/script>');</script>
 </body>
 </html>

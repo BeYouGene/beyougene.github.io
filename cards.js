@@ -392,17 +392,22 @@
       var a=e.target.closest('a[href^="#"]'); if(!a)return;
       var t=byId(a.getAttribute('href').slice(1)); if(!t)return;
       e.preventDefault();
-      try{history.replaceState(null,'',a.getAttribute('href'))}catch(err){}
+      try{history.pushState({ctPhone:a.getAttribute('href').slice(1)},'',a.getAttribute('href'))}catch(err){}
       scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'})});
     bar.addEventListener('click',function(e){
       var a=e.target.closest('a[href^="#"]'); if(!a)return;
       var t=byId(a.getAttribute('href').slice(1)); if(!t)return;
       e.preventDefault();
-      try{history.replaceState(null,'',a.getAttribute('href'))}catch(err){}
+      try{history.pushState({ctPhone:a.getAttribute('href').slice(1)},'',a.getAttribute('href'))}catch(err){}
       scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'})});
     /* crossing to/from the desktop table reloads into that layout,
        like the chalkboard; rotating or unfolding within the phone
        category simply reflows */
+    /* UI polish: Back walks the tab jumps instead of leaving */
+    addEventListener('popstate',function(e){
+      var id=e.state&&e.state.ctPhone, t=id&&byId(id);
+      if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'});
+      else scrollTo({top:0,behavior:'instant'})});
     var prt; addEventListener('resize',function(){clearTimeout(prt);
       prt=setTimeout(function(){if(!phoneFlow())location.reload()},220)});
     window.__ctTable={zoomTo:function(id){var t=byId(id);
@@ -458,10 +463,18 @@
   tableKnife.title='Drag to place the knife anywhere — click to pick it up';
   tableKnife.setAttribute('aria-label','Pick up the paper knife');
   main.appendChild(tableKnife);
+  /* UI polish: the knife says what it does, on hover or focus only */
+  (function(){var tg=tableKnife.querySelector('.ct-knife-tag');
+    function on(){tg.textContent='paper knife — I cut'}
+    function off(){tg.textContent='paper knife'}
+    tableKnife.addEventListener('pointerenter',on);
+    tableKnife.addEventListener('pointerleave',off);
+    tableKnife.addEventListener('focus',on);
+    tableKnife.addEventListener('blur',off)})();
 
   /* the little scrap in the corner: hint + knife plaque + put it back */
   var tag=document.createElement('div'); tag.className='ct-tabletag';
-  tag.innerHTML='<span class="ct-tablehint">tap a card — or drag &rsquo;em</span>';
+  tag.innerHTML='<span class="ct-tablehint"></span>';
   var hint=tag.querySelector('.ct-tablehint');
   var knifeBtn=document.createElement('button'); knifeBtn.type='button';
   knifeBtn.className='ct-knife-btn';
@@ -498,8 +511,9 @@
       '<circle cx="18" cy="26.5" r="3.2" fill="'+(locked?'#b85a22':'#efe3cb')+'"/>'+
       '<path d="M18 28v5" stroke="'+(locked?'#b85a22':'#efe3cb')+'" stroke-width="3.4" stroke-linecap="round"/></svg>'}
   function restHint(){
-    return locked?(focused?'locked — drag to look around':'tap a card — locked in place')
-      :(focused?'drag the table to look around':'tap a card — or drag ’em')}
+    var v=coarsePtr()?'tap':'click';
+    return locked?(focused?'locked — drag to look around':v+' a card — locked in place')
+      :(focused?'drag the table to look around':v+' a card — or drag ’em')}
   function paintLock(){
     root.classList.toggle('ct-locked',locked);
     lockBtn.classList.toggle('on',locked);
@@ -657,6 +671,19 @@
     var a=stage.clientWidth/Math.max(1,stage.clientHeight);
     return a>=1.55?'wide':'tall'}
   var cur=null, L=null, laid=false, focused=null;
+  /* UI polish, browser Back: one entry for being zoomed in, exactly
+     like the board. Zoom pushes, moving card to card replaces,
+     Back/Esc/the back tag land on the whole table in one step.
+     Full screen pushes nothing. */
+  var histPushed=false, histApplying=false, kbUsed=false, lastCard=null;
+  addEventListener('keydown',function(){kbUsed=true},true);
+  addEventListener('pointerdown',function(){kbUsed=false},true);
+  function histZoom(id){ if(histApplying)return;
+    try{ if(histPushed||(history.state&&history.state.ct)){histPushed=true;history.replaceState({ct:id},'','#'+id)}
+      else{history.pushState({ct:id},'','#'+id); histPushed=true} }catch(e){} }
+  function histBack(){ if(histApplying||!histPushed||!(history.state&&history.state.ct))return false;
+    histPushed=false; history.back(); return true }
+  function returnFocus(){ if(kbUsed&&lastCard){try{lastCard.focus({preventScroll:true})}catch(e){}} }
   /* V9 with the bigger desktop header: a V8 arrangement was saved
      around the old small card, so the new one would sit on the
      2027 oval. Fresh positions, B's default; the lock key stays
@@ -731,13 +758,16 @@
     if(anim)setTimeout(function(){main.classList.remove('ct-cam')},720);
   }
   function overview(anim){
+    if(anim===true&&histBack())return; /* popstate does the real work */
     if(!L)return;
+    if(anim===true){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
     var w=stage.clientWidth,h=stage.clientHeight;
     cam.s=Math.min(w/L.W,(h-54)/L.H);
     cam.x=(w-L.W*cam.s)/2; cam.y=(h-54-L.H*cam.s)/2;
     focused=null; root.classList.remove('ct-zoomed','ct-canfull'); fullBtn.remove();
     hint.textContent=knife?'draw a line across a card':restHint();
     applyCam(anim!==false);
+    if(anim===true)returnFocus();
   }
   /* The fullscreen icon lives ON the card being looked at (B,
      2026-12-14), in a corner of the paper itself — so it rides
@@ -839,7 +869,8 @@
       cam.s=Math.min(1,(w-16)/(cw+170),(h-76)/(ch+64));
       cam.x=w/2-cx*cam.s; cam.y=(h-56)/2-cy*cam.s;
     }
-    focused=c; root.classList.add('ct-zoomed');
+    focused=c; lastCard=c; root.classList.add('ct-zoomed');
+    if(c.id)histZoom(c.id);
     root.classList.toggle('ct-canfull',canFull(c));
     mountFullBtn(c);
     bringFront(c);
@@ -1045,6 +1076,79 @@
   addEventListener('keydown',function(e){
     if(e.key!=='Escape')return;
     if(full)exitFull(); else if(knife)setKnife(false); else if(focused)overview(true)});
+  addEventListener('popstate',function(e){
+    var id=e.state&&e.state.ct; histApplying=true;
+    try{
+      if(id){ histPushed=true; var t=byId(id);
+        if(t&&focused!==t){ if(full)exitFull(); zoomTo(t) } }
+      else{ histPushed=false;
+        if(full)exitFull();
+        if(focused)overview(true);
+        else{try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}} }
+    }finally{histApplying=false} });
+  /* UI polish: cards are keyboard stops (a group, never a button
+     around links and a form), Enter zooms, tabbing into a card
+     brings the camera, arrows walk the table. */
+  cards.forEach(function(cd){
+    cd.tabIndex=0; cd.setAttribute('role','group');
+    var hd=cd.querySelector('h1,h2');
+    cd.setAttribute('aria-label',((hd&&hd.textContent.trim())||cd.id)+' — press Enter for a closer look');
+    cd.addEventListener('keydown',function(e){
+      if(e.target!==cd)return;
+      if(e.key==='Enter'||e.key===' '){e.preventDefault(); if(focused!==cd)zoomTo(cd)}})});
+  document.addEventListener('focusin',function(e){
+    if(full||knife||!laid)return;
+    var cd=e.target.closest&&e.target.closest('main > section');
+    if(!cd||e.target===cd||cd.id==='ct-head')return;
+    if(focused!==cd)zoomTo(cd)});
+  /* Left/right walk the table in order. Up/down (B: "shouldn't up
+     and down arrow work too?") go to the nearest card that way at
+     the positions the cards actually lie in -- a rearranged table
+     included -- sideways distance counted triple so the one lined
+     up above or below wins, top and bottom wrapping to the far
+     row. Same-row cards never count as above. Never in a field,
+     the knife or full screen; a History/Awards list with the focus
+     inside it scrolls first and only hands the key over at its
+     end. The phone column never gets here: it returns far above,
+     so its page scroll is untouched. */
+  addEventListener('keydown',function(e){
+    if(!focused||full||knife||document.fullscreenElement)return;
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)<0)return;
+    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+    var a=document.activeElement;
+    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable))return;
+    var live=cards.filter(function(x){return x.style.display!=='none'});
+    var i=live.indexOf(focused); if(i<0)return;
+    var next;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')
+      next=live[(i+(e.key==='ArrowRight'?1:live.length-1))%live.length];
+    else{
+      var dir=e.key==='ArrowDown'?1:-1;
+      var sc=a&&a.closest?a.closest('.sh-scroll'):null;
+      if(sc&&focused.contains(sc)&&
+         ((dir>0&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-1)||
+          (dir<0&&sc.scrollTop>0)))return; /* the list is being read */
+      function ctr(x){return [(parseFloat(x.style.left)||0)+x.offsetWidth/2,
+                              (parseFloat(x.style.top)||0)+x.offsetHeight/2]}
+      var c=ctr(focused),least=Math.max(24,focused.offsetHeight*.12),pool=[];
+      live.forEach(function(x){ if(x===focused)return;
+        var q=ctr(x); pool.push({x:x,cx:q[0],cy:q[1],dy:(q[1]-c[1])*dir}) });
+      var ahead=pool.filter(function(q){return q.dy>least}),pick=null;
+      if(ahead.length) ahead.forEach(function(q){
+        q.score=q.dy+3*Math.abs(q.cx-c[0]);
+        if(!pick||q.score<pick.score)pick=q });
+      else{ /* top or bottom row: wrap to the far row, lined up */
+        var far=dir>0?Math.min.apply(null,pool.map(function(q){return q.cy}))
+                     :Math.max.apply(null,pool.map(function(q){return q.cy}));
+        pool.forEach(function(q){
+          q.score=Math.abs(q.cy-far)+3*Math.abs(q.cx-c[0]);
+          if(!pick||q.score<pick.score)pick=q }) }
+      if(!pick)return;
+      next=pick.x;
+    }
+    e.preventDefault();
+    zoomTo(next);
+    try{next.focus({preventScroll:true})}catch(err){} });
 
   function startCut(e){if(locked)return; e.preventDefault();
     var p=designPoint(e); cutting={id:e.pointerId,a:p,b:p};
@@ -1198,12 +1302,14 @@
   },220)});
 
   /* wait for prints + handwriting so card heights are the real ones */
-  var imgs=cards.reduce(function(a,c){
-    return a.concat([].slice.call(c.querySelectorAll('img')))},[]);
-  var ready=Promise.all(imgs.map(function(i){return i.complete?1:
-    new Promise(function(r){i.addEventListener('load',r);i.addEventListener('error',r)})}));
-  if(document.fonts&&document.fonts.ready)ready=Promise.all([ready,document.fonts.ready]);
-  Promise.race([ready,new Promise(function(r){setTimeout(r,3000)})]).then(layout);
+  /* UI polish: prints carry their real width/height, so card heights
+     are real before a photo lands. Handwriting only. A deep link
+     lands on its card with the whole table underneath for Back. */
+  var ready=(document.fonts&&document.fonts.ready)||Promise.resolve();
+  Promise.race([ready,new Promise(function(r){setTimeout(r,1500)})]).then(function(){
+    layout();
+    var id=location.hash.slice(1), t=id&&byId(id);
+    if(t&&cards.indexOf(t)>=0)zoomTo(t,false)});
   /* a small handle for tests */
   window.__ctTable={zoomTo:function(id){zoomTo(byId(id))},overview:overview,
     full:function(id){enterFull(byId(id))},closeFull:exitFull,
