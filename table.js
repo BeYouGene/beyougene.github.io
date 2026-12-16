@@ -648,17 +648,30 @@
       if (!items[i] || items[i].id === 'header') return;
       if (mode === 'overview' || current !== i) zoom(i);
     });
-    /* Left/right arrows do what the on-screen arrows already do.
-       Up/down (B: "shouldn't up and down arrow work too?") go to
-       the nearest container that way on the real board -- centres
-       from the layout itself, sideways distance counted triple so
-       the one lined up above or below wins, and the top and bottom
-       wrap to the far row like left/right wrap. A few px of centre
-       difference is not "above": same-row containers never count.
-       Never in a field, chalk or full screen; a History/Awards
-       list with the focus inside it scrolls first and only hands
-       the key over at its end, and on a phone the page scrolls
-       first, so the column is never fought. */
+    /* CLOSEST NEIGHBOUR, ALL FOUR ARROWS (B, 2026-12-16: "when
+       using the arrow keys can we get them to move to the closet
+       neighbor up down left right, rn it's skipping all over the
+       place"). Left/right used to walk the list in order and
+       up/down counted sideways distance triple and wrapped to
+       the far row -- that was the skipping. Now every arrow reads
+       the real board positions (whichever ring is on screen):
+       a neighbour that way must actually lie that way, its near
+       edge past this container's far edge and its centre no more
+       than twice as far sideways as it is ahead, so a container
+       that is really below never answers Right and a far corner
+       never answers Down. Among those, the closest edges win,
+       sideways edge gap counted double and centre offset a
+       quarter, so alignment helps without a distant lined-up
+       container beating the close one. No wrap: at an edge the
+       camera stays put. The header oval is in the set now --
+       leaving the centre out was itself a skip, Work down
+       jumping clean over it. Only if nothing lies cleanly that
+       way does an overlapping container count. Never in a field,
+       chalk or full screen; a History/Awards list with the focus
+       inside it scrolls first and only hands the key over at its
+       end, and on a phone the page scrolls first, so the column
+       is never fought (and its left/right, having no neighbour,
+       simply stay). */
     document.addEventListener('keydown', function (ev) {
       if (mode !== 'zoomed' || inv || drawMode || document.fullscreenElement) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(ev.key) < 0) return;
@@ -666,12 +679,11 @@
       var a = document.activeElement;
       if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' ||
                 a.tagName === 'SELECT' || a.isContentEditable)) return;
-      var next;
-      if (ev.key === 'ArrowLeft') next = 1 + ((current - 2 + items.length - 1) % (items.length - 1));
-      else if (ev.key === 'ArrowRight') next = 1 + (current % (items.length - 1));
-      else {
-        var dir = ev.key === 'ArrowDown' ? 1 : -1, cur = items[current];
-        if (!cur || !cur.pos) return;
+      var cur = items[current];
+      if (!cur || !cur.pos) return;
+      var horiz = ev.key === 'ArrowLeft' || ev.key === 'ArrowRight';
+      var dir = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1;
+      if (!horiz) {
         var sc = a && a.closest ? a.closest('.sh-scroll') : null;
         if (sc && cur.item.contains(sc) &&
             ((dir > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) ||
@@ -680,33 +692,35 @@
           var maxY = document.documentElement.scrollHeight - innerHeight;
           if ((dir > 0 && scrollY < maxY - 1) || (dir < 0 && scrollY > 0)) return;
         }
-        function ctr(x) { return [x.pos.x + x.pos.w / 2, x.pos.y + x.pos.h / 2]; }
-        var c = ctr(cur), least = Math.max(16, cur.pos.h * .12), pool = [];
-        items.slice(1).forEach(function (x) {
-          if (x === cur || !x.pos) return;
-          var q = ctr(x);
-          pool.push({ i: items.indexOf(x), cx: q[0], cy: q[1], dy: (q[1] - c[1]) * dir });
-        });
-        var ahead = pool.filter(function (q) { return q.dy > least; }), pick = null;
-        if (ahead.length) {
-          ahead.forEach(function (q) {
-            q.score = q.dy + 3 * Math.abs(q.cx - c[0]);
-            if (!pick || q.score < pick.score) pick = q;
-          });
-        } else { /* top or bottom row: wrap to the far row, lined up */
-          var far = dir > 0 ? Math.min.apply(null, pool.map(function (q) { return q.cy; }))
-                            : Math.max.apply(null, pool.map(function (q) { return q.cy; }));
-          pool.forEach(function (q) {
-            q.score = Math.abs(q.cy - far) + 3 * Math.abs(q.cx - c[0]);
-            if (!pick || q.score < pick.score) pick = q;
-          });
-        }
-        if (!pick) return;
-        next = pick.i;
       }
+      var c = cur.pos, cx = c.x + c.w / 2, cy = c.y + c.h / 2, pool = [], piled = [];
+      items.forEach(function (x, i) {
+        if (x === cur || !x.pos) return;
+        var q = x.pos, ahead, cross, gap, side;
+        if (horiz) {
+          ahead = (q.x + q.w / 2 - cx) * dir; cross = Math.abs(q.y + q.h / 2 - cy);
+          gap = dir > 0 ? q.x - (c.x + c.w) : c.x - (q.x + q.w);
+          side = Math.max(0, c.y - (q.y + q.h), q.y - (c.y + c.h));
+        } else {
+          ahead = (q.y + q.h / 2 - cy) * dir; cross = Math.abs(q.x + q.w / 2 - cx);
+          gap = dir > 0 ? q.y - (c.y + c.h) : c.y - (q.y + q.h);
+          side = Math.max(0, c.x - (q.x + q.w), q.x - (c.x + c.w));
+        }
+        if (ahead <= 0 || cross > 2 * ahead) return;
+        var cand = { i: i, score: Math.max(0, gap) + 2 * side + cross / 4 };
+        if (gap >= -4) pool.push(cand);
+        else if (ahead > (horiz ? c.w : c.h) / 4 &&
+                 q.x < c.x + c.w && c.x < q.x + q.w &&
+                 q.y < c.y + c.h && c.y < q.y + q.h) piled.push(cand);
+      });
+      var pick = null;
+      (pool.length ? pool : piled).forEach(function (q) {
+        if (!pick || q.score < pick.score) pick = q;
+      });
+      if (!pick) return; /* an edge of the board: stay put, no wrap */
       ev.preventDefault();
-      zoom(next);
-      try { items[next].item.focus({ preventScroll: true }); } catch (e) {}
+      zoom(pick.i);
+      try { items[pick.i].item.focus({ preventScroll: true }); } catch (e) {}
     });
     var rt;
     function onViewportChange() {

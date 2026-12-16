@@ -1101,16 +1101,28 @@
     var cd=e.target.closest&&e.target.closest('main > section');
     if(!cd||e.target===cd||cd.id==='ct-head')return;
     if(focused!==cd)zoomTo(cd)});
-  /* Left/right walk the table in order. Up/down (B: "shouldn't up
-     and down arrow work too?") go to the nearest card that way at
-     the positions the cards actually lie in -- a rearranged table
-     included -- sideways distance counted triple so the one lined
-     up above or below wins, top and bottom wrapping to the far
-     row. Same-row cards never count as above. Never in a field,
-     the knife or full screen; a History/Awards list with the focus
-     inside it scrolls first and only hands the key over at its
-     end. The phone column never gets here: it returns far above,
-     so its page scroll is untouched. */
+  /* CLOSEST NEIGHBOUR, ALL FOUR ARROWS (B, 2026-12-16: "when
+     using the arrow keys can we get them to move to the closet
+     neighbor up down left right, rn it's skipping all over the
+     place"). Left/right used to walk the table in order and
+     up/down counted sideways distance triple and wrapped to the
+     far row -- that was the skipping. Now every arrow reads the
+     positions the cards actually lie in, a rearranged table
+     included: a neighbour that way must actually lie that way,
+     its near edge past this card's far edge and its centre no
+     more than twice as far sideways as it is ahead, so a card
+     that is really below never answers Right and a far corner
+     never answers Down. Among those, the closest edges win,
+     sideways edge gap counted double and centre offset a
+     quarter, so alignment helps without a distant lined-up card
+     beating the close one. No wrap: at an edge the camera stays
+     put. Header and prints stay in the set, as before. Only if
+     nothing lies cleanly that way does an overlapping card
+     count, for a table dragged into a pile. Never in a field,
+     the knife or full screen; a History/Awards list with the
+     focus inside it scrolls first and only hands the key over
+     at its end. The phone column never gets here: it returns
+     far above, so its page scroll is untouched. */
   addEventListener('keydown',function(e){
     if(!focused||full||knife||document.fullscreenElement)return;
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)<0)return;
@@ -1118,37 +1130,39 @@
     var a=document.activeElement;
     if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable))return;
     var live=cards.filter(function(x){return x.style.display!=='none'});
-    var i=live.indexOf(focused); if(i<0)return;
-    var next;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight')
-      next=live[(i+(e.key==='ArrowRight'?1:live.length-1))%live.length];
-    else{
-      var dir=e.key==='ArrowDown'?1:-1;
+    if(live.indexOf(focused)<0)return;
+    var horiz=e.key==='ArrowLeft'||e.key==='ArrowRight';
+    var dir=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1;
+    if(!horiz){
       var sc=a&&a.closest?a.closest('.sh-scroll'):null;
       if(sc&&focused.contains(sc)&&
          ((dir>0&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-1)||
-          (dir<0&&sc.scrollTop>0)))return; /* the list is being read */
-      function ctr(x){return [(parseFloat(x.style.left)||0)+x.offsetWidth/2,
-                              (parseFloat(x.style.top)||0)+x.offsetHeight/2]}
-      var c=ctr(focused),least=Math.max(24,focused.offsetHeight*.12),pool=[];
-      live.forEach(function(x){ if(x===focused)return;
-        var q=ctr(x); pool.push({x:x,cx:q[0],cy:q[1],dy:(q[1]-c[1])*dir}) });
-      var ahead=pool.filter(function(q){return q.dy>least}),pick=null;
-      if(ahead.length) ahead.forEach(function(q){
-        q.score=q.dy+3*Math.abs(q.cx-c[0]);
-        if(!pick||q.score<pick.score)pick=q });
-      else{ /* top or bottom row: wrap to the far row, lined up */
-        var far=dir>0?Math.min.apply(null,pool.map(function(q){return q.cy}))
-                     :Math.max.apply(null,pool.map(function(q){return q.cy}));
-        pool.forEach(function(q){
-          q.score=Math.abs(q.cy-far)+3*Math.abs(q.cx-c[0]);
-          if(!pick||q.score<pick.score)pick=q }) }
-      if(!pick)return;
-      next=pick.x;
-    }
+          (dir<0&&sc.scrollTop>0)))return; /* the list is being read */ }
+    function rect(x){return {x:parseFloat(x.style.left)||0,y:parseFloat(x.style.top)||0,
+                              w:x.offsetWidth,h:x.offsetHeight}}
+    var c=rect(focused),cx=c.x+c.w/2,cy=c.y+c.h/2,pool=[],piled=[];
+    live.forEach(function(x){ if(x===focused)return;
+      var q=rect(x),ahead,cross,gap,side;
+      if(horiz){
+        ahead=(q.x+q.w/2-cx)*dir; cross=Math.abs(q.y+q.h/2-cy);
+        gap=dir>0?q.x-(c.x+c.w):c.x-(q.x+q.w);
+        side=Math.max(0,c.y-(q.y+q.h),q.y-(c.y+c.h)); }
+      else{
+        ahead=(q.y+q.h/2-cy)*dir; cross=Math.abs(q.x+q.w/2-cx);
+        gap=dir>0?q.y-(c.y+c.h):c.y-(q.y+q.h);
+        side=Math.max(0,c.x-(q.x+q.w),q.x-(c.x+c.w)); }
+      if(ahead<=0||cross>2*ahead)return;
+      var cand={x:x,score:Math.max(0,gap)+2*side+cross/4};
+      if(gap>=-4)pool.push(cand);
+      else if(ahead>(horiz?c.w:c.h)/4&&
+              q.x<c.x+c.w&&c.x<q.x+q.w&&q.y<c.y+c.h&&c.y<q.y+q.h)piled.push(cand) });
+    var pick=null;
+    (pool.length?pool:piled).forEach(function(q){
+      if(!pick||q.score<pick.score)pick=q });
+    if(!pick)return; /* an edge of the table: stay put, no wrap */
     e.preventDefault();
-    zoomTo(next);
-    try{next.focus({preventScroll:true})}catch(err){} });
+    zoomTo(pick.x);
+    try{pick.x.focus({preventScroll:true})}catch(err){} });
 
   function startCut(e){if(locked)return; e.preventDefault();
     var p=designPoint(e); cutting={id:e.pointerId,a:p,b:p};
