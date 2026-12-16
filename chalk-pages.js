@@ -34,6 +34,14 @@
     });
   }
 
+  /* click to a mouse, tap to a finger (2026-12-16) */
+  if (!matchMedia('(pointer:coarse)').matches) {
+    document.querySelectorAll('p.sub').forEach(function (p) {
+      if (p.firstChild && p.firstChild.nodeType === 3)
+        p.firstChild.textContent = p.firstChild.textContent.replace(/^Tap a year/, 'Click a year');
+    });
+  }
+
   /* Cutting Table subpage: chalk CSS was never loaded (see each
      page head); keep every internal page link in that view and do
      none of the chalk drawing/star replacement below. */

@@ -25,6 +25,21 @@
   var main=document.querySelector('main.wrap');
   if(!main)return;
   var root=document.documentElement;
+  /* Phone Back keeps your place + tab title (2026-12-16): the
+     browser's own scroll restoration fought the handler, so
+     restoration is ours and the place rides in the history entry
+     -- pixels plus the section being read and how far into it,
+     so a rotate still lands on the same writing. */
+  try{history.scrollRestoration='manual'}catch(e){}
+  var baseTitle=document.title;
+  var TITLES={lead:'2027 Season',work:'The Work',schedule:'Schedule',
+    'show-history':'Show History',notes:'Field Notes',about:'About',
+    track:'Track Record','recent-awards':'Latest Honors',awards:'Awards',
+    contact:'Contact',appreciation:'Appreciation',bitcoin:'Bitcoin'};
+  function syncTitle(c){
+    var n=c&&(TITLES[c.id]||(c.querySelector('figcaption')||{}).textContent);
+    document.title=n?n.trim()+' — BeYouGene':baseTitle;
+  }
   /* PHONE LIKE THE CHALKBOARD (B, 2026-12-14: "optimize the site
      for the phone like you did with the Chalkboard site, and when
      the user click the desktop site in the browser will it show
@@ -388,26 +403,40 @@
     /* header tags go where they say, at once -- a smooth scroll
        down a 13,000px column is a journey, and Chrome's anchor
        landing drifted */
-    main.addEventListener('click',function(e){
+    function place(){
+      var p={y:scrollY,id:null,off:0};
+      [].slice.call(main.querySelectorAll(':scope > section')).forEach(function(c){
+        var t=c.getBoundingClientRect().top+scrollY;
+        if(t<=scrollY+120)p={y:scrollY,id:c.id,off:scrollY-t}});
+      return p}
+    function restore(p){
+      var y=p.y||0, t=p.id&&byId(p.id);
+      if(t)y=t.getBoundingClientRect().top+scrollY+p.off;
+      y=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));
+      scrollTo({top:y,behavior:'instant'});
+      requestAnimationFrame(function(){scrollTo({top:y,behavior:'instant'})})}
+    function jump(e){
       var a=e.target.closest('a[href^="#"]'); if(!a)return;
       var t=byId(a.getAttribute('href').slice(1)); if(!t)return;
       e.preventDefault();
-      try{history.pushState({ctPhone:a.getAttribute('href').slice(1)},'',a.getAttribute('href'))}catch(err){}
-      scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'})});
-    bar.addEventListener('click',function(e){
-      var a=e.target.closest('a[href^="#"]'); if(!a)return;
-      var t=byId(a.getAttribute('href').slice(1)); if(!t)return;
-      e.preventDefault();
-      try{history.pushState({ctPhone:a.getAttribute('href').slice(1)},'',a.getAttribute('href'))}catch(err){}
-      scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'})});
+      try{var st=Object.assign({},history.state,{ctPlace:place()});
+        history.replaceState(st,'',location.pathname+location.search+location.hash);
+        history.pushState({ctPhone:a.getAttribute('href').slice(1)},'',a.getAttribute('href'))}catch(err){}
+      syncTitle(t);
+      scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'})}
+    main.addEventListener('click',jump);
+    bar.addEventListener('click',jump);
     /* crossing to/from the desktop table reloads into that layout,
        like the chalkboard; rotating or unfolding within the phone
        category simply reflows */
     /* UI polish: Back walks the tab jumps instead of leaving */
     addEventListener('popstate',function(e){
       var id=e.state&&e.state.ctPhone, t=id&&byId(id);
-      if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'});
+      syncTitle(t||null);
+      if(e.state&&e.state.ctPlace)restore(e.state.ctPlace);
+      else if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-barH(),behavior:'instant'});
       else scrollTo({top:0,behavior:'instant'})});
+    if(location.hash)syncTitle(byId(location.hash.slice(1)));
     var prt; addEventListener('resize',function(){clearTimeout(prt);
       prt=setTimeout(function(){if(!phoneFlow())location.reload()},220)});
     window.__ctTable={zoomTo:function(id){var t=byId(id);
@@ -764,7 +793,7 @@
     var w=stage.clientWidth,h=stage.clientHeight;
     cam.s=Math.min(w/L.W,(h-54)/L.H);
     cam.x=(w-L.W*cam.s)/2; cam.y=(h-54-L.H*cam.s)/2;
-    focused=null; root.classList.remove('ct-zoomed','ct-canfull'); fullBtn.remove();
+    focused=null; syncTitle(null); root.classList.remove('ct-zoomed','ct-canfull'); fullBtn.remove();
     hint.textContent=knife?'draw a line across a card':restHint();
     applyCam(anim!==false);
     if(anim===true)returnFocus();
@@ -869,7 +898,7 @@
       cam.s=Math.min(1,(w-16)/(cw+170),(h-76)/(ch+64));
       cam.x=w/2-cx*cam.s; cam.y=(h-56)/2-cy*cam.s;
     }
-    focused=c; lastCard=c; root.classList.add('ct-zoomed');
+    focused=c; lastCard=c; syncTitle(c); root.classList.add('ct-zoomed');
     if(c.id)histZoom(c.id);
     root.classList.toggle('ct-canfull',canFull(c));
     mountFullBtn(c);

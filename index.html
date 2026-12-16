@@ -40,7 +40,7 @@ if(!__ctStraight && !(!window.__ctDesk&&innerWidth>640&&innerWidth<=980&&!matchM
 <script>(function(){var v=(/\/mat-cutter\/(?:index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has('straight'))?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-cutting-table.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-cutting-table.png"></noscript>
 <script>(function(){var c=document.documentElement.classList.contains('ct-cards');
-document.write('<link rel="preload" as="script" fetchpriority="high" href="'+(c?'cards.js?v=20261216b':'table.js?v=20261216b')+'">')})();</script>
+document.write('<link rel="preload" as="script" fetchpriority="high" href="'+(c?'cards.js?v=20261216c':'table.js?v=20261216c')+'">')})();</script>
 <link rel="preload" href="assets/B-Eugene-Hand.woff2?v=20261214m" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/coming-soon.woff2" as="font" type="font/woff2" crossorigin>
 <!-- UI polish: each view downloads only its own sheet (the gate above
@@ -48,7 +48,7 @@ document.write('<link rel="preload" as="script" fetchpriority="high" href="'+(c?
 <script>(function(){var c=document.documentElement.classList.contains('ct-cards');
 document.write('<link rel="stylesheet" href="style.css?v=20261214m">'
 +'<link rel="stylesheet" href="'+(c?'cards':'table')+'.css?v=20261214m">'
-+'<link rel="stylesheet" href="ui-polish.css?v=20261216a">')})();</script>
++'<link rel="stylesheet" href="ui-polish.css?v=20261216c">')})();</script>
 <noscript><link rel="stylesheet" href="style.css?v=20261214m"><link rel="stylesheet" href="table.css?v=20261214m"><link rel="stylesheet" href="cards.css?v=20261214m"></noscript>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script>
 </head>
@@ -266,6 +266,12 @@ document.write('<link rel="stylesheet" href="style.css?v=20261214m">'
 
 
 <script>
+/* click to a mouse, tap to a finger (2026-12-16) */
+if(!matchMedia("(pointer:coarse)").matches){
+  document.querySelectorAll("p.sub").forEach(function(p){
+    if(p.firstChild&&p.firstChild.nodeType===3)
+      p.firstChild.textContent=p.firstChild.textContent.replace(/^Tap a year/,"Click a year");});
+}
 (function(){
   var form=document.getElementById("bygContactForm");
   if(!form)return;
@@ -298,14 +304,17 @@ document.write('<link rel="stylesheet" href="style.css?v=20261214m">'
       try{f.focus({preventScroll:true})}catch(e){f.focus()}
       return;}
     btn.disabled=true;btn.textContent="Sending…";
-    fetch("https://pay.juriedin.com/api/contact-beyougene",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:name,email:email,message:message,company:company})})
+    /* a hung connection must not leave "Sending…" forever (2026-12-16) */
+    var ctl=("AbortController" in window)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort()},10000):null;
+    fetch("https://pay.juriedin.com/api/contact-beyougene",{method:"POST",headers:{"content-type":"application/json"},signal:ctl?ctl.signal:undefined,body:JSON.stringify({name:name,email:email,message:message,company:company})})
       .then(function(r){return r.json();})
       .then(function(d){
         if(d&&d.ok){form.reset();try{sessionStorage.removeItem(DRAFT)}catch(e){}show("Thank you — your message is on its way. I read everything myself and will reply to your email.",true);}
         else{show((d&&d.error)||"Sending failed - please try again in a little while.",false);}
       })
       .catch(function(){show("Sending failed - please try again in a little while.",false);})
-      .finally(function(){btn.disabled=false;btn.textContent="Send";});
+      .finally(function(){if(timer)clearTimeout(timer);btn.disabled=false;btn.textContent="Send";});
   });
 })();
 </script>
@@ -317,6 +326,7 @@ var USER="beyougene",LNADDR="beyougene@rizful.com",OC="bc1qs6n4grwrte255ff7099l8
 var rate=0,unit="usd",selUsd=0,other=false,cbUrl=null,genTok=0,deb=null;var limits={min:1000,max:100000000};
 var ocAddr=null,ocPromise=null,ocFresh=false;
 function $(i){return document.getElementById(i)}
+function copyTxt(b,t){/* "Copied" only when it really copied (2026-12-16) */if(!navigator.clipboard||!navigator.clipboard.writeText)return;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied ✓";setTimeout(function(){b.textContent="Copy"},1200)}).catch(function(){})}
 function satsOf(usd){return rate?Math.round(usd/rate*1e8):0}
 function usdStr(u){return "$"+(Math.round(u*100)/100).toLocaleString()}
 function drawQr(el,txt){try{var q=qrcode(0,"M");q.addData(txt);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch(e){el.textContent="QR unavailable"}}
@@ -324,16 +334,16 @@ function effUsd(){if(other){var v=parseFloat($("dncCustom-"+ID).value);if(isNaN(
 function renderAmts(){document.querySelectorAll("#dnc-"+ID+" .dnc-ab[data-usd]").forEach(function(b){var v=+b.getAttribute("data-usd");var s=satsOf(v);b.innerHTML=unit==="usd"?"$"+v+"<br><span>≈ "+(rate?s.toLocaleString():"…")+" sats</span>":(rate?s.toLocaleString():"…")+"<br><span>≈ $"+v+"</span>";b.classList.toggle("on",!other&&selUsd===v)});$("dncOther-"+ID).classList.toggle("on",other);document.querySelectorAll("#dnc-"+ID+" .dnc-ub").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-u")===unit)})}
 function ensureAddr(){if(ocAddr)return Promise.resolve(ocAddr);if(!ocPromise){ocPromise=fetch("https://pay.juriedin.com/api/donate-address?site="+USER).then(function(r){return r.json()}).then(function(j){if(j&&j.address){ocAddr=j.address;ocFresh=true;return ocAddr}throw 0}).catch(function(){ocAddr=OC;ocFresh=false;return ocAddr})}return ocPromise}
 function generate(){var usd=effUsd();var gen=$("dncGen-"+ID);if(!usd||!rate){gen.style.display="none";$("dncStatic-"+ID).style.display="";return}$("dncStatic-"+ID).style.display="none";gen.style.display="";var sats=satsOf(usd);var rawSats=sats;sats=Math.min(Math.max(sats,Math.ceil(limits.min/1000)),Math.floor(limits.max/1000));$("dncGTitle-"+ID).textContent=unit==="usd"?"Your "+usdStr(usd)+" ("+sats.toLocaleString()+" sats):":"Your "+sats.toLocaleString()+" sats ("+usdStr(usd)+"):";if(sats!==rawSats)$("dncGTitle-"+ID).textContent+=" (Lightning limit: "+sats.toLocaleString()+" sats)";var tok=++genTok;$("dncOcT-"+ID).textContent="Getting a fresh address…";
-ensureAddr().then(function(a){if(tok!==genTok)return;$("dncOcT-"+ID).textContent=a;drawQr($("dncQrO-"+ID),"bitcoin:"+a+"?amount="+(sats/1e8).toFixed(8));$("dncNote-"+ID).textContent=ocFresh?"A fresh on-chain address, made for this visit — it will not be reused.":"Fresh-address service unreachable — showing the regular donation address instead."});$("dncInvT-"+ID).textContent="Generating…";$("dncNote-"+ID).textContent="";function inv(cb){fetch(cb+(cb.indexOf("?")<0?"?":"&")+"amount="+(sats*1000)).then(function(r){return r.json()}).then(function(j){if(tok!==genTok)return;if(j&&j.pr){$("dncInvT-"+ID).textContent=j.pr;drawQr($("dncQrL-"+ID),j.pr.toUpperCase())}else{$("dncInvT-"+ID).textContent="Could not generate — tap Back and use the any-amount code."}}).catch(function(){if(tok===genTok)$("dncInvT-"+ID).textContent="Could not generate — tap Back and use the any-amount code."})}if(cbUrl){inv(cbUrl)}else{fetch("https://rizful.com/.well-known/lnurlp/"+USER).then(function(r){return r.json()}).then(function(j){cbUrl=j.callback;if(typeof j.minSendable==="number")limits.min=j.minSendable;if(typeof j.maxSendable==="number")limits.max=j.maxSendable;if(tok===genTok)inv(cbUrl)}).catch(function(){if(tok===genTok)$("dncInvT-"+ID).textContent="Could not generate — tap Back and use the any-amount code."})}}
+ensureAddr().then(function(a){if(tok!==genTok)return;$("dncOcT-"+ID).textContent=a;drawQr($("dncQrO-"+ID),"bitcoin:"+a+"?amount="+(sats/1e8).toFixed(8));$("dncNote-"+ID).textContent=ocFresh?"A fresh on-chain address, made for this visit — it will not be reused.":"Fresh-address service unreachable — showing the regular donation address instead."});$("dncInvT-"+ID).textContent="Generating…";$("dncNote-"+ID).textContent="";function inv(cb){fetch(cb+(cb.indexOf("?")<0?"?":"&")+"amount="+(sats*1000)).then(function(r){return r.json()}).then(function(j){if(tok!==genTok)return;if(j&&j.pr){$("dncInvT-"+ID).textContent=j.pr;drawQr($("dncQrL-"+ID),j.pr.toUpperCase())}else{$("dncInvT-"+ID).textContent="Could not generate — "+(matchMedia("(pointer:coarse)").matches?"tap":"click")+" Back and use the any-amount code."}}).catch(function(){if(tok===genTok)$("dncInvT-"+ID).textContent="Could not generate — "+(matchMedia("(pointer:coarse)").matches?"tap":"click")+" Back and use the any-amount code."})}if(cbUrl){inv(cbUrl)}else{fetch("https://rizful.com/.well-known/lnurlp/"+USER).then(function(r){return r.json()}).then(function(j){cbUrl=j.callback;if(typeof j.minSendable==="number")limits.min=j.minSendable;if(typeof j.maxSendable==="number")limits.max=j.maxSendable;if(tok===genTok)inv(cbUrl)}).catch(function(){if(tok===genTok)$("dncInvT-"+ID).textContent="Could not generate — "+(matchMedia("(pointer:coarse)").matches?"tap":"click")+" Back and use the any-amount code."})}}
 function schedule(){clearTimeout(deb);deb=setTimeout(generate,500)}
 document.querySelectorAll("#dnc-"+ID+" .dnc-ab[data-usd]").forEach(function(b){b.addEventListener("click",function(){selUsd=+b.getAttribute("data-usd");other=false;$("dncCustom-"+ID).style.display="none";renderAmts();generate()})});
 $("dncOther-"+ID).addEventListener("click",function(){other=true;$("dncCustom-"+ID).style.display="";$("dncCustom-"+ID).focus();renderAmts();generate()});
 $("dncCustom-"+ID).addEventListener("input",function(){renderAmts();schedule()});
 document.querySelectorAll("#dnc-"+ID+" .dnc-ub").forEach(function(b){b.addEventListener("click",function(){unit=b.getAttribute("data-u");renderAmts();generate()})});
-document.querySelectorAll("#dnc-"+ID+" .dnc-cbtn[data-copy]").forEach(function(b){b.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(b.getAttribute("data-copy")).catch(function(){});b.textContent="Copied ✓";setTimeout(function(){b.textContent="Copy"},1200)})});
+document.querySelectorAll("#dnc-"+ID+" .dnc-cbtn[data-copy]").forEach(function(b){b.addEventListener("click",function(){copyTxt(b,b.getAttribute("data-copy"))})});
 $("dncBack-"+ID).addEventListener("click",function(){selUsd=0;other=false;genTok++;$("dncCustom-"+ID).value="";$("dncCustom-"+ID).style.display="none";$("dncGen-"+ID).style.display="none";$("dncStatic-"+ID).style.display="";renderAmts()});
-$("dncOcC-"+ID).addEventListener("click",function(){var t=$("dncOcT-"+ID).textContent;if(navigator.clipboard&&t.indexOf("bc1")===0)navigator.clipboard.writeText(t).catch(function(){});this.textContent="Copied ✓";var b=this;setTimeout(function(){b.textContent="Copy"},1200)});
-$("dncInvC-"+ID).addEventListener("click",function(){var t=$("dncInvT-"+ID).textContent;if(navigator.clipboard&&t.indexOf("lnbc")===0)navigator.clipboard.writeText(t).catch(function(){});this.textContent="Copied ✓";var b=this;setTimeout(function(){b.textContent="Copy"},1200)});
+$("dncOcC-"+ID).addEventListener("click",function(){var t=$("dncOcT-"+ID).textContent;if(t.indexOf("bc1")===0)copyTxt(this,t)});
+$("dncInvC-"+ID).addEventListener("click",function(){var t=$("dncInvT-"+ID).textContent;if(t.indexOf("lnbc")===0)copyTxt(this,t)});
 renderAmts();
 var inited=false;
 function init(){
@@ -357,8 +367,8 @@ if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(e
 <!-- UI polish: the board never downloads the table, the table never
      downloads the board (its little view link is view-link.js). -->
 <script>(function(){var c=document.documentElement.classList.contains('ct-cards');
-document.write(c?'<script src="view-link.js?v=20261216a"><\/script>':'<script src="table.js?v=20261216b"><\/script>')})();</script>
+document.write(c?'<script src="view-link.js?v=20261216a"><\/script>':'<script src="table.js?v=20261216c"><\/script>')})();</script>
 <script>if(document.documentElement.classList.contains('ct-cards')){document.querySelectorAll('a[href*="shows.html"]').forEach(function(a){a.href='#show-history'});document.querySelectorAll('a[href*="awards.html"]').forEach(function(a){a.href='#awards'})}</script>
-<script>if(document.documentElement.classList.contains('ct-cards'))document.write('<script src="cards.js?v=20261216b"><\/script>');</script>
+<script>if(document.documentElement.classList.contains('ct-cards'))document.write('<script src="cards.js?v=20261216c"><\/script>');</script>
 </body>
 </html>

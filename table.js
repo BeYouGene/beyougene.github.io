@@ -156,13 +156,55 @@
      container back and then goes to the board. A deep link gets
      the board underneath it, so its Back is the board too. */
   var histPushed = false, histApplying = false, kbUsed = false, lastZoom = -1;
+  /* Phone Back keeps your place (B approved the fix, 2026-12-16).
+     The board already remembered overviewScroll, but the browser's
+     own scroll restoration -- recorded after the zoom had scrolled
+     to the top -- smooth-scrolled straight back up there over it.
+     Restoration is ours now, and the place rides in the history
+     entry itself: pixels plus the container you were reading and
+     how far into it, so a rotate while zoomed still lands on the
+     same writing at the new width. Tab title says where you are. */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  var overviewPlace = null, baseTitle = document.title;
+  var TITLES = { lead: '2027 Season', work: 'The Work', schedule: 'Schedule',
+    'show-history': 'Show History', notes: 'Field Notes', about: 'About',
+    track: 'Track Record', 'recent-awards': 'Latest Honors', awards: 'Awards',
+    contact: 'Contact', donate: 'Appreciation', footer: 'Bitcoin' };
+  function syncTitle() {
+    var x = mode === 'zoomed' ? items[current] : null;
+    document.title = x && TITLES[x.id] ? TITLES[x.id] + ' — BeYouGene' : baseTitle;
+  }
+  function capturePlace() {
+    overviewScroll = scrollY;
+    overviewPlace = { y: scrollY, id: null, off: 0 };
+    items.forEach(function (x) {
+      var t = x.item.getBoundingClientRect().top + scrollY;
+      if (t <= scrollY + 120) overviewPlace = { y: scrollY, id: x.id, off: scrollY - t };
+    });
+  }
+  function restorePlace() {
+    var y = overviewScroll;
+    if (overviewPlace && overviewPlace.id) {
+      var x = items.find(function (q) { return q.id === overviewPlace.id; });
+      if (x) y = x.item.getBoundingClientRect().top + scrollY + overviewPlace.off;
+    }
+    y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+    scrollTo({ top: y, behavior: 'instant' });
+    requestAnimationFrame(function () {
+      if (mode === 'overview') scrollTo({ top: y, behavior: 'instant' });
+    });
+  }
   addEventListener('keydown', function () { kbUsed = true; }, true);
   addEventListener('pointerdown', function () { kbUsed = false; }, true);
   function histZoom(id) {
     if (histApplying) return;
     try {
       if (histPushed || (history.state && history.state.ct)) { histPushed = true; history.replaceState({ ct: id }, '', '#' + id); }
-      else { history.pushState({ ct: id }, '', '#' + id); histPushed = true; }
+      else {
+        /* the board entry underneath carries the place Back returns to */
+        history.replaceState({ ctPlace: overviewPlace }, '', location.pathname + location.search);
+        history.pushState({ ct: id }, '', '#' + id); histPushed = true;
+      }
     } catch (e) {}
   }
   function histBack() { /* true when the history entry will do it */
@@ -630,9 +672,12 @@
           }
         } else {
           histPushed = false;
+          if (ev.state && ev.state.ctPlace) {
+            overviewPlace = ev.state.ctPlace; overviewScroll = overviewPlace.y || 0;
+          }
           if (inv) closeInvestigate(function () { if (mode === 'zoomed') overview(); });
           else if (mode === 'zoomed') overview();
-          else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+          else { try { history.replaceState({ ctPlace: overviewPlace }, '', location.pathname + location.search); } catch (e) {} }
         }
       } finally { histApplying = false; }
     });
@@ -693,34 +738,11 @@
           if ((dir > 0 && scrollY < maxY - 1) || (dir < 0 && scrollY > 0)) return;
         }
       }
-      var c = cur.pos, cx = c.x + c.w / 2, cy = c.y + c.h / 2, pool = [], piled = [];
-      items.forEach(function (x, i) {
-        if (x === cur || !x.pos) return;
-        var q = x.pos, ahead, cross, gap, side;
-        if (horiz) {
-          ahead = (q.x + q.w / 2 - cx) * dir; cross = Math.abs(q.y + q.h / 2 - cy);
-          gap = dir > 0 ? q.x - (c.x + c.w) : c.x - (q.x + q.w);
-          side = Math.max(0, c.y - (q.y + q.h), q.y - (c.y + c.h));
-        } else {
-          ahead = (q.y + q.h / 2 - cy) * dir; cross = Math.abs(q.x + q.w / 2 - cx);
-          gap = dir > 0 ? q.y - (c.y + c.h) : c.y - (q.y + q.h);
-          side = Math.max(0, c.x - (q.x + q.w), q.x - (c.x + c.w));
-        }
-        if (ahead <= 0 || cross > 2 * ahead) return;
-        var cand = { i: i, score: Math.max(0, gap) + 2 * side + cross / 4 };
-        if (gap >= -4) pool.push(cand);
-        else if (ahead > (horiz ? c.w : c.h) / 4 &&
-                 q.x < c.x + c.w && c.x < q.x + q.w &&
-                 q.y < c.y + c.h && c.y < q.y + q.h) piled.push(cand);
-      });
-      var pick = null;
-      (pool.length ? pool : piled).forEach(function (q) {
-        if (!pick || q.score < pick.score) pick = q;
-      });
-      if (!pick) return; /* an edge of the board: stay put, no wrap */
+      var pick = neighbor(horiz, dir);
+      if (pick < 0) return; /* an edge of the board: stay put, no wrap */
       ev.preventDefault();
-      zoom(pick.i);
-      try { items[pick.i].item.focus({ preventScroll: true }); } catch (e) {}
+      zoom(pick);
+      try { items[pick].item.focus({ preventScroll: true }); } catch (e) {}
     });
     var rt;
     function onViewportChange() {
@@ -2294,7 +2316,7 @@
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
     stopDraw();
     if (!isCamera()) {
-      overviewScroll = scrollY;
+      if (!instant || !overviewPlace) capturePlace(); /* a resize re-zoom keeps the place */
       overviewBarH = bar.offsetHeight;
       var sr = stage.getBoundingClientRect();
       var hr = items[0].item.getBoundingClientRect();
@@ -2345,14 +2367,14 @@
   function cameraBack() {
     stopDraw();
     clearTimeout(camTimer); cancelAnimationFrame(sceneRaf);
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { history.replaceState({ ctPlace: overviewPlace }, '', location.pathname + location.search); } catch (e) {}
     function done() {
       restoreHeader();
       document.body.classList.remove('ct-camera');
       mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };
       items.forEach(function (y) { y.item.classList.remove('ct-on'); });
       view.style.height = ''; stage.style.transform = ''; stage.style.transition = '';
-      bar.style.height = ''; drawBar(); scrollTo({ top: overviewScroll, behavior: 'instant' });
+      bar.style.height = ''; drawBar(); restorePlace();
       drawString(); sizeMarks();
     }
     var to = { x: overviewCam.x, y: overviewCam.y, s: 1 };
@@ -2524,7 +2546,7 @@
       cameraZoom(i, instant); return;
     }
     cancelAnimationFrame(sceneRaf);
-    if (mode === 'overview') overviewScroll = scrollY;
+    if (mode === 'overview' && (!instant || !overviewPlace)) capturePlace();
     var from = mode === 'overview' ? x.item.getBoundingClientRect() : null;
     var headFrom = x.id !== 'header' ? items[0].item.getBoundingClientRect() : null;
     if (x.id === 'header') restoreHeader();
@@ -2585,9 +2607,9 @@
     var x = items[current];
     var from = x ? x.item.getBoundingClientRect() : null;
     layout();
-    scrollTo({ top: overviewScroll, behavior: 'instant' });
+    restorePlace();
     if (x && from) flip(x, from);
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { history.replaceState({ ctPlace: overviewPlace }, '', location.pathname + location.search); } catch (e) {}
     returnFocus();
   }
 
@@ -3435,7 +3457,41 @@
 
 
 
+  /* The one closest-neighbour rule (see the arrow-key note above),
+     shared by the keys and the on-screen buttons -- the buttons
+     walked the list in order until 2026-12-16, the same skipping
+     B called out, one control over. -1 at an edge: no wrap. */
+  function neighbor(horiz, dir) {
+    var cur = items[current];
+    if (!cur || !cur.pos) return -1;
+    var c = cur.pos, cx = c.x + c.w / 2, cy = c.y + c.h / 2, pool = [], piled = [];
+    items.forEach(function (x, i) {
+      if (x === cur || !x.pos) return;
+      var q = x.pos, ahead, cross, gap, side;
+      if (horiz) {
+        ahead = (q.x + q.w / 2 - cx) * dir; cross = Math.abs(q.y + q.h / 2 - cy);
+        gap = dir > 0 ? q.x - (c.x + c.w) : c.x - (q.x + q.w);
+        side = Math.max(0, c.y - (q.y + q.h), q.y - (c.y + c.h));
+      } else {
+        ahead = (q.y + q.h / 2 - cy) * dir; cross = Math.abs(q.x + q.w / 2 - cx);
+        gap = dir > 0 ? q.y - (c.y + c.h) : c.y - (q.y + q.h);
+        side = Math.max(0, c.x - (q.x + q.w), q.x - (c.x + c.w));
+      }
+      if (ahead <= 0 || cross > 2 * ahead) return;
+      var cand = { i: i, score: Math.max(0, gap) + 2 * side + cross / 4 };
+      if (gap >= -4) pool.push(cand);
+      else if (ahead > (horiz ? c.w : c.h) / 4 &&
+               q.x < c.x + c.w && c.x < q.x + q.w &&
+               q.y < c.y + c.h && c.y < q.y + q.h) piled.push(cand);
+    });
+    var pick = null;
+    (pool.length ? pool : piled).forEach(function (q) {
+      if (!pick || q.score < pick.score) pick = q;
+    });
+    return pick ? pick.i : -1;
+  }
   function drawBar() {
+    syncTitle();
     bar.innerHTML = '';
     /* phone tags say it shorter so the solid bar stays one row of
        full-size targets; PC wording is B's, unchanged */
@@ -3455,14 +3511,21 @@
       var back = el('button', 'ctBack', phone ? '← Board' : '← Back to board');
       if (phone) back.setAttribute('aria-label', 'Back to board');
       back.addEventListener('click', overview);
-      var prev = el('button', 'ctStep', '←');
-      prev.setAttribute('aria-label', 'Previous section');
-      prev.title = 'Previous section';
-      prev.addEventListener('click', function () { zoom(1 + ((current - 2 + items.length - 1) % (items.length - 1))); });
-      var next = el('button', 'ctStep', '→');
-      next.setAttribute('aria-label', 'Next section');
-      next.title = 'Next section';
-      next.addEventListener('click', function () { zoom(1 + (current % (items.length - 1))); });
+      /* closest neighbour, same as the arrow keys; grey at an edge,
+         never a wrap or a list. A phone column has no left or
+         right, so there the buttons step to the container above
+         and below -- still the closest, in the column as read. */
+      function stepBtn(glyph, name, dir) {
+        var b = el('button', 'ctStep', glyph); b.type = 'button';
+        var to = neighbor(!phone, dir);
+        b.setAttribute('aria-label', name + (to >= 0 ? ': ' + items[to].label : ''));
+        b.title = to >= 0 ? items[to].label : name;
+        b.disabled = to < 0;
+        if (to >= 0) b.addEventListener('click', function () { zoom(to); });
+        return b;
+      }
+      var prev = stepBtn('←', 'Previous section', -1);
+      var next = stepBtn('→', 'Next section', 1);
       var chalkBtn = el('button', 'ctDraw', phone ? 'Chalk' : 'Draw with chalk');
       chalkBtn.type = 'button';
       chalkBtn.addEventListener('click', function () { setDrawMode(true); });

@@ -20,3 +20,5 @@ nav.main a::after,#ctBar button::after,#ctBar a.ctBtn::after,
 .ct-phone-bar a::after,.ct-tabletag button::after{
   content:"";position:absolute;inset:-9px -4px}
 .ct-phone-bar a::after{inset:-6px -2px}
+/* step buttons grey at a board edge -- no wrap (2026-12-16) */
+#ctBar button:disabled{opacity:.32;cursor:default}
