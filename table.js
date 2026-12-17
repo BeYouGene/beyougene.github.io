@@ -1421,6 +1421,19 @@
          takes the closest clean spot its line offers. */
       if (id==='work')
         s += Math.abs(cy-(cards.work.b+4+m.h/2))*65000;
+      /* B 2026-12-16, white chalk X on Field Notes' red line,
+         left and up from where the label had drifted toward
+         Artist of Interest: "move field notes over to the x".
+         Measured from his crop, the X sits on the line about
+         29% of the way from the card to the header, so that
+         point on its own line is the preferred spot now, at
+         any board size. Only a preference, far below the photo
+         and blocked classes below: where the Latest Honors
+         oval or the 2027 label fills the slate round the X,
+         the label takes the closest clean spot to it. */
+      if (id==='notes' && L)
+        s += Math.hypot(cx-(L.a[0]+(L.b[0]-L.a[0])*.29),
+                        cy-(L.a[1]+(L.b[1]-L.a[1])*.29))*800;
       var g=grow(a,2);
       /* Over a print is a different class of wrong: no line
          bonus, however large, may buy it back. The same goes,
