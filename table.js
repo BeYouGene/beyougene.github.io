@@ -1375,8 +1375,26 @@
       var dx=hx-cx, dy=hy-cy, len=Math.hypot(dx,dy)||1; dx/=len; dy/=len;
       var t=Math.min(dx?(p.w/2+8)/Math.abs(dx):1e9, dy?(p.h/2+8)/Math.abs(dy):1e9)+20;
       var n=NUDGE[x.id]||[0,0], nk=Math.min(1,SW/1570);
-      meta[x.id]={w:bw,h:bh,ax:cx+dx*t+n[0]*nk,ay:cy+dy*t+n[1]*nk};
+      var cs=lab.querySelector('.ct-map-case');
+      meta[x.id]={w:bw,h:bh,ax:cx+dx*t+n[0]*nk,ay:cy+dy*t+n[1]*nk,
+        caseDy:(cs&&cs.offsetHeight) ? cs.offsetTop+cs.offsetHeight/2-h/2 : -h/2+12};
     });
+    /* B 2026-12-16 again, second crop: "on the white X". The
+       preference above moved Field Notes left but the obstacle
+       classes still refused his spot at his size, because the
+       label's smudge rectangle grazes the Latest Honors oval's
+       inset-rectangle approximation. His X is a pin now on the
+       wide ring he was looking at: measured from the crop, MEANS
+       centred about 27.5% along its red line from the card
+       (a few pixels under the chalk line, as drawn), FIELD NOTES
+       right underneath. It is placed first and the other labels
+       settle round it. Other rings keep the preference. */
+    function notesPin(){
+      var L=lines.notes;
+      if (!L || !meta.notes || stage.dataset.ring!=='2360x1180') return null;
+      return [L.a[0]+(L.b[0]-L.a[0])*.275,
+              L.a[1]+(L.b[1]-L.a[1])*.275 + 7 - meta.notes.caseDy];
+    }
     function score(id,cx,cy){
       var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
       if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) return 1e15;
@@ -1431,7 +1449,7 @@
          and blocked classes below: where the Latest Honors
          oval or the 2027 label fills the slate round the X,
          the label takes the closest clean spot to it. */
-      if (id==='notes' && L)
+      if (id==='notes' && L && !notesPin())
         s += Math.hypot(cx-(L.a[0]+(L.b[0]-L.a[0])*.29),
                         cy-(L.a[1]+(L.b[1]-L.a[1])*.29))*800;
       var g=grow(a,2);
@@ -1464,6 +1482,12 @@
     }
     function place(id){
       var m=meta[id], c=cards[id], best=null, bs=1e18;
+      if (id==='notes' && notesPin()) {
+        best=notesPin();
+        placed[id]={x:best[0]-m.w/2,y:best[1]-m.h/2,r:best[0]+m.w/2,b:best[1]+m.h/2};
+        mapLabels[id].style.left=best[0]+'px'; mapLabels[id].style.top=best[1]+'px';
+        return;
+      }
       function tryAt(cx,cy){ var s=score(id,cx,cy); if(s<bs){bs=s;best=[cx,cy];} }
       if (placed[id]) tryAt((placed[id].x+placed[id].r)/2,(placed[id].y+placed[id].b)/2);
       var L=lines[id];
@@ -1493,7 +1517,9 @@
       'notes','recent-awards','contact'].filter(function(id){return meta[id];});
     function totalCost(){ var t=0; order.forEach(function(id){
       t+=score(id,(placed[id].x+placed[id].r)/2,(placed[id].y+placed[id].b)/2); }); return t; }
-    function solve(o){ placed={}; o.forEach(place);
+    function solve(o){ placed={};
+      if (notesPin()) place('notes'); /* B's X first; neighbours move */
+      o.forEach(place);
       for (var pass=0; pass<4; pass++)
         (pass%2 ? o.slice().reverse() : o).forEach(place);
       return totalCost(); }
