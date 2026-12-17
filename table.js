@@ -1379,21 +1379,25 @@
       meta[x.id]={w:bw,h:bh,ax:cx+dx*t+n[0]*nk,ay:cy+dy*t+n[1]*nk,
         caseDy:(cs&&cs.offsetHeight) ? cs.offsetTop+cs.offsetHeight/2-h/2 : -h/2+12};
     });
-    /* B 2026-12-16 again, second crop: "on the white X". The
-       preference above moved Field Notes left but the obstacle
-       classes still refused his spot at his size, because the
-       label's smudge rectangle grazes the Latest Honors oval's
-       inset-rectangle approximation. His X is a pin now on the
-       wide ring he was looking at: measured from the crop, MEANS
-       centred about 27.5% along its red line from the card
-       (a few pixels under the chalk line, as drawn), FIELD NOTES
-       right underneath. It is placed first and the other labels
-       settle round it. Other rings keep the preference. */
+    /* B 2026-12-16, second and third crops: "on the white X",
+       then "move it to the white X". The preference below moved
+       Field Notes left but the obstacle classes still refused
+       his spot at his size, so his X became a pin on the wide
+       ring he was looking at. The third crop is that pinned
+       board (the crops align pixel for pixel; the label had
+       moved 60px left and 35px up, exactly the pin) with a
+       fresh X about 35px right and 18px up from MEANS, above
+       the red line rather than on it. Follow the X, not the
+       line: MEANS centred 32.9% along its line from the card
+       and lifted off it by 4% of the line's length, FIELD
+       NOTES right underneath. It is placed first and the other
+       labels settle round it. Other rings keep the preference. */
     function notesPin(){
       var L=lines.notes;
       if (!L || !meta.notes || stage.dataset.ring!=='2360x1180') return null;
-      return [L.a[0]+(L.b[0]-L.a[0])*.275,
-              L.a[1]+(L.b[1]-L.a[1])*.275 + 7 - meta.notes.caseDy];
+      var vx=L.b[0]-L.a[0], vy=L.b[1]-L.a[1];
+      return [L.a[0]+vx*.329 + vy*.0405,
+              L.a[1]+vy*.329 - vx*.0405 - meta.notes.caseDy];
     }
     function score(id,cx,cy){
       var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
@@ -1484,7 +1488,10 @@
       var m=meta[id], c=cards[id], best=null, bs=1e18;
       if (id==='notes' && notesPin()) {
         best=notesPin();
-        placed[id]={x:best[0]-m.w/2,y:best[1]-m.h/2,r:best[0]+m.w/2,b:best[1]+m.h/2};
+        /* neighbours settle round its ink, not the empty smudge
+           round it -- otherwise a 3px smudge graze exiled the
+           2027 label down by the header loops */
+        placed[id]={x:best[0]-m.w/2+30,y:best[1]-m.h/2+5,r:best[0]+m.w/2-30,b:best[1]+m.h/2-5};
         mapLabels[id].style.left=best[0]+'px'; mapLabels[id].style.top=best[1]+'px';
         return;
       }
