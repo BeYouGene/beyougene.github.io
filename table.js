@@ -1410,6 +1410,17 @@
       } else {
         s = Math.hypot(cx-m.ax,cy-m.ay)*300 + distRect(cx,cy,cards[id])*45;
       }
+      /* B 2026-12-16, white chalk X in the slate under the prints:
+         "move Means right on the white X", "the work should follow
+         right underneath". His X sat the same x as MEANS, about
+         30px up -- the whole label tucked right under The Work
+         instead of down by the header loops. That height is the
+         preferred spot now; it is only a preference, far below
+         the photo and blocked classes below, so where Artist of
+         Interest or a neighbour fills the gap the label still
+         takes the closest clean spot its line offers. */
+      if (id==='work')
+        s += Math.abs(cy-(cards.work.b+4+m.h/2))*65000;
       var g=grow(a,2);
       /* Over a print is a different class of wrong: no line
          bonus, however large, may buy it back. The same goes,
