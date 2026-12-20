@@ -1399,6 +1399,38 @@
       return [L.a[0]+vx*.329 + vy*.0405,
               L.a[1]+vy*.329 - vx*.0405 - meta.notes.caseDy];
     }
+    /* B 2026-12-20, crop of the board: "move the show history
+       label next to the show history container." The solver
+       could not do it: Show History's line is short and
+       shallow, so a spot on the line at the usual t~0.30 puts
+       the label's lower corner inside its card, and the solver
+       bought clearance by walking up the line to t~0.57 --
+       the label ended up floating up-left by the header oval
+       while its string ran on down to the card. The spot B
+       means is centred over the card's top edge, 6px above
+       it, where the string's anchor lands, computed from the
+       card itself so it holds at any ring or window size.
+       It is applied AFTER the solve, below, as a plain
+       override of this one label's style: feeding it through
+       the solver instead (a pin, a preference) changed the
+       deal-keeping enough to shift the Awards label a few px
+       on the 2000x1300 ring, and no other label may move.
+       With the solve untouched, every other label lands
+       exactly where it always has. */
+    function shPin(){
+      var c=cards['show-history'], m=meta['show-history'];
+      if (!c || !m) return null;
+      var cx=(c.x+c.r)/2;
+      /* On the 2000x1300 ring the Awards label rides its line
+         into the slate right of this spot, and a dead-centred
+         Show History reads as one line with it -- "SHOW
+         HISTORY AWARDS", the labels-in-conflict look B killed
+         on 2026-12-13. An 18px step left on that ring only
+         keeps the two inks clearly apart; the label still sits
+         over its card's top edge, next to its container. */
+      if (stage.dataset.ring==='2000x1300') cx-=18;
+      return [cx, c.y-m.h/2-6];
+    }
     function score(id,cx,cy){
       var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
       if (a.x<2||a.y<2||a.r>SW-2||a.b>SH-2) return 1e15;
@@ -1572,6 +1604,11 @@
       if (bestH) { hintEl.style.left=bestH[0]+'px'; hintEl.style.top=bestH[1]+'px'; }
       else hintEl.style.display='none';
     }
+    /* B 2026-12-20: Show History sits next to its container
+       (see shPin) -- applied last, over the solver's result,
+       this label only. */
+    var shp=shPin(), shl=mapLabels['show-history'];
+    if (shp && shl) { shl.style.left=shp[0]+'px'; shl.style.top=shp[1]+'px'; }
   }
   function layout() {
     layoutW = innerWidth; layoutH = innerHeight;
