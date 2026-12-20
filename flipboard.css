@@ -226,11 +226,14 @@ body.fb-phone #fbFlipTag{left:auto!important;top:auto!important;right:14px;botto
 body.fb-phone #fbStandTag{right:auto!important;top:auto!important;left:14px;bottom:60px;
   transform:rotate(2deg)!important}
 
-/* ---- phone stand-lite: silver rails + a low base bar —
-   the reference stand, simplified (no caster dots) --------- */
+/* ---- phone stand-lite: a low base bar only — the reference
+   stand, simplified (no caster dots). The white side rails
+   that framed the slate here are REMOVED (B, 2026-12-20:
+   "remove the white border from the phone version" — the
+   chalkboard carries no white border on phone); only the
+   inset edge shading stays, so the slate runs full width. -- */
 #fbFoot{display:none}
 body.fb-stand.fb-phone #ctTable{
-  border-left:13px solid #e3e5e5!important;border-right:13px solid #e3e5e5!important;
   box-shadow:inset 3px 0 5px rgba(0,0,0,.4),inset -3px 0 5px rgba(0,0,0,.4)}
 body.fb-stand.fb-phone #fbFoot{display:block;position:relative;height:44px;overflow:visible}
 .fb-foot-cross{position:absolute;top:14px;left:5%;right:5%;height:11px;border-radius:4px;
@@ -253,6 +256,11 @@ body.fb-stand.fb-phone #fbFoot{display:block;position:relative;height:44px;overf
   background:#202925 url(assets/chalkboard-slate.jpg);background-size:900px}
 #fbFlip.fb-3d #fbBack{display:block}
 body.fb-flipped #fbBack{pointer-events:auto}
+/* phone: the back carries no white border either (B, 2026-12-20)
+   — border and its inset hairline rings go; flipboard.js
+   (layoutFlip) sizes the phone back to the bare stage box to
+   match. Desktop keeps the framed back exactly as is. */
+body.fb-phone #fbBack{border:none;box-shadow:none}
 .fb-back-slate{position:absolute;inset:0;display:flex;flex-direction:column;
   background:radial-gradient(ellipse at 50% 42%,rgba(220,235,225,.06),transparent 65%)}
 .fb-back-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;

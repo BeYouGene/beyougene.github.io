@@ -521,9 +521,22 @@
     var key = [x, y, w, h].join(',');
     if (key === lastGeom) return;
     lastGeom = key;
-    /* frame and back carry a 16px wood border inside their box
-       (border-box), so both are sized stage + 32 and sit at -16:
-       the front slate and the back slate are then the same size */
+    /* the back's border allowance: on desktop the back carries
+       the board's 16px white frame inside its box (border-box),
+       so it is sized stage + 32 and sits at -16 and its slate
+       matches the front slate. On PHONE the board carries no
+       white border at all (B, 2026-12-20: "remove the white
+       border from the phone version"; flipboard.css drops the
+       border under body.fb-phone), so bd = 0 and the back is
+       the bare stage box. The frame and tray keep the 16px
+       box — they are desktop-only pieces and never show on
+       phone. The pivot origin below is the centre of the
+       stage either way (the ±bd is symmetric), so it is
+       computed once off the 16px box as before. */
+    var bd = S.phone ? 0 : 16;
+    /* frame carries a 16px border inside its box (border-box),
+       so it is sized stage + 32 and sits at -16: the front
+       slate and the back slate are then the same size */
     frame.style.left = (x - 16) + 'px'; frame.style.top = (y - 16) + 'px';
     frame.style.width = (w + 32) + 'px'; frame.style.height = (h + 32) + 'px';
     frame.style.right = 'auto'; frame.style.bottom = 'auto';
@@ -534,8 +547,8 @@
        pre-rotated rotateX(180): when #fbFlip's cumulative
        rotateX passes an odd half-turn the back lands in that
        same box, upright and facing out */
-    back.style.left = (x - 16) + 'px'; back.style.top = (y - 16) + 'px';
-    back.style.width = (w + 32) + 'px'; back.style.height = (h + 32) + 'px';
+    back.style.left = (x - bd) + 'px'; back.style.top = (y - bd) + 'px';
+    back.style.width = (w + 2 * bd) + 'px'; back.style.height = (h + 2 * bd) + 'px';
     back.style.right = 'auto'; back.style.bottom = 'auto';
     /* the tray sits under the panel and belongs to the stand:
        positioned in wrap space, never inside the flipping panel */
@@ -543,10 +556,10 @@
       tray.style.left = (x - 16) + 'px'; tray.style.top = ((y - 16) + (h + 32) + 8) + 'px';
       tray.style.width = (w + 32) + 'px'; tray.style.height = '20px';
     }
-    edges.l.style.left = (x - 25) + 'px'; edges.l.style.top = (y - 16) + 'px'; edges.l.style.height = (h + 32) + 'px';
-    edges.r.style.left = (x + w + 7) + 'px'; edges.r.style.top = (y - 16) + 'px'; edges.r.style.height = (h + 32) + 'px';
-    edges.t.style.top = (y - 25) + 'px'; edges.t.style.left = (x - 16) + 'px'; edges.t.style.width = (w + 32) + 'px';
-    edges.b.style.top = (y + h + 7) + 'px'; edges.b.style.left = (x - 16) + 'px'; edges.b.style.width = (w + 32) + 'px';
+    edges.l.style.left = (x - bd - 9) + 'px'; edges.l.style.top = (y - bd) + 'px'; edges.l.style.height = (h + 2 * bd) + 'px';
+    edges.r.style.left = (x + w + bd - 9) + 'px'; edges.r.style.top = (y - bd) + 'px'; edges.r.style.height = (h + 2 * bd) + 'px';
+    edges.t.style.top = (y - bd - 9) + 'px'; edges.t.style.left = (x - bd) + 'px'; edges.t.style.width = (w + 2 * bd) + 'px';
+    edges.b.style.top = (y + h + bd - 9) + 'px'; edges.b.style.left = (x - bd) + 'px'; edges.b.style.width = (w + 2 * bd) + 'px';
     if (S.flipped) sizeBack(false);
   }
   function positionScene() {
