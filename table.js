@@ -6,15 +6,24 @@
   var q = new URLSearchParams(location.search);
   /* /mat-cutter (B, 2026-12-14) is the Cutting Table's clean address; ?straight stays working. */
   var explicitCutting = q.has('straight') || /\/mat-cutter\/(?:index\.html)?$/.test(location.pathname);
-  /* Crossing phone / 641-980 straight / desktop board reloads into
-     that layout instead of stranding the old one at a new width.
-     Explicit Cutting Table (?straight) stays put.
+  /* Crossing phone / desktop board reloads into that layout
+     instead of stranding the old one at a new width. Explicit
+     Cutting Table (?straight) stays put.
      2026-12-13, B's phone and foldable: width alone called a
      landscape phone and an unfolded fold a narrow PC window and
      dropped both on the Cutting Table. A coarse (touch) pointer
-     up to 980 is the readable phone board, either way round; only
-     a narrow mouse window in 641-980 reads straight. Rotation and
-     unfolding stay in the phone category and simply relayout. */
+     up to 980 is the readable phone board, either way round.
+     Rotation and unfolding stay in the phone category and simply
+     relayout.
+     2026-12-20, B: "Remove the auto-switch — board at every
+     window size." The old 'm' category (a narrow mouse window,
+     641-980) no longer exists: it used to render the Cutting
+     Table instead of the board and reload across the 980 line
+     mid-drag. A narrow PC window now gets the board, scaled to
+     fit, and resizing across 980 just relayouts it. Categories
+     are only 'p' (phone) and 'd' (desktop board) now, so the
+     reload below can only fire on a genuine phone<->desktop
+     crossing — never into the Cutting Table. */
   function coarse(){ return matchMedia('(pointer:coarse)').matches; }
   /* Desktop mode on a phone (B, 2026-12-13): the gate in
      index.html sets __ctDesk/html.ct-desk when a coarse touch
@@ -25,7 +34,7 @@
      window still reads straight. */
   function deskMode(){ return !!window.__ctDesk; }
   function isPhone(){ return !deskMode() && (innerWidth<=640 || (innerWidth<=980 && coarse())); }
-  function widthCat(){ return deskMode()?'d':isPhone()?'p':innerWidth<=980?'m':'d'; }
+  function widthCat(){ return isPhone()?'p':'d'; }
   var widthCat0 = widthCat();
   if (!explicitCutting) addEventListener('resize', function(){
     if (widthCat() !== widthCat0) { widthCat0 = widthCat(); location.reload(); }
@@ -45,7 +54,7 @@
       a.href = (u.pathname === '/' || u.pathname === '/index.html') ? '/mat-cutter/' + u.hash : u.pathname + '?straight' + (rest ? '&' + rest : '') + u.hash;
     });
   }
-  if (explicitCutting || (!deskMode() && !isPhone() && innerWidth <= 980)) { /* no tiny board in a narrow mouse window; touch keeps the board */
+  if (explicitCutting) { /* Cutting Table only when asked for (?straight / /mat-cutter/) — B, 2026-12-20: no width auto-switch; a narrow mouse window gets the board below like any other size */
     keepCuttingTableLinks();
     // plain scrolling site, with one quiet way back to the table
     var a = document.createElement('a');
@@ -1266,7 +1275,7 @@
     if (hintEl) { hintEl.classList.add('gone'); }
   }
   function positionMapLabels(){
-    if ((innerWidth <= 980 && !deskMode()) || mode !== 'overview') return;
+    if (isPhone() || mode !== 'overview') return; /* labels solve at every desktop width now (B, 2026-12-20); the phone column still has none */
     var hd = items[0].pos, hx = hd.x+hd.w/2, hy = hd.y+hd.h/2;
     var SW = stage.clientWidth, SH = stage.clientHeight;
     /* 2026-12-16: the cache key is the GEOMETRY, not just the
@@ -1612,6 +1621,15 @@
   }
   function layout() {
     layoutW = innerWidth; layoutH = innerHeight;
+    /* 2026-12-20: html.ct-narrow-desk marks the desktop board
+       squeezed to <=980 so table.css's <=980 label block (the
+       ct-desk one) shows the map labels for a narrow PC window
+       too. Keyed to the same test positionMapLabels uses, so
+       labels display exactly when they are positioned; layout()
+       runs on every relayout, so dragging across 980 keeps the
+       class — and the labels — in step without any reload. */
+    document.documentElement.classList.toggle('ct-narrow-desk',
+      !isPhone() && !deskMode() && innerWidth <= 980);
     clearHover();
     clearTimeout(camTimer); clearFoldAnimation();
     mode = 'overview'; current = -1; cam = { x: 0, y: 0, s: 1 };

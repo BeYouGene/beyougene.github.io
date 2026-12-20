@@ -1512,7 +1512,14 @@ body.ct-investigating{overflow:hidden!important}
 }
 
 
-/* 2026-12-13: legible map labels, overview only */
+/* 2026-12-13: legible map labels, overview only.
+   2026-12-20 (B: board at every window size): the <=980 label
+   block below now serves a narrow PC window too — its selectors
+   carry html.ct-narrow-desk twins next to the html.ct-desk
+   ones. table.js keeps that class on <html> exactly when the
+   desktop board is squeezed to <=980 (never on phone, never in
+   desktop mode), so the labels display precisely when
+   positionMapLabels positions them. */
 .ct-map-label,.ct-hint{display:none}
 @media (min-width:981px){
   .ct-map-label{display:flex;flex-direction:column;align-items:center;
@@ -1540,31 +1547,34 @@ body.ct-investigating{overflow:hidden!important}
   body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-hint:not(.gone){opacity:.95}
   .ct-hint span{color:#ff8a76;font-size:24px}
 }
+/* <=980 labels: desktop-mode phones (ct-desk) and, since
+   2026-12-20, narrow PC windows (ct-narrow-desk, set by
+   table.js) — same rules for both. */
 @media (max-width:980px){
-  :where(html.ct-desk) .ct-map-label{display:flex;flex-direction:column;align-items:center;
+  :where(html.ct-desk) .ct-map-label,:where(html.ct-narrow-desk) .ct-map-label{display:flex;flex-direction:column;align-items:center;
     position:absolute;z-index:7;transform:translate(-50%,-50%) rotate(var(--lab-rot,0deg));
     text-align:center;white-space:nowrap;cursor:pointer;padding:3px 12px 5px;
     opacity:0;pointer-events:none;transition:opacity .35s ease;
     background:radial-gradient(ellipse at center,rgba(29,38,34,.88) 55%,rgba(29,38,34,0) 78%);
     font-family:'Coming Soon',cursive;text-transform:uppercase}
-  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-map-label{opacity:1;pointer-events:auto}
-  :where(html.ct-desk) .ct-map-case{font-size:13px;line-height:1;color:#ff8a76;letter-spacing:.14em;
+  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-map-label,:where(html.ct-narrow-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-map-label{opacity:1;pointer-events:auto}
+  :where(html.ct-desk) .ct-map-case,:where(html.ct-narrow-desk) .ct-map-case{font-size:13px;line-height:1;color:#ff8a76;letter-spacing:.14em;
     -webkit-text-stroke:.6px currentColor}
-  :where(html.ct-desk) .ct-map-name{font-size:20px;line-height:1.12;color:#f2e8d2;letter-spacing:.03em;
+  :where(html.ct-desk) .ct-map-name,:where(html.ct-narrow-desk) .ct-map-name{font-size:20px;line-height:1.12;color:#f2e8d2;letter-spacing:.03em;
     -webkit-text-stroke:.8px currentColor;text-shadow:0 1px 3px rgba(0,0,0,.8);
     border-bottom:2px solid rgba(224,82,64,.75);padding:0 4px 1px}
-  :where(html.ct-desk) .ct-map-sub{font-size:15px;line-height:1.1;color:#dbc06d;text-transform:none;
+  :where(html.ct-desk) .ct-map-sub,:where(html.ct-narrow-desk) .ct-map-sub{font-size:15px;line-height:1.1;color:#dbc06d;text-transform:none;
     opacity:0;height:17px;margin-top:2px;overflow:hidden;transition:opacity .18s ease;-webkit-text-stroke:.5px currentColor}
-  :where(html.ct-desk) .ct-map-label.hot .ct-map-name{color:#fff8e6;border-bottom-color:#ff8a76}
-  :where(html.ct-desk) .ct-map-label.hot .ct-map-sub{opacity:1}
+  :where(html.ct-desk) .ct-map-label.hot .ct-map-name,:where(html.ct-narrow-desk) .ct-map-label.hot .ct-map-name{color:#fff8e6;border-bottom-color:#ff8a76}
+  :where(html.ct-desk) .ct-map-label.hot .ct-map-sub,:where(html.ct-narrow-desk) .ct-map-label.hot .ct-map-sub{opacity:1}
   /* original tiny case word would shout twice in overview; header keeps his */
-  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-zoomed) .ct-item:not([data-id=header]) .ct-case{visibility:hidden}
-  :where(html.ct-desk) .ct-hint{display:block;position:absolute;z-index:7;transform:translate(-50%,-50%) rotate(-3deg);
+  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-zoomed) .ct-item:not([data-id=header]) .ct-case,:where(html.ct-narrow-desk) body.ct-overview:not(.ct-camera):not(.ct-zoomed) .ct-item:not([data-id=header]) .ct-case{visibility:hidden}
+  :where(html.ct-desk) .ct-hint,:where(html.ct-narrow-desk) .ct-hint{display:block;position:absolute;z-index:7;transform:translate(-50%,-50%) rotate(-3deg);
     font-family:'Coming Soon',cursive;font-size:21px;color:#dbc06d;white-space:nowrap;
     -webkit-text-stroke:.7px currentColor;text-shadow:0 1px 3px rgba(0,0,0,.85);
     pointer-events:none;opacity:0;transition:opacity .4s ease}
-  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-hint:not(.gone){opacity:.95}
-  :where(html.ct-desk) .ct-hint span{color:#ff8a76;font-size:24px}
+  :where(html.ct-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-hint:not(.gone),:where(html.ct-narrow-desk) body.ct-overview:not(.ct-camera):not(.ct-drawing):not(.ct-zoomed) .ct-hint:not(.gone){opacity:.95}
+  :where(html.ct-desk) .ct-hint span,:where(html.ct-narrow-desk) .ct-hint span{color:#ff8a76;font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){
   .ct-map-label,.ct-hint,.ct-map-sub{transition:none}
@@ -1606,11 +1616,18 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
    board shows -- small, which is the point; pinch zoom is the
    browser's (nothing here blocks it outside chalk drawing).
    At 980 the labels drop the hover one-liner (no hover on touch)
-   and chalk a little smaller so eleven names still fit the gaps. */
-:where(html.ct-desk) .ct-map-label .ct-map-sub{display:none}
-:where(html.ct-desk) .ct-map-label.compact .ct-map-name{font-size:13px}
-:where(html.ct-desk) .ct-map-label{padding:1px 6px 2px}
-:where(html.ct-desk) .ct-map-label.stacked .ct-map-name{max-width:88px}
+   and chalk a little smaller so eleven names still fit the gaps.
+   2026-12-20: the four tweaks below carry html.ct-narrow-desk
+   twins — a narrow PC window squeezes the same board into the
+   same gaps, so its labels take the same smaller chalk. */
+:where(html.ct-desk) .ct-map-label .ct-map-sub,
+:where(html.ct-narrow-desk) .ct-map-label .ct-map-sub{display:none}
+:where(html.ct-desk) .ct-map-label.compact .ct-map-name,
+:where(html.ct-narrow-desk) .ct-map-label.compact .ct-map-name{font-size:13px}
+:where(html.ct-desk) .ct-map-label,
+:where(html.ct-narrow-desk) .ct-map-label{padding:1px 6px 2px}
+:where(html.ct-desk) .ct-map-label.stacked .ct-map-name,
+:where(html.ct-narrow-desk) .ct-map-label.stacked .ct-map-name{max-width:88px}
 
 /* ALL HEADER LINKS SHOW 2026-12-13 (B: "I need all the links in
    the header to show" -- zoomed phone tags slid sideways, Contact
