@@ -306,5 +306,25 @@ body.fb-flipped #fbTopStrip{display:flex;position:fixed;top:0;left:0;right:0;
   body.fb-desktop #fbTopStrip .fb-say{display:none}
 }
 body.fb-phone #fbTopStrip{height:auto;flex-wrap:wrap;padding:6px 8px}
+/* NO DRAWING ON PHONE (B, 2026-12-20: "I don't think we should
+   have drawing ability on in the phone version"), front and
+   back, phone only — desktop is untouched by every rule here:
+   - the site's Draw-with-chalk entry points are hidden: the
+     bar's .ctDraw button (overview "Draw chalk", zoomed
+     "Chalk") and the look-closer's .ctInvDraw — so a phone
+     visitor can't enter the front's draw mode at all
+     (flipboard.js also swallows any such click, and its back
+     canvas ignores pointer input, while S.phone);
+   - the back's chalk strip never shows on phone — the flipped
+     back is just the clean blank slate;
+   - the back canvas's touch-action returns to auto on phone,
+     so touches on the blank back scroll/tap like the rest of
+     the phone board instead of being captured as strokes.
+   The flip itself is NOT drawing: the flip tag stays live on
+   phone and flips both ways as before. */
+body.fb-phone #ctBar .ctDraw,
+body.fb-phone .ctInvDraw{display:none!important}
+body.fb-phone.fb-flipped #fbTopStrip{display:none}
+body.fb-phone #fbCanvas{touch-action:auto}
 .fb-canvas-wrap{position:relative;flex:1}
 #fbCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}

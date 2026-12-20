@@ -327,6 +327,12 @@
     offCtx.restore();
   }
   function backDown(e) {
+    /* no drawing on phone (B, 2026-12-20): the back stays a
+       clean blank slate there — no stroke starts, and with no
+       preventDefault the touch scrolls/taps as normal board
+       interaction (flipboard.css also hides the chalk strip
+       and restores the canvas's touch-action on phone) */
+    if (S.phone) return;
     if (!off) sizeBack(true);
     if (!off) return;
     e.preventDefault();
@@ -337,7 +343,7 @@
     paint();
   }
   function backMove(e) {
-    if (!S.drawing || !off) return;
+    if (S.phone || !S.drawing || !off) return;
     var p = toOff(e);
     seg(S.drawing.x, S.drawing.y, p[0], p[1]);
     S.drawing = { x: p[0], y: p[1] };
@@ -809,6 +815,20 @@
       return;
     }
     if (e.target.closest && (e.target.closest('#ctStage') || e.target.closest('#ctBar'))) exitStand();
+  }, true);
+  /* NO DRAWING ON PHONE (B, 2026-12-20): flipboard.css hides
+     the site's Draw-with-chalk entry buttons on phone (.ctDraw
+     in the top bar, .ctInvDraw in the look-closer); this
+     capture-phase guard is the belt-and-braces — a click that
+     still reaches one on a phone is swallowed here, before
+     table.js's own handler can enter draw mode. Desktop never
+     sees this: S.phone is false there. */
+  document.addEventListener('click', function (e) {
+    if (!S.phone) return;
+    if (e.target && e.target.closest && e.target.closest('.ctDraw, .ctInvDraw')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   }, true);
   document.addEventListener('keydown', function (e) {
     if (S.stand && !S.flipped && (e.key === 'Enter' || e.key === ' ' || e.key.indexOf('Arrow') === 0)) {
