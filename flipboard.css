@@ -1,23 +1,19 @@
 /* ============================================================
-   FLIPBOARD (2026-12-20). Styles for: the chalkboard on a
-   stand at full
-   zoom-out, the 3D flip, and the blank drawing back.
-   Everything is keyed off body.fb-stand / body.fb-flipped,
-   which flipboard.js toggles; with those classes off, the
-   site renders exactly as it always has.
+   FLIPBOARD (2026-12-20). Styles for the 3D flip and the
+   blank drawing back. The rolling stand that first carried
+   the board was removed at B's word later the same day
+   ("remove the stand from the chalkboard") — no stand scene,
+   frame, room or load-hold cover remains; the board is the
+   plain full-screen site, and only the flip layers below sit
+   on top of it.
    ============================================================ */
 
 /* ---- flip structure ------------------------------------------
    The panel (#fbFlip) PIVOTS on a horizontal axis through its
    centre (rotateX, origin at the panel's centre — set in px by
-   flipboard.js), like a real double-sided chalkboard on pivot
-   bolts: the top tips toward the visitor and comes down,
-   always the same clockwise direction, cumulative — B's word
-   2026-12-20. (The visible pivot-bolt discs were removed at
-   B's word later that day; the pivot itself is unchanged.)
-   The stand scene (#fbScene), the silver ledge (#fbTray) and
-   the room backdrop all live OUTSIDE #fbFlip, so none of them
-   move during the flip. */
+   flipboard.js), like a real double-sided chalkboard: the top
+   tips toward the visitor and comes down, always the same
+   clockwise direction, cumulative — B's word 2026-12-20. */
 #fbWrap{position:relative;z-index:1}
 #fbWrap.fb-persp{perspective:1750px;perspective-origin:50% 38%}
 #fbFlip{position:relative;transition:transform .9s cubic-bezier(.45,.04,.25,1)}
@@ -51,102 +47,28 @@ body.fb-flipped #ctBar>#fbFlipTag{opacity:1;pointer-events:auto}
 .fb-edge-b{bottom:-9px;left:0;right:0;height:18px;transform:rotateX(90deg);
   background:linear-gradient(#33220f,#1c1106)}
 
-/* ---- the ledge: part of the STAND, never flips -------------
-   Restyled 2026-12-20 to B's reference board: no wooden tray,
-   no chalk sticks — just the slim silver ledge the photo's
-   board carries under its lower frame edge. flipboard.js
-   positions it under the panel; it stays put while the panel
-   turns. (The .fb-stick spans are still in the DOM, hidden.) */
-#fbTray{position:absolute;display:none;pointer-events:none;z-index:64}
-body.fb-stand:not(.fb-phone) #fbTray{display:block}
-#fbTray::after{content:"";position:absolute;left:1.5%;right:1.5%;top:0;height:9px;
-  background:linear-gradient(#e8eaea,#a9adb0 55%,#7d8286);
-  box-shadow:0 6px 9px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.8);border-radius:2px}
-#fbTray .fb-stick{display:none}
-
-/* ---- the white metal frame on the front (stand view only) --
-   B's reference board (2026-12-20): a thin, clean WHITE frame
-   with a silver edge — bright white body, a hairline of
-   silver-grey at the outer edge and another just inside, so
-   the black
-   slate sits in a crisp white border. The frame belongs to the
-   flipping panel; the stand behind it stays still. */
-#fbFrame{position:absolute;inset:-16px;pointer-events:none;z-index:65;display:none;
-  transform:translateZ(11px);backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:16px solid #eef0ef;
-  box-shadow:0 26px 55px rgba(0,0,0,.62),
-    0 0 0 2px rgba(148,153,158,.85),
-    inset 0 0 0 2px rgba(255,255,255,.95),
-    inset 0 0 0 5px rgba(126,131,136,.6),
-    inset 0 0 26px rgba(0,0,0,.18)}
-body.fb-stand:not(.fb-phone) #fbFrame{display:block}
-
-/* ---- the room: neutral dark-grey studio wall + floor -------
-   The reference is a bright studio, but B's site mood wins:
-   a mid-dark grey wall makes the white frame pop the way it
-   does in the photo, without the old brown room. */
-html:has(body.ct.fb-stand.fb-desktop){background:#0e0f11!important}
-body.ct.fb-stand.fb-desktop{
-  background:linear-gradient(180deg,#3b3e42 0,#33363a 52%,
-    #24262a var(--fb-floor,86vh),#16171a var(--fb-floor,86vh),#0a0b0d 100%)!important;
-  background-size:auto!important}
-
-/* ---- the stand: two metal posts and a wide base bar sitting
-   low on the floor like a sled base — flat clean ends, NO
-   casters (B had the caster balls removed 2026-12-20) —
-   silver-grey metal throughout, per the reference.
-   flipboard.js positions every piece; the panel flips in
-   front of them and none of them move. (.fb-leg = post,
-   .fb-cross = base bar.) ------------------------------------ */
-#fbScene{position:fixed;inset:0;pointer-events:none;z-index:0;
-  opacity:0;transition:opacity .5s ease}
-body.fb-stand.fb-desktop #fbScene{opacity:1}
-/* suspended for a resize (flipboard.js, invariant B): while
-   the window is changing size the wrap scale is OFF and the
-   whole stand scene hides — the board is the plain site
-   until the stand glides back */
-body.fb-susp #fbScene{opacity:0!important;transition:none}
-body.fb-susp #fbFrame{display:none!important}
-body.fb-susp #fbTray{display:none!important}
-.fb-leg{position:absolute;width:16px;border-radius:3px;
-  background:linear-gradient(90deg,#cfd2d4,#8f9499 55%,#686d72);
-  box-shadow:3px 8px 16px rgba(0,0,0,.5)}
-.fb-cross{position:absolute;height:14px;border-radius:4px;
-  background:linear-gradient(#dde0e1,#9ba0a4 60%,#71767b);box-shadow:0 5px 10px rgba(0,0,0,.5)}
-.fb-shadow{position:absolute;height:30px;border-radius:50%;
-  background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 68%)}
-
-/* ---- the chalk tags ----------------------------------------
+/* ---- the chalk tag ------------------------------------------
    THE FLIP TAG LIVES IN THE TOP BAR (B, 2026-12-20, latest):
    it used to hang at the board's top-right corner, where it
    covered the About container. flipboard.js now seats it in
    #ctBar itself, immediately after the bar's title text
-   ("…click a section") — B's placement, 2026-12-20 — in the
-   stand view and at the plain full-screen overview alike —
-   so it can never cover any board container. On
-   desktop it is an ordinary in-flow bar item (the fb-desktop
-   rule below); the bar's own flex layout keeps it clear of
-   the other buttons, and the media rule shrinks it a touch
-   on narrow windows rather than letting it crowd them.
-   The second tag, "Back to the stand": the one way back to
-   the easel scene (B, 2026-12-20), shown only at the plain
-   full-screen overview while the stand is down, and placed
-   by syncTag in the bottom-left band of the board, centred
-   under the Contact container — the spot B marked with three
-   yellow chalk X's. It stays position:fixed.
+   ("…click a section") — B's placement, 2026-12-20 — at the
+   plain full-screen overview — so it can never cover any
+   board container. On desktop it is an ordinary in-flow bar
+   item (the fb-desktop rule below); the bar's own flex layout
+   keeps it clear of the other buttons, and the media rule
+   shrinks it a touch on narrow windows rather than letting it
+   crowd them.
    On phone the bar wraps and stacks, so the flip tag keeps
    its fixed bottom-right spot (it covers nothing in the
-   column layout); the stand tag goes to the bottom-left,
-   one row up so the two tags never overlap on a narrow
-   screen. */
-#fbFlipTag,#fbStandTag{position:fixed;z-index:95;display:none;white-space:nowrap;
+   column layout). */
+#fbFlipTag{position:fixed;z-index:95;display:none;white-space:nowrap;
   font-family:'Coming Soon',cursive;font-size:16px;line-height:1.15;
   color:#f2eee2;background:rgba(22,18,14,.88);
   border:2px solid rgba(242,238,226,.85);
   border-radius:255px 14px 225px 14px/14px 225px 14px 255px;
   padding:4px 13px 5px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.55)}
-#fbFlipTag:hover,#fbStandTag:hover{color:#fff;border-color:#fff}
-body.fb-stand:not(.fb-flipped) #fbFlipTag{display:block}
+#fbFlipTag:hover{color:#fff;border-color:#fff}
 /* desktop: the flip tag is an in-flow item of #ctBar, seated
    by flipboard.js immediately after the title (.ctSay) —
    same chalk-tag look, sized to the bar's height */
@@ -223,21 +145,6 @@ body.fb-desktop.ct-drawing #ctBar .ctStick i{width:18px;height:7px}
 }
 body.fb-phone #fbFlipTag{left:auto!important;top:auto!important;right:14px;bottom:16px;
   transform:rotate(-2deg)!important}
-body.fb-phone #fbStandTag{right:auto!important;top:auto!important;left:14px;bottom:60px;
-  transform:rotate(2deg)!important}
-
-/* ---- phone stand-lite: a low base bar only — the reference
-   stand, simplified (no caster dots). The white side rails
-   that framed the slate here are REMOVED (B, 2026-12-20:
-   "remove the white border from the phone version" — the
-   chalkboard carries no white border on phone); only the
-   inset edge shading stays, so the slate runs full width. -- */
-#fbFoot{display:none}
-body.fb-stand.fb-phone #ctTable{
-  box-shadow:inset 3px 0 5px rgba(0,0,0,.4),inset -3px 0 5px rgba(0,0,0,.4)}
-body.fb-stand.fb-phone #fbFoot{display:block;position:relative;height:44px;overflow:visible}
-.fb-foot-cross{position:absolute;top:14px;left:5%;right:5%;height:11px;border-radius:4px;
-  background:linear-gradient(#dde0e1,#9ba0a4 60%,#71767b);box-shadow:0 4px 8px rgba(0,0,0,.45)}
 
 /* ---- the back of the board: blank slate + chalk tools ------ */
 /* The back occupies the exact same box as the front panel,
