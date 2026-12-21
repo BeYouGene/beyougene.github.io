@@ -634,6 +634,44 @@ body.ct .ct-item[data-id=recent-awards] ul.awl{text-align:left}
    frame, no chalk tray — slate runs edge to edge. */
 body.ct{margin:0}
 #ctStage{margin:0 auto}
+/* THE BOARD'S WHITE FRAME, BAKED IN (B, 2026-12-20: "why does
+   the text and links load before the boarder?" — then "bake
+   the frame into the page so it's there from the first
+   paint"). The frame element (#fbFrame) is created by
+   table.js's own build() as a child of the stage, and ALL of
+   its styling lives here, in a head-loaded sheet — so it is
+   positioned by CSS alone (inset:-16px around the stage,
+   whose fit already reserves those 32px on desktop) and the
+   first paint after the ct-loading hold lifts is the framed
+   board. flipboard.js later ADOPTS the node into its
+   flipping panel and sizes it inline with the same ±16
+   allowance; nothing about its look changes at adoption.
+   Same treatment as the back's frame: 16px #eef0ef with the
+   same inset hairlines — front and back are two sides of one
+   framed board. Shown only at the desktop overview (the
+   camera/zoom takes the stage over on its own terms and it
+   returns with the overview). PHONE NEVER SHOWS IT, not even
+   for one frame: the phone media conditions below match the
+   site's own isPhone() test, with the desktop-mode
+   (html.ct-desk) exception kept. The Cutting Table loads
+   cards.css, not this sheet, and never builds a stage, so
+   the frame cannot leak there. */
+#fbFrame{position:absolute;inset:-16px;display:none;pointer-events:none;z-index:65;
+  transform:translateZ(11px);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:16px solid #eef0ef;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),
+    inset 0 0 0 5px rgba(126,131,136,.6)}
+body.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:block}
+/* the phone gate: same selector weight as the show rule above,
+   later in the sheet, under the site's own isPhone() media
+   conditions — so on a phone the frame stays off, always */
+@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+  body.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:none}
+  /* desktop mode (Brave/Chrome "Desktop site") is not a phone:
+     table.js's isPhone() says so too — the frame stays */
+  html.ct-desk body.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:block}
+}
 #ctTable{border:0;border-image:none;border-radius:0;box-shadow:none}
 #ctTable::after{content:none;display:none}
 @media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border:0}:where(html:not(.ct-desk)) #ctTable::after{content:none;display:none}}

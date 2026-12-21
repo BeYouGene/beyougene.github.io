@@ -39,25 +39,20 @@ body.fb-flipped #ctBar>#fbFlipTag{opacity:1;pointer-events:auto}
    the FRONT wears the same frame the back already had —
    16px white with the same inset hairlines (#fbBack's exact
    border + box-shadow) — making front and back two sides of
-   the same framed board. flipboard.js sizes #fbFrame off the
-   stage with the same ±16 allowance as the back, and it is a
-   child of the flipping panel, so the frame turns with the
-   board (its backface hides as it swings away, exactly as
-   the front face does). table.js reserves the frame's 32px
-   in the desktop fit, so the frame sits in real layout room:
-   it covers neither the bar above nor any board content.
-   Shown only at the desktop overview (the camera/zoom takes
-   the stage over full-screen on its own terms); on PHONE it
-   never displays at all — the phone board is borderless,
-   front and back, as B asked. */
-#fbFrame{position:absolute;display:none;pointer-events:none;z-index:65;
-  transform:translateZ(11px);
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:16px solid #eef0ef;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),
-    inset 0 0 0 5px rgba(126,131,136,.6)}
-body.fb-desktop.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:block}
-body.fb-phone #fbFrame{display:none}
+   the same framed board.
+   BAKED IN (B, later 2026-12-20: "bake the frame into the
+   page so it's there from the first paint"): #fbFrame is no
+   longer styled or created here. table.js's build() creates
+   the element as a stage child and table.css (head-loaded)
+   carries ALL of its styling — position, border, hairlines,
+   the overview-only display gate and the phone gate — so the
+   frame is in the board's first paint. flipboard.js merely
+   ADOPTS the node into the flipping panel and sizes it
+   inline off the stage with the same ±16 allowance as the
+   back; it turns with the board (its backface hides as it
+   swings away, exactly as the front face does). Do not
+   re-add #fbFrame rules here: a second owner is what made
+   the frame arrive late in the first place. */
 
 /* board thickness edges: visible ONLY mid-flip, while
    flipboard.js holds fb-anim for the swing. At rest — front or

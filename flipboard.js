@@ -35,6 +35,13 @@
    face carries a #fbFrame twin of the back's frame on
    desktop (table.js reserves its 32px in the fit), and the
    phone board stays borderless, front and back.
+   BAKED IN, later still (B: "bake the frame into the page
+   so it's there from the first paint"): the frame element
+   and ALL its styling now live in the page itself —
+   table.js's build() creates #fbFrame as a stage child and
+   table.css styles it — because this file loads last and
+   the board painted frameless until it arrived. tryWrap()
+   only ADOPTS the existing node into the flipping panel.
 
    ONE INVARIANT REMAINS (B's bug report, 2026-12-20 —
    "the chalkboard keeps pulsing"): THE BAR MUST STAY ONE
@@ -108,11 +115,18 @@
       flip.appendChild(edges[k]);
     });
 
-    /* the front face's white frame (desktop only in CSS):
-       a child of the flipping panel, sized in layoutFlip()
-       with the back's same ±bd allowance, so it turns with
-       the board and the two faces read as one framed board */
-    frame = el('div'); frame.id = 'fbFrame';
+    /* the front face's white frame: BAKED INTO THE PAGE
+       (B, 2026-12-20) — table.js's build() creates #fbFrame
+       as a child of the stage and table.css styles it, so it
+       is part of the board's first paint. Here we only ADOPT
+       that very node into the flipping panel (appendChild
+       moves it), then layoutFlip() sizes it with the back's
+       same ±bd allowance, so it turns with the board and the
+       two faces read as one framed board. The create-branch
+       is only a fallback for a stale-cached table.js that
+       predates the baked frame — never a second frame. */
+    frame = document.getElementById('fbFrame');
+    if (!frame) { frame = el('div'); frame.id = 'fbFrame'; }
     flip.appendChild(frame);
 
     buildBack();

@@ -496,6 +496,23 @@
     cardCanvas = el('canvas'); cardCanvas.id = 'ctCardMarks';
     cardCanvas.setAttribute('aria-label', 'Chalk drawing layer');
     cardCanvas.hidden = true; setupCardMarks();
+    /* THE BOARD'S WHITE FRAME, BAKED IN (B, 2026-12-20: "why
+       does the text and links load before the boarder?" — the
+       frame used to be created by flipboard.js, which loads
+       last, so the built board painted frameless and the frame
+       popped in around it). The frame is now part of the
+       board's own build: this element is created here, styled
+       entirely by table.css (a head-loaded sheet) as a stage
+       child at inset:-16px, so the first paint after the
+       ct-loading hold lifts is already the framed board.
+       flipboard.js ADOPTS this very node into its flipping
+       panel when it wraps the board — it never creates a
+       second one. Phone never displays it (table.css gates it
+       off under the phone conditions); the Cutting Table never
+       sees it (this build does not run there). */
+    var frameEl = el('div'); frameEl.id = 'fbFrame';
+    frameEl.setAttribute('aria-hidden', 'true');
+    stage.appendChild(frameEl);
 
     /* LOOK CLOSER 2026-12-12 (B picked "Look closer"): one slate
        overlay reused by every container. The actual container is
