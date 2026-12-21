@@ -20,15 +20,21 @@
    every site handler keeps working on the same nodes.
 
    THE STAND IS GONE (B, 2026-12-20: "remove the stand from
-   the chalkboard"): the rolling-stand greeting — white frame,
-   posts, base bar, ledge, studio room, "Back to the stand"
-   tag, and the load-hold cover that existed only to reveal
-   it — was removed whole. The site loads straight to the
-   normal full-screen Evidence Board, and the flip now turns
-   the board in place at full screen. Nothing here scales or
+   the chalkboard"): the rolling-stand greeting — posts, base
+   bar, ledge, studio room, "Back to the stand" tag, and the
+   load-hold cover that existed only to reveal it — was
+   removed whole. The site loads straight to the normal
+   full-screen Evidence Board, and the flip now turns the
+   board in place at full screen. Nothing here scales or
    moves the board at rest, so the old invariant about never
    letting table.js measure under a wrap scale is moot: the
    wrap carries no transform except the flip itself.
+   B's correction, same evening: the stand was to go, NOT
+   the board's own white frame on desktop — "remove the
+   white boarder from the phone version" only. So the front
+   face carries a #fbFrame twin of the back's frame on
+   desktop (table.js reserves its 32px in the fit), and the
+   phone board stays borderless, front and back.
 
    ONE INVARIANT REMAINS (B's bug report, 2026-12-20 —
    "the chalkboard keeps pulsing"): THE BAR MUST STAY ONE
@@ -58,7 +64,7 @@
   var S = { wrapped: false, flipped: false, flipping: false,
             phone: false, tool: 'white', size: 'regular', drawing: null,
             rot: 0 };
-  var view, stage, wrap, flip, back, canvas, ctx, off = null, offCtx = null;
+  var view, stage, wrap, flip, frame, back, canvas, ctx, off = null, offCtx = null;
   var tag, strip, lastGeom = '';
   var edges = {};
 
@@ -101,6 +107,13 @@
       edges[k] = el('div', 'fb-edge fb-edge-' + k);
       flip.appendChild(edges[k]);
     });
+
+    /* the front face's white frame (desktop only in CSS):
+       a child of the flipping panel, sized in layoutFlip()
+       with the back's same ±bd allowance, so it turns with
+       the board and the two faces read as one framed board */
+    frame = el('div'); frame.id = 'fbFrame';
+    flip.appendChild(frame);
 
     buildBack();
     flip.appendChild(back);
@@ -339,15 +352,17 @@
     var key = [x, y, w, h].join(',');
     if (key === lastGeom) return;
     lastGeom = key;
-    /* the back's border allowance: on desktop the back carries
-       the board's 16px white frame inside its box (border-box),
-       so it is sized stage + 32 and sits at -16 and its slate
-       matches the front slate. On PHONE the board carries no
-       white border at all (B, 2026-12-20: "remove the white
-       border from the phone version"; flipboard.css drops the
-       border under body.fb-phone), so bd = 0 and the back is
-       the bare stage box. The pivot origin below is the centre
-       of the stage either way (the ±bd is symmetric), so it is
+    /* the faces' border allowance: on desktop BOTH faces carry
+       the board's 16px white frame inside their boxes
+       (border-box), so each is sized stage + 32 and sits at
+       -16 and the front slate, the front frame and the back
+       slate all match. On PHONE the board carries no white
+       border at all (B, 2026-12-20: "remove the white
+       border from the phone version"; flipboard.css drops
+       both borders under body.fb-phone), so bd = 0 and the
+       back is the bare stage box while the front frame never
+       displays. The pivot origin below is the centre of the
+       stage either way (the ±bd is symmetric), so it is
        computed once off the 16px box as before. */
     var bd = S.phone ? 0 : 16;
     /* the pivot: #fbFlip turns around the panel's centre, on
@@ -360,6 +375,14 @@
     back.style.left = (x - bd) + 'px'; back.style.top = (y - bd) + 'px';
     back.style.width = (w + 2 * bd) + 'px'; back.style.height = (h + 2 * bd) + 'px';
     back.style.right = 'auto'; back.style.bottom = 'auto';
+    /* the front frame occupies the identical box on the
+       front face, so the flip reads as one framed board
+       turning over, frame edge to frame edge */
+    if (frame) {
+      frame.style.left = (x - bd) + 'px'; frame.style.top = (y - bd) + 'px';
+      frame.style.width = (w + 2 * bd) + 'px'; frame.style.height = (h + 2 * bd) + 'px';
+      frame.style.right = 'auto'; frame.style.bottom = 'auto';
+    }
     edges.l.style.left = (x - bd - 9) + 'px'; edges.l.style.top = (y - bd) + 'px'; edges.l.style.height = (h + 2 * bd) + 'px';
     edges.r.style.left = (x + w + bd - 9) + 'px'; edges.r.style.top = (y - bd) + 'px'; edges.r.style.height = (h + 2 * bd) + 'px';
     edges.t.style.top = (y - bd - 9) + 'px'; edges.t.style.left = (x - bd) + 'px'; edges.t.style.width = (w + 2 * bd) + 'px';

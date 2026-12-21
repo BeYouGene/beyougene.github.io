@@ -3,9 +3,11 @@
    blank drawing back. The rolling stand that first carried
    the board was removed at B's word later the same day
    ("remove the stand from the chalkboard") — no stand scene,
-   frame, room or load-hold cover remains; the board is the
-   plain full-screen site, and only the flip layers below sit
-   on top of it.
+   room or load-hold cover remains. B's correction the same
+   evening: the stand was to go, NOT the chalkboard's own
+   white frame on desktop — so the board keeps its white
+   frame on a PC (front and back, two sides of one framed
+   board), while the phone board stays borderless.
    ============================================================ */
 
 /* ---- flip structure ------------------------------------------
@@ -29,6 +31,33 @@ body.fb-flipped #ctBar>*{opacity:.28}
    this rule is the belt-and-braces for any frame where it is
    still seated in the bar */
 body.fb-flipped #ctBar>#fbFlipTag{opacity:1;pointer-events:auto}
+
+/* ---- the board's own white frame, front face (desktop) ------
+   B's correction (2026-12-20): "i wanted you to remove the
+   stand not the white boarder from the desktop and remove
+   the white boarder from the phone version." So on desktop
+   the FRONT wears the same frame the back already had —
+   16px white with the same inset hairlines (#fbBack's exact
+   border + box-shadow) — making front and back two sides of
+   the same framed board. flipboard.js sizes #fbFrame off the
+   stage with the same ±16 allowance as the back, and it is a
+   child of the flipping panel, so the frame turns with the
+   board (its backface hides as it swings away, exactly as
+   the front face does). table.js reserves the frame's 32px
+   in the desktop fit, so the frame sits in real layout room:
+   it covers neither the bar above nor any board content.
+   Shown only at the desktop overview (the camera/zoom takes
+   the stage over full-screen on its own terms); on PHONE it
+   never displays at all — the phone board is borderless,
+   front and back, as B asked. */
+#fbFrame{position:absolute;display:none;pointer-events:none;z-index:65;
+  transform:translateZ(11px);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:16px solid #eef0ef;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),
+    inset 0 0 0 5px rgba(126,131,136,.6)}
+body.fb-desktop.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:block}
+body.fb-phone #fbFrame{display:none}
 
 /* board thickness edges: visible ONLY mid-flip, while
    flipboard.js holds fb-anim for the swing. At rest — front or

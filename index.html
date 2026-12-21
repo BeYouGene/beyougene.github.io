@@ -44,16 +44,16 @@ if(!__ctStraight){document.documentElement.classList.add('ct-loading');window.__
 <script>(function(){var v=(/\/mat-cutter\/(?:index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has('straight'))?'cutting-table':'chalkboard';document.write('<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-'+v+'.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-'+v+'.png">')})();</script>
 <noscript><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-cutting-table.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-cutting-table.png"></noscript>
 <script>(function(){var c=document.documentElement.classList.contains('ct-cards');
-document.write('<link rel="preload" as="script" fetchpriority="high" href="'+(c?'cards.js?v=20261216e':'table.js?v=20261220n')+'">')})();</script>
+document.write('<link rel="preload" as="script" fetchpriority="high" href="'+(c?'cards.js?v=20261216e':'table.js?v=20261220o')+'">')})();</script>
 <link rel="preload" href="assets/B-Eugene-Hand.woff2?v=20261214m" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/coming-soon.woff2" as="font" type="font/woff2" crossorigin>
 <!-- UI polish: each view downloads only its own sheet (the gate above
      already knows the view before paint). No-JS keeps all three. -->
 <script>(function(){var c=document.documentElement.classList.contains('ct-cards');
 document.write('<link rel="stylesheet" href="style.css?v=20261214m">'
-+'<link rel="stylesheet" href="'+(c?'cards.css?v=20261214m':'table.css?v=20261220n')+'">'
++'<link rel="stylesheet" href="'+(c?'cards.css?v=20261214m':'table.css?v=20261220o')+'">'
 +'<link rel="stylesheet" href="ui-polish.css?v=20261216e">')})();</script>
-<noscript><link rel="stylesheet" href="style.css?v=20261214m"><link rel="stylesheet" href="table.css?v=20261220n"><link rel="stylesheet" href="cards.css?v=20261214m"></noscript>
+<noscript><link rel="stylesheet" href="style.css?v=20261214m"><link rel="stylesheet" href="table.css?v=20261220o"><link rel="stylesheet" href="cards.css?v=20261214m"></noscript>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ee47e30739c440ce880536bff55347c9"}'></script>
 </head>
 <body id="top">
@@ -371,7 +371,7 @@ if(anchor&&"IntersectionObserver" in window){new IntersectionObserver(function(e
 <!-- UI polish: the board never downloads the table, the table never
      downloads the board (its little view link is view-link.js). -->
 <script>(function(){var c=document.documentElement.classList.contains('ct-cards');
-document.write(c?'<script src="view-link.js?v=20261216a"><\/script>':'<script src="table.js?v=20261220n"><\/script>')})();</script>
+document.write(c?'<script src="view-link.js?v=20261216a"><\/script>':'<script src="table.js?v=20261220o"><\/script>')})();</script>
 <script>if(document.documentElement.classList.contains('ct-cards')){document.querySelectorAll('a[href*="shows.html"]').forEach(function(a){a.href='#show-history'});document.querySelectorAll('a[href*="awards.html"]').forEach(function(a){a.href='#awards'})}</script>
 <script>if(document.documentElement.classList.contains('ct-cards'))document.write('<script src="cards.js?v=20261216e"><\/script>');</script>
 <!-- ============================================================
@@ -385,8 +385,8 @@ document.write(c?'<script src="view-link.js?v=20261216a"><\/script>':'<script sr
      the normal full-screen board, and the flip turns it in
      place.
      ============================================================ -->
-<link rel="stylesheet" href="flipboard.css?v=20261220c">
-<script src="flipboard.js?v=20261220c"></script>
+<link rel="stylesheet" href="flipboard.css?v=20261220d">
+<script src="flipboard.js?v=20261220d"></script>
 <!-- /FLIPBOARD -->
 </body>
 </html>

@@ -1645,7 +1645,17 @@
     drawBar();
     var b = measure();
     var phone = isPhone();
-    var tw = innerWidth; /* no frame: slate edge to edge */
+    /* DESKTOP BOARD FRAME (B's correction, 2026-12-20): removing
+       the stand was never meant to remove the chalkboard's own
+       white frame on a PC. Reserve that frame's 16px on every
+       side in the desktop fit itself, so the whole board —
+       containers, strings and map labels alike — is solved for
+       the slate INSIDE the frame flipboard.js draws round the
+       stage. Phone keeps the borderless slate edge to edge:
+       no reserve, no top margin, its layout is untouched. */
+    var framed = !phone;
+    stage.style.marginTop = framed ? '16px' : '';
+    var tw = innerWidth - (framed ? 32 : 0);
     if (!phone) {
       /* B: "it will open the entire board but the header is the
          center" -- fit the whole 1600x1460 board into the viewport
@@ -1654,7 +1664,7 @@
          The camera then moves in from this fitted overview. */
       /* no 320 floor: at real 175% the view can be shorter,
          and a floored stage simply clipped the board's foot */
-      var availH = Math.max(120, innerHeight - bar.offsetHeight - 2);
+      var availH = Math.max(120, innerHeight - bar.offsetHeight - 2 - 32);
       var ring = RINGS[0], k = 0;
       RINGS.forEach(function (q) {
         var s2 = Math.min(tw / q.w, availH / q.h);

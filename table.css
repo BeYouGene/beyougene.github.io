@@ -696,7 +696,7 @@ body.ct-zoomed #ctMarks{display:none}
 #ctView{position:relative}
 body.ct-camera{overflow:hidden}
 body.ct-camera #ctView{overflow:hidden}
-body.ct-camera #ctStage{position:absolute;left:0;top:0;margin:0;
+body.ct-camera #ctStage{position:absolute;left:0;top:0;margin:0!important;
  transform-origin:0 0;will-change:transform}
 body.ct-camera .ct-scale{pointer-events:auto}
 body.ct-camera .ct-item.ct-on{z-index:4}
