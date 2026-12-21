@@ -32,6 +32,27 @@
    The board element (#ctView) is only moved into a wrapper;
    every site handler keeps working on the same nodes.
 
+   LOAD HOLD (2026-12-20, B: the full-screen board loaded
+   first, then the stand version — "I want the chalkboard
+   version to load first"): index.html's flipboard block puts
+   an opaque studio cover (#fbCover, z-index 2000 — above
+   every site layer) over the page before this file loads,
+   extending the site's ct-loading hold past the moment
+   table.js reveals the built board. The board stays LIVE
+   under the cover (not visibility:hidden — a hidden board
+   is never rasterised, and its first visible frame came up
+   as bare slate with the contents straggling in), so it
+   finishes painting while covered. The stand still engages
+   only after the full-scale settle (invariant B) — but now
+   it engages UNDER the cover and already at rest: no glide
+   on the first reveal, and the cover fades only once the
+   stand transform is on and two frames have painted, so
+   the first board a visitor ever sees is the complete
+   stand view. Entry states that never greet (a section hash
+   that loads zoomed) lift the hold the moment that is
+   known; a 4.5s in-file safety and the block's own 6s gate
+   backstop everything.
+
    TWO HARD-WON INVARIANTS (B's bug report, 2026-12-20 —
    "the chalkboard keeps pulsing" + "shapes and lines that
    don't belong on the board"):
@@ -63,6 +84,55 @@
    ============================================================ */
 (function () {
   'use strict';
+
+  /* LOAD HOLD (see header): the flipboard block in index.html
+     adds html.fb-hold + the #fbCover cover before this file;
+     assert both here too — but only while the board has not
+     been revealed yet (ctReady is set in the same breath as
+     the reveal, so this can never re-cover a visible board).
+     The Cutting Table (html.ct-cards) never holds. */
+  function makeCover() {
+    var c = document.createElement('div');
+    c.id = 'fbCover';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;inset:0;z-index:2000;' +
+      'background:linear-gradient(180deg,#3b3e42 0,#33363a 52%,#24262a 86%,#0a0b0d 100%) #141518;' +
+      'transition:opacity .15s ease';
+    (document.body || document.documentElement).appendChild(c);
+    return c;
+  }
+  if (!document.documentElement.classList.contains('ct-cards') &&
+      !(document.body && document.body.dataset.ctReady)) {
+    document.documentElement.classList.add('fb-hold');
+    if (!document.getElementById('fbCover') && document.body) makeCover();
+    if (!window.__fbGate) {
+      window.__fbGate = setTimeout(function () { releaseHold(); }, 6000);
+    }
+  }
+  function holdActive() {
+    return document.documentElement.classList.contains('fb-hold');
+  }
+  function releaseHold() {
+    if (window.__fbGate) { clearTimeout(window.__fbGate); window.__fbGate = 0; }
+    document.documentElement.classList.remove('fb-hold');
+    var c = document.getElementById('fbCover');
+    if (c) c.remove();
+  }
+  /* the greeting reveal: the stand is already engaged under
+     the cover — give the compositor two frames with it in
+     place, then fade the cover off the finished picture */
+  function releaseHoldFade() {
+    if (window.__fbGate) { clearTimeout(window.__fbGate); window.__fbGate = 0; }
+    document.documentElement.classList.remove('fb-hold');
+    var c = document.getElementById('fbCover');
+    if (!c) return;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        c.style.opacity = '0';
+        setTimeout(function () { c.remove(); }, 220);
+      });
+    });
+  }
 
   var CHALK = [
     ['white', 'White', '#f2eee2'], ['red', 'Red', '#e05240'],
@@ -185,6 +255,17 @@
         S.ready = true;
         clearInterval(riv);
         sync();
+      } else if (performance.now() - S.wrappedAt > 4500) {
+        /* LOAD HOLD SAFETY: a photo that never finishes must
+           not keep the visitor staring at the studio backdrop
+           — call it settled (the label condition is the one
+           invariant B actually needs, and sync()/enterStand()
+           sort out the reveal), and lift the hold regardless
+           so no state can trap the page behind it. */
+        S.ready = true;
+        clearInterval(riv);
+        sync();
+        releaseHold();
       }
     }, 200);
     sync();
@@ -469,18 +550,36 @@
        The one way back is the "Back to the stand" tag:
        goToStand() clears S.retired and calls this. */
     if (S.retired) return;
+    /* LOAD HOLD: while html.fb-hold is up the visitor has seen
+       nothing but the studio backdrop, so the FIRST reveal must
+       be the stand already at rest — no glide from full scale
+       (that glide WAS the flash B reported). The tag-return
+       path (goToStand) runs with the hold long lifted and
+       keeps its glide. */
+    var held = holdActive();
     S.stand = true;
     document.body.classList.add('fb-stand');
     if (!S.phone) {
-      /* glide in (the board has been sitting at full scale
-         while the build settled): transition just for the
-         move, then off again so exitStand can still unscale
-         instantly inside a zoom click */
-      wrap.style.transition = 'transform .65s ease';
-      wrap.style.transform = standT();
-      setTimeout(function () { wrap.style.transition = ''; }, 700);
+      if (held) {
+        wrap.style.transition = '';
+        wrap.style.transform = standT();
+      } else {
+        /* glide in (the board has been sitting at full scale
+           while the build settled): transition just for the
+           move, then off again so exitStand can still unscale
+           instantly inside a zoom click */
+        wrap.style.transition = 'transform .65s ease';
+        wrap.style.transform = standT();
+        setTimeout(function () { wrap.style.transition = ''; }, 700);
+      }
     }
     positionScene();
+    if (held) {
+      /* force the stand state to be fully laid out under the
+         cover, then fade the cover off the finished picture */
+      void document.body.offsetHeight;
+      releaseHoldFade();
+    }
   }
   /* Returning to the stand by TAG (B, 2026-12-20): un-retire
      it and glide the board down into the easel — the wrap
@@ -729,6 +828,11 @@
     /* leaving the full view retires the stand for the whole
        visit — it is the opening greeting, nothing more */
     if (!want) S.retired = true;
+    /* LOAD HOLD: an entry that lands past the greeting (a
+       section hash that loads already zoomed) never gets the
+       stand, so there is nothing to wait for — lift the hold
+       at once and show the state the visitor asked for. */
+    if (!want) releaseHold();
     if (want && !S.stand && S.ready && !S.suspended && Date.now() >= S.suppressUntil) enterStand();
     else if (!want && S.stand) exitStand();
     else if (S.stand && !S.phone && !S.flipped && !S.suspended) {
