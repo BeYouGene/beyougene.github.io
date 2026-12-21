@@ -1,7 +1,7 @@
 /* CUTTING TABLE — the whole table, zoomed out, top down (B,
    2026-12-14: "i want a zoomed out view like the evidence board,
    but it's top down view"). Only runs on html.ct-cards (?straight /
-   narrow mouse), so the Evidence Board never sees it. No-JS keeps
+   /mat-cutter/), so the Evidence Board never sees it. No-JS keeps
    the plain flow spread from cards.css.
 
    Every mixed-media card, the eight loose prints, the header and
@@ -43,20 +43,21 @@
   /* PHONE LIKE THE CHALKBOARD (B, 2026-12-14: "optimize the site
      for the phone like you did with the Chalkboard site, and when
      the user click the desktop site in the browser will it show
-     the desktop version"). Same gate as the Evidence Board: a
-     coarse touch pointer up to 980 (portrait, sideways, unfolded)
-     or any window up to 640 gets the readable phone version, never
-     a tiny PC table. Brave/Chrome "Desktop site" is the exception
-     the head gate already marks __ctDesk / html.ct-desk -- coarse
-     touch carrying a desktop user agent, ~980px viewport -- and
-     that gets the real desktop table, small, which is the point.
-     If a browser's desktop toggle keeps a mobile UA (Android /
-     Mobile / iPhone in it, or userAgentData.mobile), nothing can
-     tell it from a normal phone and it stays on the phone version,
-     exactly as on the chalkboard. */
+     the desktop version"). Same gate as the Evidence Board since
+     its 2026-12-21 width-only change: every window up to 980px
+     gets the readable phone version, mouse or touch, portrait,
+     sideways or unfolded, never a tiny PC table. Pointer type no
+     longer gates the layout. Brave/Chrome "Desktop site" is the
+     exception the head gate already marks __ctDesk / html.ct-desk
+     -- coarse touch carrying a desktop user agent, ~980px viewport
+     -- and that gets the real desktop table, small, which is the
+     point. If a browser's desktop toggle keeps a mobile UA
+     (Android / Mobile / iPhone in it, or userAgentData.mobile),
+     nothing can tell it from a normal phone and it stays on the
+     phone version, exactly as on the chalkboard. */
   function deskMode(){return !!window.__ctDesk}
   function coarsePtr(){return matchMedia('(pointer:coarse)').matches}
-  function phoneFlow(){return !deskMode()&&(innerWidth<=640||(innerWidth<=980&&coarsePtr()))}
+  function phoneFlow(){return !deskMode()&&innerWidth<=980}
   /* the photos come off the sheet (B, 2026-12-14): eight loose
      prints on the table, each its own card to drag and cut. The
      Work sheet stays behind as a small label, so the Work link
@@ -673,16 +674,11 @@
      schedule:[630,25],contact:[650,970],bitcoin:[630,1650],'ct-footer':[650,2860],
      'ct-head':[1190,16],lead:[1230,428],work:[1580,905],
      notes:[1310,1650],about:[2240,25],appreciation:[2245,850],track:[2190,1620]}},
-   /* a short touch phone sideways gets the phone treatment,
-      adapted to its width (B, 2026-12-14: "can't it be fixed like
-      it was fixed for the chalkboard version") — the chalkboard
-      sends a coarse pointer up to 980 to the readable phone board,
-      never a tiny PC one. Here that is phone-sized posters in
-      their own sideways spread, and below, zoom by width with a
-      pan for tall cards instead of fitting the whole sheet into
-      300px of height at 4px text. Unfolded is tall, not short, so
-      it keeps the tall spread; a narrow mouse window is not touch
-      and keeps the wide table. */
+   /* Legacy short-sideways spread, retained as layout data only.
+      It is no longer selected: since the 2026-12-21 width-only
+      parity change, phoneFlow() takes every non-Desktop-site
+      window up to 980px into the readable phone column before
+      the desktop table's mode() runs, whatever the pointer. */
    landscape:{W:3860,H:1960,knife:[1400,1740],
     w:{'ct-head':620,lead:640,track:520,schedule:470,'show-history':470,
      notes:600,about:470,'recent-awards':520,awards:470,contact:470,
@@ -700,12 +696,10 @@
      work:[725,1180],track:[580,2410],'ct-footer':[620,2940],bitcoin:[555,3200],
      schedule:[1180,25],about:[1180,1110],notes:[1140,2075],appreciation:[1180,2800]}}
   };
-  function shortTouch(){
-    return !deskMode()&&matchMedia('(pointer:coarse)').matches&&innerWidth<=980&&
-      innerHeight<=560&&innerWidth>innerHeight}
   function mode(){
-    if(shortTouch())return 'landscape';
-    if(!deskMode()&&innerWidth<=640)return 'phone';
+    /* Desktop table only: phoneFlow() has already claimed every
+       non-Desktop-site window at or below the shared 980px line,
+       so the remaining choice is purely the stage's shape. */
     var a=stage.clientWidth/Math.max(1,stage.clientHeight);
     return a>=1.55?'wide':'tall'}
   var cur=null, L=null, laid=false, focused=null;

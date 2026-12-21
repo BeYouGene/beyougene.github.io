@@ -2403,10 +2403,10 @@ html.ct-locked .ct-table-knife:hover svg,html.ct-locked .ct-table-knife:focus-vi
 
 /* ---- SHORT TOUCH SIDEWAYS (B, 2026-12-14: "can't it be fixed
    like it was fixed for the chalkboard version") -------------------
-   cards.js gives a coarse pointer up to 980, short and sideways,
-   its own phone-sized spread and zoom by width. Here the furniture
-   stops eating the little height there is: phone ruler, no hint
-   scrap, one short row of tools. */
+   Legacy desktop-spread rules, retained for the layout data above
+   them in cards.js. They are no longer selected: since 2026-12-21
+   the phone column claims every non-Desktop-site window up to
+   980px by width alone, before a desktop spread can be chosen. */
 html.ct-landscape .ruler{height:44px}
 html.ct-landscape .ct-stage{top:44px}
 html.ct-landscape.ct-full .ct-stage{top:0}
@@ -2428,15 +2428,16 @@ html.ct-landscape.ct-full .ct-full-close{min-height:46px;font-size:18px;top:8px}
 
 /* ---- THE PHONE COLUMN (B, 2026-12-14: "optimize the site for the
    phone like you did with the Chalkboard site") ---------------------
-   cards.js sends a coarse touch pointer up to 980 -- portrait,
-   sideways, unfolded -- and any window up to 640 here, unless the
-   head gate marked Desktop site (coarse touch, desktop UA), which
-   keeps the real desktop table above. Posters at real width in the
-   page scroll, festival art and all, writing at phone size with no
-   tap-zoom, solid compact furniture, The Work and prints up front,
-   years in the page scroll. No dragging, knife, cutting or lock
-   here: a column has no arrangement to keep and a knife drag would
-   fight every scroll. */
+   cards.js sends every window up to 980px wide here -- mouse or
+   touch, portrait, sideways, unfolded -- unless the head gate
+   marked Desktop site (coarse touch, desktop UA), which keeps
+   the real desktop table above. This is the same width-only rule
+   as the Evidence Board (2026-12-21). Posters at real width in
+   the page scroll, festival art and all, writing at phone size
+   with no tap-zoom, solid compact furniture, The Work and prints
+   up front, years in the page scroll. No dragging, knife,
+   cutting or lock here: a column has no arrangement to keep and
+   a knife drag would fight every scroll. */
 html.ct-phoneflow,html.ct-phoneflow body{height:auto;overflow-x:clip;overflow-y:auto}
 html.ct-phoneflow .ruler{height:44px}
 html.ct-phoneflow .ct-stage{position:relative;left:auto;right:auto;top:auto;bottom:auto;

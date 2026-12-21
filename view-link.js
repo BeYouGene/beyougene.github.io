@@ -5,9 +5,10 @@
 (function () {
   var q = new URLSearchParams(location.search);
   var explicitCutting = q.has('straight') || /\/mat-cutter\/(?:index\.html)?$/.test(location.pathname);
-  function coarse(){ return matchMedia('(pointer:coarse)').matches; }
   function deskMode(){ return !!window.__ctDesk; }
-  function isPhone(){ return !deskMode() && (innerWidth<=640 || (innerWidth<=980 && coarse())); }
+  /* Width-only since 2026-12-21, mirroring table.js and cards.js:
+     pointer type no longer decides what counts as a phone window. */
+  function isPhone(){ return !deskMode() && innerWidth<=980; }
   function keepCuttingTableLinks() {
     document.querySelectorAll('a[href]').forEach(function (a) {
       var raw = a.getAttribute('href');
