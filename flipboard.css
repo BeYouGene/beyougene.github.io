@@ -153,6 +153,45 @@ body.fb-desktop.ct-drawing #ctBar .ctStick i{width:18px;height:7px}
     padding:2px 7px 3px!important}
   body.fb-desktop.ct-drawing #ctBar .ctStick i{width:16px}
 }
+/* ...and tighter still under 1000 (B's fold in Desktop site
+   mode, ~830, hit the same symmetric clip the 1302 fix cured:
+   White off the left edge, Done off the right). Same stepped
+   compaction, so the whole draw bar fits one row down to
+   ~700px too. (Found in the 2026-12-21 strip fix pass; at
+   1024 the bar above already fit.) */
+@media (max-width:1000px){
+  body.fb-desktop.ct-drawing #ctBar{gap:4px}
+  body.fb-desktop.ct-drawing #ctBar button,
+  body.fb-desktop.ct-drawing #ctBar a.ctBtn{font-size:13px;
+    padding:2px 7px 3px}
+  body.fb-desktop.ct-drawing #ctBar .ctSay{font-size:14px}
+  body.fb-desktop.ct-drawing #ctBar .ctStick{gap:4px;
+    padding:2px 6px 3px!important}
+  body.fb-desktop.ct-drawing #ctBar .ctStick i{width:14px}
+}
+@media (max-width:950px){
+  body.fb-desktop.ct-drawing #ctBar{gap:3px}
+  body.fb-desktop.ct-drawing #ctBar button,
+  body.fb-desktop.ct-drawing #ctBar a.ctBtn{font-size:12px;
+    padding:2px 5px 3px}
+  body.fb-desktop.ct-drawing #ctBar .ctSay{font-size:13px}
+  body.fb-desktop.ct-drawing #ctBar .ctStick{gap:3px;
+    padding:2px 5px 3px!important}
+  body.fb-desktop.ct-drawing #ctBar .ctStick i{width:12px}
+}
+@media (max-width:820px){
+  body.fb-desktop.ct-drawing #ctBar{gap:2px}
+  body.fb-desktop.ct-drawing #ctBar button,
+  body.fb-desktop.ct-drawing #ctBar a.ctBtn{font-size:11px;
+    padding:2px 4px 3px}
+  body.fb-desktop.ct-drawing #ctBar .ctSay{font-size:12px}
+  body.fb-desktop.ct-drawing #ctBar .ctStick{gap:2px;
+    padding:2px 4px 3px!important}
+  body.fb-desktop.ct-drawing #ctBar .ctStick i{width:10px}
+}
+@media (max-width:740px){
+  body.fb-desktop.ct-drawing #ctBar .ctStick i{display:none}
+}
 /* ...and the SAY line gives up its room the site's OWN way:
    ui-polish.css drops the "— arrow keys work too" clause
    when the bar runs out of room (its own rule fires below
@@ -235,6 +274,51 @@ body.fb-flipped #fbTopStrip{display:flex;position:fixed;top:0;left:0;right:0;
 #fbTopStrip #fbFlipTag{margin-left:auto;font-size:14px;padding:3px 8px 4px}
 @media (max-width:1120px){
   body.fb-desktop #fbTopStrip .fb-say{display:none}
+}
+/* THE STRIP MUST FIT AT EVERY DESKTOP WIDTH (B, 2026-12-21:
+   "I need the full chalkboard tool bar to fit on the
+   chalkboard"): the strip's natural width is ~1287px — fitted
+   exactly to B's 1302 window — so at any narrower fb-desktop
+   width (his fold in Desktop site mode at ~830, 1024, 1150…)
+   the fixed strip clipped at the right edge: Wipe clean and
+   the Flip the board tag fell off-screen entirely. Same
+   medicine as the front draw bar above: one row, never a
+   wrap, and stepped compaction — type, padding, gaps and
+   stick icons shrink as the window tightens, so EVERY control
+   (5 colours, Thin/Regular/Fat, Eraser, Wipe clean, and the
+   flip tag at the right end) stays on screen down to 700px.
+   Above 1240 nothing changes: the strip looks exactly as it
+   did at B's 1302. The say already drops out at <=1120 (rule
+   above) — the absorber of first resort, as on the front bar. */
+@media (max-width:1240px){
+  body.fb-desktop #fbTopStrip{gap:3px}
+  body.fb-desktop #fbTopStrip .fb-say{font-size:15px}
+  body.fb-desktop #fbTopStrip button{padding:2px 7px 3px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn i{width:17px}
+}
+@media (max-width:1230px){
+  body.fb-desktop #fbTopStrip .fb-say{font-size:14px}
+  body.fb-desktop #fbTopStrip button{font-size:14px;padding:2px 6px 3px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn{gap:5px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn i{width:15px}
+  body.fb-desktop #fbTopStrip #fbFlipTag{font-size:13px;padding:3px 7px 4px}
+}
+@media (max-width:1000px){
+  body.fb-desktop #fbTopStrip{gap:2px}
+  body.fb-desktop #fbTopStrip button{font-size:13px;padding:2px 5px 3px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn{gap:4px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn i{width:13px}
+  body.fb-desktop #fbTopStrip #fbFlipTag{font-size:12.5px;padding:3px 6px 4px}
+}
+@media (max-width:900px){
+  body.fb-desktop #fbTopStrip button{font-size:12.5px;padding:2px 3px 3px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn i{width:11px}
+}
+@media (max-width:800px){
+  body.fb-desktop #fbTopStrip{padding:4px 6px}
+  body.fb-desktop #fbTopStrip button{font-size:12px;padding:2px 2px 3px}
+  body.fb-desktop #fbTopStrip .fb-stickbtn i{display:none}
+  body.fb-desktop #fbTopStrip #fbFlipTag{font-size:12px;padding:3px 4px 4px}
 }
 body.fb-phone #fbTopStrip{height:auto;flex-wrap:wrap;padding:6px 8px}
 /* NO DRAWING ON PHONE (B, 2026-12-20: "I don't think we should
