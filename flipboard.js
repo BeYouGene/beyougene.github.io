@@ -81,9 +81,13 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  /* Mirrors table.js's isPhone(): since 2026-12-21 the phone
+     board is a width test only (<=980, desktop mode excepted) --
+     a narrow mouse window shows the phone column, so it takes
+     the phone rules here too: no frame, no drawing. */
   function isPhone() {
     return !document.documentElement.classList.contains('ct-desk') &&
-      (innerWidth <= 640 || (innerWidth <= 980 && matchMedia('(pointer:coarse)').matches));
+      innerWidth <= 980;
   }
   function invOpen() {
     var o = document.getElementById('ctInvestigate');

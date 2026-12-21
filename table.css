@@ -58,7 +58,7 @@ body.ct-zoomed .ct-chip{display:none}
 body.ct-zoomed .ct-item{display:none}
 body.ct-zoomed .ct-item.ct-on{display:block;position:relative;margin:14px auto 30px}
 
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
  :where(html:not(.ct-desk)) #ctBar .ctSay{font-size:18px;width:100%;text-align:center}
  :where(html:not(.ct-desk)) #ctBar button,:where(html:not(.ct-desk)) #ctBar a.ctBtn{font-size:16px;padding:2px 12px 4px}
  :where(html:not(.ct-desk)) .ct-chip{font-size:16px;top:-13px}
@@ -76,7 +76,7 @@ body.ct .ruler{display:none}
 body.ct-zoomed #ctTable{display:none}
 .ct-item{z-index:2}
 
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) .ct-chip{font-size:12.5px;padding:0 7px 2px;top:-10px}}
+@media (max-width:980px){:where(html:not(.ct-desk)) .ct-chip{font-size:12.5px;padding:0 7px 2px;top:-10px}}
 
 #ctTop,#ctBoard{display:none}
 body.ct-zoomed #ctTop,body.ct-zoomed #ctBoard{display:none!important}
@@ -87,7 +87,7 @@ body.ct-zoomed #ctBot{display:none!important}
 #ctBar{padding:4px 10px 2px;gap:8px}
 #ctBar .ctSay{font-size:19px}
 #ctStage{margin:2px auto 4px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctBar .ctSay{font-size:16px}}
+@media (max-width:980px){:where(html:not(.ct-desk)) #ctBar .ctSay{font-size:16px}}
 
 /* CONSTRUCTION PAPER SAMPLE 2026-12-12: one charcoal paper for every
    sheet, fibrous matte stock, hand-cut edges, different sizes/shapes. */
@@ -128,7 +128,7 @@ body.ct section.donate{clip-path:polygon(0px 16px,9% 18px,21% 0px,34% 8px,48% 18
 body.ct footer.bygft{clip-path:polygon(8px 10px,9% 8px,21% 8px,34% 10px,48% 10px,61% 3px,74% 3px,87% 10px,calc(100% - 8px) 13px,calc(100% - 10px) 16%,calc(100% - 3px) 34%,calc(100% - 0px) 52%,calc(100% - 8px) 70%,calc(100% - 5px) 86%,calc(100% - 3px) calc(100% - 0px),87% calc(100% - 10px),74% calc(100% - 13px),61% calc(100% - 13px),48% calc(100% - 0px),34% calc(100% - 10px),21% calc(100% - 8px),9% calc(100% - 8px),13px calc(100% - 13px),10px 84%,13px 66%,3px 48%,10px 30%,0px 14%)}
 .ct-chip{top:-22px}
 
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) .ct-chip{font-size:11px;top:-15px;padding:3px 10px 4px}}
+@media (max-width:980px){:where(html:not(.ct-desk)) .ct-chip{font-size:11px;top:-15px;padding:3px 10px 4px}}
 
 /* DETECTIVE EVIDENCE BOARD SAMPLE 2026-12-12 */
 body.ct{background:#17120e radial-gradient(ellipse at 50% 18%,#3d2c1e,#120d09 78%)!important}
@@ -156,7 +156,7 @@ body.ct #work figure::before{content:"";position:absolute;left:50%;top:-8px;widt
 body.ct #work figcaption{color:#2a1d12!important}
 #ctBar .ctSay{color:#e8dcc0}
 #ctBar button,#ctBar a.ctBtn{color:#e8dcc0;border-color:rgba(200,30,30,.75)}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border-width:18px}:where(html:not(.ct-desk)) .ct-pin{width:15px;height:15px;margin-left:-7px;top:-8px}:where(html:not(.ct-desk)) .ct-chip{top:-18px;left:6px}}
+@media (max-width:980px){:where(html:not(.ct-desk)) #ctTable{border-width:18px}:where(html:not(.ct-desk)) .ct-pin{width:15px;height:15px;margin-left:-7px;top:-8px}:where(html:not(.ct-desk)) .ct-chip{top:-18px;left:6px}}
 
 /* EVIDENCE MATERIALS 2026-12-12: every container is a physical object —
    sheet of paper, posted note, newspaper article, or photograph.
@@ -438,7 +438,7 @@ body.ct .ct-item[data-id=contact] .ct-pin{left:4%;top:8px}
 body.ct .ct-item[data-id=donate] .ct-pin{left:96%;top:8px}
 body.ct .ct-item[data-id=footer] .ct-pin{left:4%;top:8px}
 body.ct-zoomed .ct-scale{margin-top:10px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border-width:18px;border-bottom-width:28px}:where(html:not(.ct-desk)) #ctTable::after{bottom:-24px;height:9px}}
+@media (max-width:980px){:where(html:not(.ct-desk)) #ctTable{border-width:18px;border-bottom-width:28px}:where(html:not(.ct-desk)) #ctTable::after{bottom:-24px;height:9px}}
 body.ct .logo .lt:nth-child(n){color:#f4f6ef!important}
 body.ct .logo{opacity:1;filter:url(#wearsoft)}
 /* cleanup #3 (B, 2026-12-14): board body in normal case; the
@@ -666,7 +666,7 @@ body.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:block}
 /* the phone gate: same selector weight as the show rule above,
    later in the sheet, under the site's own isPhone() media
    conditions — so on a phone the frame stays off, always */
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   body.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:none}
   /* desktop mode (Brave/Chrome "Desktop site") is not a phone:
      table.js's isPhone() says so too — the frame stays */
@@ -674,7 +674,7 @@ body.ct-overview:not(.ct-camera):not(.ct-zoomed) #fbFrame{display:block}
 }
 #ctTable{border:0;border-image:none;border-radius:0;box-shadow:none}
 #ctTable::after{content:none;display:none}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) #ctTable{border:0}:where(html:not(.ct-desk)) #ctTable::after{content:none;display:none}}
+@media (max-width:980px){:where(html:not(.ct-desk)) #ctTable{border:0}:where(html:not(.ct-desk)) #ctTable::after{content:none;display:none}}
 html:has(body.ct){background:#191411 url(assets/chalkboard-slate.jpg);background-size:900px}
 
 
@@ -841,7 +841,7 @@ body.ct #ctBar .ct-head-top nav.main{width:auto!important;max-width:none!importa
   :where(html.ct-desk) #ctBar.ctZoomBar button,:where(html.ct-desk) #ctBar.ctZoomBar a.ctBtn,:where(html.ct-desk) #ctBar.ctZoomBar .ctBack,:where(html.ct-desk) #ctBar.ctZoomBar a.ctAlt{font-size:13.5px!important;padding:2px 7px 4px!important}
   :where(html.ct-desk) #ctBar.ctZoomBar .ctStep{padding:1px 8px 3px!important;font-size:16px!important}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) #ctBar.ctZoomBar{gap:7px 5px;padding:7px 7px 9px}
   :where(html:not(.ct-desk)) #ctBar .ct-item.ct-head-top{flex-basis:100%;padding:10px 20px 12px}
   :where(html:not(.ct-desk)) #ctBar .ct-head-top .ct-scale{flex-wrap:wrap;justify-content:center;gap:5px 12px}
@@ -859,7 +859,7 @@ body.ct #ctBar .ct-head-top nav.main{width:auto!important;max-width:none!importa
 }
 
 /* phone, header tapped up: room inside the oval for seven tags */
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-scale{padding:15% 9% 17%!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .logo{font-size:52px}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] nav.main{gap:9px 6px!important}
@@ -899,7 +899,7 @@ body.ct-head-side #ctString{opacity:0}
 #ctSideStrings{position:fixed;inset:0;width:100%;height:100%;z-index:84;pointer-events:none}
 #ctBar.ctZoomBar{justify-content:center}
 #ctBar.ctZoomBar .ctControls{margin-left:0}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* Phone focus keeps the same oval in the scrolling column, above
      the card it is strung to, rather than covering the writing. */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{display:block!important;position:relative!important;
@@ -982,7 +982,7 @@ body.ct .sh-scrollhint{color:var(--chalk2)!important;font-size:17px;text-align:r
 @media (hover:hover) and (pointer:fine){
   body.ct #show-history summary{cursor:pointer}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-scale{padding:30px 24px 32px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] h2{font-size:33px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .sh-scroll{height:360px}
@@ -1021,7 +1021,7 @@ body.ct .ct-item[data-id=contact] .ct-case{right:36px;top:14px;transform:rotate(
 body.ct .ct-item[data-id=show-history] .ct-case{right:40px;top:6px;transform:rotate(2deg)}
 /* phone zoom lays the sheet out at phone width, not design width,
    so the word comes down with it */
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-case{font-size:21px}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=lead] .ct-case{left:0;top:-34px}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=recent-awards] .ct-case{left:6px;top:-34px}
@@ -1029,7 +1029,7 @@ body.ct .ct-item[data-id=show-history] .ct-case{right:40px;top:6px;transform:rot
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=contact] .ct-case{right:16px;top:8px}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=work] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=notes] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-case{right:18px;top:10px}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-case{top:1px}}
+@media (max-width:980px){:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .ct-case{top:1px}}
 
 /* AWARDS ON THE BOARD 2026-12-12 (B: "why are the awards in a
    separate page?" -> "Bring Awards onto the board"). Same bargain
@@ -1085,7 +1085,7 @@ body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2
 @media (hover:hover) and (pointer:fine){
   body.ct #awards summary{cursor:pointer}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-scale{padding:30px 24px 32px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] h2{font-size:33px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-case{right:18px;top:1px}
@@ -1100,7 +1100,7 @@ body.ct .ct-item[data-id=awards] .ct-case{right:40px;top:6px;transform:rotate(-2
    connected side when zoomed and down the phone column. */
 body.ct .ct-item[data-id=header] .ct-scale{padding-top:66px!important}
 body.ct .ct-item[data-id=header] .ct-case{left:50%;top:24px;font-size:21px;transform:translateX(-50%) rotate(-3deg)}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:20px;font-size:16px}
 }
 
@@ -1141,7 +1141,7 @@ body.ct .ct-scale :is(h1,h2,h3,p,li,.kick,.sub,.logo,nav.main a,.facts,.b,.note,
 body.ct .ct-scale .dnc-urow > span:first-child,
 #ctBar :is(button,a,.ctSay){filter:url(#chalkText)!important}
 body.ct .ct-scale label.sr{filter:none!important}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* phone zoom lays the card out at phone width: the word goes in
      the slate gap the header leaves above it */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:76px auto 88px!important}
@@ -1183,11 +1183,11 @@ body.ct .ct-item[data-id=recent-awards] .ct-case,
 body.ct .ct-item[data-id=show-history] .ct-case,
 body.ct .ct-item[data-id=contact] .ct-case,
 body.ct .ct-item[data-id=awards] .ct-case{top:-62px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=contact] .ct-case,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .ct-case{top:-42px}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-102px}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* keep the phone word clear of the red string up the middle */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item:not([data-id=header]) .ct-case{left:14px;right:auto}
 }
@@ -1204,7 +1204,7 @@ body.ct .ct-item[data-id=header] .ct-case{left:40px;top:-246px;width:212px!impor
   font-size:48px;line-height:1.06;-webkit-text-stroke:1.3px currentColor}
 body.ct .ct-item[data-id=header] .ct-case::after{height:7px;bottom:-8px}
 body.ct .ct-item[data-id=header] .ct-case::before{height:4px;bottom:-17px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:190px auto 88px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-246px;font-size:48px}
 }
@@ -1213,7 +1213,7 @@ body.ct .ct-item[data-id=header] .ct-case::before{height:4px;bottom:-17px}
    underlined center label, set on two lines to fit the slate gap. */
 body.ct .ct-item[data-id=header] .ct-case{left:0;top:-228px;width:338px!important;
   font-size:39px;line-height:1.06;text-align:left}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px;font-size:39px}
 }
 
@@ -1223,7 +1223,7 @@ body.ct .ct-item[data-id=header] .ct-case{left:0;top:-228px;width:338px!importan
    above the header in every zoom. Now the word sits just over the
    red loops, still bigger and double-underlined. */
 body.ct .ct-item[data-id=header] .ct-case{top:-120px}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:104px auto 88px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-120px}
 }
@@ -1240,7 +1240,7 @@ body.ct .ct-item[data-id=header] .ct-case{top:-228px;opacity:1;
   transition:opacity .3s ease}
 body.ct-camera .ct-item[data-id=header] .ct-case,
 body.ct-zoomed .ct-item[data-id=header] .ct-case{opacity:0!important}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* no slate held over the phone oval for a word that is not there */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow{margin:12px auto 88px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=header] .ct-case{top:-228px}
@@ -1296,7 +1296,7 @@ body.ct .ct-item[data-id=about] .kick,body.ct .ct-item[data-id=about] h2,
 body.ct .ct-item[data-id=show-history] .kick,body.ct .ct-item[data-id=show-history] h2,
 body.ct .ct-item[data-id=awards] .kick,body.ct .ct-item[data-id=awards] h2{padding-left:92px!important}
 #ctInvestigate .kick,#ctInvestigate h2{padding-left:0!important}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* a tapped-up phone sheet is real width, not counter-scaled */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:38px!important}
 }
@@ -1325,7 +1325,7 @@ body.ct-investigating{overflow:hidden!important}
   transform-origin:top left!important}
 #ctInvestigate .ct-scale{margin:0!important;pointer-events:auto!important}
 #ctInvestigate .ct-look,#ctInvestigate .ct-pin,#ctInvestigate .ct-chip{display:none!important}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* phone keeps the same top-right-inside glass; table.js places it */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-on[data-id=header]{margin-top:60px}
   :where(html:not(.ct-desk)) .ctInvBar{flex-basis:54px;height:54px;padding:5px 12px}
@@ -1346,9 +1346,13 @@ body.ct-investigating{overflow:hidden!important}
    real-width oval in a zoom. This block is the phone chalk for
    that: solid slate controls, full-size writing and tags, prints
    one to a line at their live-size cap, folded years in the page
-   scroll. Everything here is max-width:640px -- the PC board,
-   camera and geometry are untouched. */
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+   scroll. Everything here is the phone layout, keyed to
+   max-width:980px on html:not(.ct-desk): real phones as always,
+   and since 2026-12-21 (B's pick) a narrow desktop window too --
+   width is the whole test now, the pointer no longer gates it.
+   Desktop mode (html.ct-desk) is excluded throughout, so a fold
+   asking for the PC board still gets it at any width. */
+@media (max-width:980px){
   /* controls: solid slate, compact, full-size touch targets */
   :where(html:not(.ct-desk)) #ctBar{gap:5px 7px;padding:6px 8px 7px;
    background:linear-gradient(rgba(23,30,28,.98),rgba(23,30,28,.98)),url(assets/chalkboard-slate.jpg);
@@ -1457,7 +1461,7 @@ body.ct-investigating{overflow:hidden!important}
   :where(html:not(.ct-desk)) body.ct .dnc-urow>span:last-child{display:inline-flex;gap:8px}
   :where(html:not(.ct-desk)) .ctInvExit{min-height:44px;font-size:16px}
 }
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   /* glass is 44px at 28px in: step the left-glass headings clear of it */
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=schedule] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=about] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=show-history] h2,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] .kick,:where(html:not(.ct-desk)) body.ct-zoomed .ct-item[data-id=awards] h2{padding-left:50px!important}
 }
@@ -1477,7 +1481,7 @@ body.ct-investigating{overflow:hidden!important}
    keeps the container's own chalk box, EVIDENCE word, kicker,
    title and counts, then one full-width crooked chalk target. */
 .ct-fold-btn{display:none}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-overview .ct-fold-btn{display:flex;align-items:center;
    justify-content:center;width:100%;min-height:54px;margin:18px 0 2px;
    padding:7px 16px 9px;background:rgba(24,31,29,.45);
@@ -1538,11 +1542,10 @@ body.ct-investigating{overflow:hidden!important}
   :where(html.ct-desk) body.ct ul.shows{grid-template-columns:1fr 1fr}
   :where(html.ct-desk) body.ct .notes{grid-template-columns:repeat(3,1fr)}
 }
-@media (min-width:641px) and (max-width:980px) and (pointer:fine){
-  #ctBar{flex-wrap:nowrap;gap:6px;padding:4px 8px 2px}
-  #ctBar .ctSay{font-size:15px;white-space:nowrap}
-  #ctBar button,#ctBar a.ctBtn{font-size:14px;padding:2px 10px 4px;white-space:nowrap}
-}
+/* 2026-12-21 (B: narrow desktop windows get the phone board):
+   the one-row narrow-PC bar that used to sit here is gone --
+   at 641-980 a mouse window now lays out the phone column,
+   whose own bar rules (the max-width:980px blocks) style it. */
 @media (max-width:980px){
   :where(html.ct-desk) #ctBar{flex-wrap:nowrap;gap:6px;padding:4px 8px 2px}
   :where(html.ct-desk) #ctBar .ctSay{font-size:15px;white-space:nowrap}
@@ -1632,9 +1635,11 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
    up to 980 keeps the readable phone board column -- never the
    tiny radial -- but uses the slate it has: the bar goes back to
    one compact row, prints sit three to a line at the same capped
-   sizes, and the writing keeps phone size. A narrow mouse window
-   still reads straight, so none of this reaches a PC. */
-@media (min-width:641px) and (max-width:980px) and (pointer:coarse){
+   sizes, and the writing keeps phone size. Since 2026-12-21 a
+   narrow mouse window gets this same column (B's pick), so these
+   refinements now reach a PC at 641-980 too -- same layout, the
+   pointer is no longer part of the test. */
+@media (min-width:641px) and (max-width:980px){
   :where(html:not(.ct-desk)) #ctBar{flex-wrap:wrap;gap:5px 9px;padding:6px 12px 7px}
   :where(html:not(.ct-desk)) #ctBar .ctSay{width:auto;font-size:17px}
   :where(html:not(.ct-desk)) body.ct .work{grid-template-columns:repeat(3,1fr);gap:28px 18px}
@@ -1671,7 +1676,7 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
    the header to show" -- zoomed phone tags slid sideways, Contact
    cut off, Bitcoin hidden). The zoomed phone oval wraps its seven
    tags instead of scrolling: no sideways row anywhere. */
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow .ct-scale{padding:32px 18px 36px!important}
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main{flex-wrap:wrap!important;
    justify-content:center!important;overflow:visible!important;
@@ -1679,7 +1684,7 @@ body.ct a:focus-visible,body.ct button:focus-visible{outline:3px dashed #e9c46f;
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main a{flex:0 0 auto;
    font-size:13px!important;min-height:40px;padding:5px 7px 6px!important}
 }
-@media (min-width:641px) and (max-width:980px) and (pointer:coarse){
+@media (min-width:641px) and (max-width:980px){
   :where(html:not(.ct-desk)) body.ct-zoomed .ct-item.ct-head-flow nav.main a{font-size:16px!important;padding:6px 10px 7px!important}
 }
 @media (max-width:380px){
@@ -1728,7 +1733,7 @@ body.ct-drawing #ctCardMarks{pointer-events:auto;touch-action:none}
  padding:3px 15px 6px;-webkit-text-stroke:.8px currentColor;
  transform:rotate(-1.2deg);filter:url(#chalkText);white-space:nowrap}
 .ctInvDraw:hover{color:#fff0c0}
-@media (max-width:640px),(max-width:980px) and (pointer:coarse){
+@media (max-width:980px){
   :where(html:not(.ct-desk)) #ctDrawTray{gap:5px 6px;padding:7px 8px 8px;max-width:97vw}
   :where(html:not(.ct-desk)) #ctDrawTray .ctSay{width:100%;text-align:center;font-size:15.5px}
   :where(html:not(.ct-desk)) #ctDrawTray button{font-size:14.5px;min-height:42px;

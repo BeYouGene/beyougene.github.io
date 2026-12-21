@@ -19,21 +19,30 @@
      window size." The old 'm' category (a narrow mouse window,
      641-980) no longer exists: it used to render the Cutting
      Table instead of the board and reload across the 980 line
-     mid-drag. A narrow PC window now gets the board, scaled to
-     fit, and resizing across 980 just relayouts it. Categories
-     are only 'p' (phone) and 'd' (desktop board) now, so the
-     reload below can only fire on a genuine phone<->desktop
-     crossing — never into the Cutting Table. */
+     mid-drag. A narrow PC window got the ring board, scaled to
+     fit, and resizing across 980 just relayouts it.
+     2026-12-21, B: "narrow desktop windows get the phone
+     board." He asked why a resized PC window could not shift
+     to the phone chalkboard; the phone test was pointer-based,
+     so a mouse window never qualified. Width is the whole test
+     now: at <=980 (desktop mode excepted) every window gets
+     the phone column -- the same readable layout real phones
+     get -- and above 980 the ring board, whatever the pointer.
+     Categories are still only 'p' and 'd', so the reload below
+     fires on a <=980 crossing in either direction and always
+     lands on the board: ring one side, column the other --
+     never the Cutting Table. */
   function coarse(){ return matchMedia('(pointer:coarse)').matches; }
   /* Desktop mode on a phone (B, 2026-12-13): the gate in
      index.html sets __ctDesk/html.ct-desk when a coarse touch
      pointer carries a desktop user agent (Brave/Chrome "Desktop
      site", ~980px viewport). He asked for the PC board, so he
-     gets the radial one, small, labels and all. Normal phone,
-     landscape and unfolded fold keep the column; a narrow mouse
-     window still reads straight. */
+     gets the radial one, small, labels and all -- at any width,
+     which is why deskMode() is checked before the width test.
+     Normal phone, landscape and unfolded fold keep the column
+     at <=980 and the ring above it. */
   function deskMode(){ return !!window.__ctDesk; }
-  function isPhone(){ return !deskMode() && (innerWidth<=640 || (innerWidth<=980 && coarse())); }
+  function isPhone(){ return !deskMode() && innerWidth<=980; }
   function widthCat(){ return isPhone()?'p':'d'; }
   var widthCat0 = widthCat();
   if (!explicitCutting) addEventListener('resize', function(){
@@ -1433,29 +1442,49 @@
        bought clearance by walking up the line to t~0.57 --
        the label ended up floating up-left by the header oval
        while its string ran on down to the card. The spot B
-       means is centred over the card's top edge, 6px above
-       it, where the string's anchor lands, computed from the
-       card itself so it holds at any ring or window size.
-       It is applied AFTER the solve, below, as a plain
-       override of this one label's style: feeding it through
-       the solver instead (a pin, a preference) changed the
-       deal-keeping enough to shift the Awards label a few px
-       on the 2000x1300 ring, and no other label may move.
-       With the solve untouched, every other label lands
-       exactly where it always has. */
+       meant then was centred over the card's top edge.
+       B 2026-12-21, new crop with a white chalk X in the slate
+       up-left of the card: "Move Show History to where I
+       placed the white X - place Show right on the X."
+       Measured against his crop (landmarks: the card's top-left
+       corner and the header, on the one-line label board he
+       was looking at), the X sits about 6% of the card's width
+       left of its left edge and 13% of its height above its
+       top. The word SHOW -- not the whole label -- is centred
+       on that spot: the label is shifted by however far the
+       rendered "Show" word (a Range over its first four
+       letters, so it is exact at any size) sits from the spot.
+       Where the label is stacked (narrow stages, "Show" over
+       "History") the X spot would bury the second line in the
+       card's corner, so those keep the 2026-12-20 spot:
+       centred over the card's top edge, 6px above it, with
+       the 2000x1300 ring's 18px step left so it cannot read
+       as one line with Awards. Like the centred spot, this is
+       applied AFTER the solve, below, as a plain override of
+       this one label's style: feeding it through the solver
+       instead changed the deal-keeping enough to shift the
+       Awards label a few px on the 2000x1300 ring, and no
+       other label may move. With the solve untouched, every
+       other label lands exactly where it always has. */
     function shPin(){
-      var c=cards['show-history'], m=meta['show-history'];
-      if (!c || !m) return null;
-      var cx=(c.x+c.r)/2;
-      /* On the 2000x1300 ring the Awards label rides its line
-         into the slate right of this spot, and a dead-centred
-         Show History reads as one line with it -- "SHOW
-         HISTORY AWARDS", the labels-in-conflict look B killed
-         on 2026-12-13. An 18px step left on that ring only
-         keeps the two inks clearly apart; the label still sits
-         over its card's top edge, next to its container. */
-      if (stage.dataset.ring==='2000x1300') cx-=18;
-      return [cx, c.y-m.h/2-6];
+      var c=cards['show-history'], m=meta['show-history'],
+          lab=mapLabels['show-history'];
+      if (!c || !m || !lab) return null;
+      if (lab.classList.contains('stacked')) {
+        var cx=(c.x+c.r)/2;
+        if (stage.dataset.ring==='2000x1300') cx-=18;
+        return [cx, c.y-m.h/2-6];
+      }
+      var name=lab.querySelector('.ct-map-name');
+      if (!name || !name.firstChild) return null;
+      var tx=c.x-(c.r-c.x)*.06, ty=c.y-(c.b-c.y)*.13;
+      var rg=document.createRange();
+      rg.setStart(name.firstChild,0);
+      rg.setEnd(name.firstChild,Math.min(4,name.firstChild.textContent.length));
+      var rr=rg.getBoundingClientRect(), sr3=stage.getBoundingClientRect(),
+          lr=rel(lab);
+      var sx=rr.left-sr3.left+rr.width/2, sy=rr.top-sr3.top+rr.height/2;
+      return [(lr.x+lr.r)/2+(tx-sx), (lr.y+lr.b)/2+(ty-sy)];
     }
     function score(id,cx,cy){
       var m=meta[id], a={x:cx-m.w/2,y:cy-m.h/2,r:cx+m.w/2,b:cy+m.h/2};
@@ -1638,13 +1667,14 @@
   }
   function layout() {
     layoutW = innerWidth; layoutH = innerHeight;
-    /* 2026-12-20: html.ct-narrow-desk marks the desktop board
+    /* 2026-12-20: html.ct-narrow-desk marked the desktop board
        squeezed to <=980 so table.css's <=980 label block (the
-       ct-desk one) shows the map labels for a narrow PC window
-       too. Keyed to the same test positionMapLabels uses, so
-       labels display exactly when they are positioned; layout()
-       runs on every relayout, so dragging across 980 keeps the
-       class — and the labels — in step without any reload. */
+       ct-desk one) showed the map labels for a narrow PC window
+       too. 2026-12-21 retired it in practice: a narrow PC
+       window is the phone column now (isPhone() is width-only),
+       so the toggle's condition can no longer be true outside
+       desktop mode -- the class simply never lands. Kept as the
+       single place that would revive it. */
     document.documentElement.classList.toggle('ct-narrow-desk',
       !isPhone() && !deskMode() && innerWidth <= 980);
     clearHover();
